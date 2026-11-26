@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 
-set -xe
+# set -xe
 
 if [[ $# -eq 1 ]]; then
   selected=$(zoxide query "$1")
 else
-  selected=$(zoxide query -l | fzf)
+  selected=$(zoxide query -l | fzf-tmux -p)
   selected=$(echo "$selected" | cut -d' ' -f2)
 fi
 
