@@ -6,6 +6,7 @@
   - diw
   - di,
 + [ ] Show Spell Options
+[[file:./lua/extern/general/mini.lua:: -- local miniclue = require("mini.clue")]]
 
 * TODO Remake the TabTerm Plugin
 * TODO Remove mason/mason-lspconfig and nvim-lspconfig
