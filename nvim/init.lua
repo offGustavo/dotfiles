@@ -1,5 +1,9 @@
 -- vim: foldmethod=marker
 
+vim.o.modeline = true
+vim.o.exrc = false
+
+-- {{{ Global Things
 -- PERF:
 vim.loader.enable()
 
@@ -7,50 +11,29 @@ vim.loader.enable()
 
 _G.Fish = {}
 
--- Custom AuGroup
-_G.fish_group = vim.api.nvim_create_augroup("Fish.config", {
-  clear = false,
-})
-
--- {{{ Config Files
 -- WARN: this should be load first, this entire config depends on functions provided by this module
 require("config.functions")
 
--- NOTE: Set a temp theme here to prevent light/dark flicker and for kitty_scroll_mode
--- colorscheme({ dark = "tokyo", light = "tokyo-day" })
+-- {{{ Map Leader and Local Leader
+vim.cmd([[
+" <space> as leader
+let g:mapleader = " "
+" <C-c> as local leader
+let g:maplocalleader = "\<C-c>"
+]])
+-- }}}
 
+-- }}}
+
+-- NOTE: Set a temp theme here to prevent light/dark flicker and for kitty_scroll_mode
+colorscheme({ dark = "tokyo", light = "tokyo-day" })
+
+-- WARN: When the SCROLL_MODE env var is set the config stop here
 if os.getenv("SCROLL_MODE") then
   -- require("config.helix").setup()
   source("kitty")
   return
 end
-
-require("config.options")
-require("config.syntax_highlight")
--- require("config.ui2")
-require("config.autocmds")
-require("config.commands")
-require("config.keymaps")
-require("config.emacs")
-require("config.lsp")
-require("config.multicursor")
-
-if vim.g.neovide then
-  require("config.neovide")
-end
-
--- }}}
-
--- {{{ Local Plugins
-require("offGustavo.espeto.setup")
-require("offGustavo.lazygit")
-require("offGustavo.TabTerm.setup")
-require("offGustavo.todo-comments")
-require("offGustavo.ui.highlight_operation")
--- require("offGustavo.compile-mode")
-require("Fish.git_branch").setup()
--- require("Tatr")
--- }}}
 
 -- {{{ Lazy Plugins
 require("config.lazy").add({
@@ -81,91 +64,87 @@ require("config.lazy").add({
   -- { import = "astronvim.community" },
 
   -- General
-  { import = "plugins.general.mini" },
-  { import = "plugins.general.snacks.init" },
+  { import = "extern.general.mini" },
+  { import = "extern.general.snacks.init" },
 
   -- Theme
-  -- { import = "plugins.themes.tokyonight" },
-  { import = "plugins.themes.nord" },
-  -- { import = "plugins.themes.base16" },
-  -- { import = "plugins.themes.silentium" },
+  { import = "extern.themes.tokyonight" },
+  -- { import = "extern.themes.omni" },
+  -- { import = "extern.themes.nord" },
+  -- { import = "extern.themes.base16" },
+  -- { import = "extern.themes.silentium" },
 
   -- File Explorer
-  -- { import = "plugins.editor.explorer.canola" },
-  -- { import = "plugins.editor.explorer.oil" },
-  -- { import = "plugins.editor.explorer.yazi" },
-  -- { import = "plugins.editor.explorer.vim-dirvish" },
-  { import = "plugins.editor.explorer.dired" },
+  -- { import = "extern.editor.explorer.canola" },
+  -- { import = "extern.editor.explorer.oil" },
+  -- { import = "extern.editor.explorer.yazi" },
+  -- { import = "extern.editor.explorer.vim-dirvish" },
+  { import = "extern.editor.explorer.dired" },
 
   -- Picker
-  -- { import = "plugins.editor.picker.fzf-lua" },
-  { import = "plugins.editor.picker.telescope" },
-  -- { import = "plugins.general.snacks.picker" },
-  -- { import = "plugins.editor.picker.minibuffer" },
+  { import = "extern.editor.picker.fzf-lua" },
+  -- { import = "extern.editor.picker.fzf-vim" },
+  -- { import = "extern.editor.picker.telescope" },
+  -- { import = "extern.general.snacks.picker" },
+  -- { import = "extern.editor.picker.minibuffer" },
 
   -- Git
-  { import = "plugins.editor.fugitive" },
-  -- { import = "plugins.editor.neogit" },
+  -- { import = "extern.editor.fugitive" },
+  { import = "extern.editor.neogit" },
 
   -- Quickfix
-  { import = "plugins.editor.quicker" },
+  { import = "extern.editor.quicker" },
 
   -- LSP
-  { import = "plugins.coding.nvim-lspconfig" },
-  { import = "plugins.coding.mason" },
-  { import = "plugins.coding.mason-lspconfig" },
+  { import = "extern.coding.nvim-lspconfig" },
+  { import = "extern.coding.mason" },
+  { import = "extern.coding.mason-lspconfig" },
 
   -- Treesitter
-  { import = "plugins.coding.nvim-treesitter" },
-  { import = "plugins.coding.nvim-treesitter-textobjects" },
+  { import = "extern.coding.nvim-treesitter" },
+  { import = "extern.coding.nvim-treesitter-textobjects" },
 
   -- Format
-  { import = "plugins.coding.conform" },
+  { import = "extern.coding.conform" },
 
   -- Completion
-  { import = "plugins.coding.blink" },
-  { import = "plugins.coding.lazydev" },
+  { import = "extern.coding.blink" },
+  { import = "extern.coding.lazydev" },
 
   -- System
   -- { "https://github.com/tpope/vim-eunuch", lazy = true, event = "CmdLineEnter" },
-  { import = "plugins.util.kitty-scrollback" },
-  -- { import = "plugins.util.compile-mode" },
-  { import = "plugins.util.cuik" },
-
-  -- UI
-  -- { import = "plugins.ui.which-key" },
-  { import = "plugins.ui.menu" },
-  -- { import =  "plugins.ui.nvim-colorizer" },
-  -- { import =  "plugins.ui.todo-comments" },
-  -- { import = "plugins.ui.baleia" },
-  -- { import = "plugins.ui.nvchad-ui" },
-  -- { import = "plugins.ui.noice" },
-  -- { import = "plugins.ui.lualine" },
-  -- { import = "plugins.ui.tabby" },
-  -- { "https://github.com/nstefan002/screenkey.nvim" },
-
-  -- Agenda
-  { import = "plugins.util.org-nvim" },
-  -- { import = "plugins.util.orgmode" },
-
-  -- Markdown
-  -- { import = "plugins.ui.markview" },
-  -- { import = "plugins.util.md-agenda" },
+  -- { import = "extern.util.kitty-scrollback" },
+  -- { import = "extern.util.compile-mode" },
+  { import = "extern.util.cuik" },
+  { import = "extern.util.tatr" },
 
   -- Typing
-  -- { import = "plugins.util.typr" },
+  -- { import = "extern.util.typr" },
 
   -- Sessions
-  -- { import = "plugins.util.nvim-sessionizer" },
+  { import = "extern.util.nvim-sessionizer" },
+  -- { import = "extern.util.servery" },
 
-  {
-    dir = "~/Projects/tatr.vim/",
-    enabled = not is_windows(),
-    lazy = false,
-    init = function()
-      vim.g.tatr_short_cmd = true
-    end,
-  },
+  -- Agenda
+  -- { import = "extern.util.org-nvim" },
+  { import = "extern.util.orgmode" },
+
+  -- Markdown
+  { import = "extern.ui.markview" },
+  { import = "extern.ui.helpview" },
+  -- { import = "extern.util.md-agenda" },
+
+  -- UI
+  { import = "extern.ui.which-key" },
+  -- { import = "extern.ui.menu" },
+  -- { import =  "extern.ui.nvim-colorizer" },
+  -- { import =  "extern.ui.todo-comments" },
+  -- { import = "extern.ui.baleia" },
+  -- { import = "extern.ui.nvchad-ui" },
+  -- { import = "extern.ui.noice" },
+  -- { import = "extern.ui.lualine" },
+  -- { import = "extern.ui.tabby" },
+  -- { "https://github.com/nstefan002/screenkey.nvim" },
 })
 
 -- -- NvChad: load theme
@@ -177,3 +156,50 @@ require("config.lazy").add({
 -- require "nvchad.autocmds"
 
 -- }}}
+
+-- {{{ Config Files
+require("config.options")
+require("config.ui2")
+require("config.autocmds")
+require("config.commands")
+require("config.keymaps")
+require("config.clipboard")
+require("config.windows")
+require("config.emacs")
+require("config.lsp")
+require("config.multicursor")
+
+--- Initial default and runtime state tracker for syntax highlighting mode.
+--- Controls if Treesitter and LSP semantic highlighting are enabled.
+---
+--- @type boolean
+---
+--- @usage
+--- ```lua
+--- -- Enable Treesitter + LSP semantic tokens
+--- Fish.highlight_state = true
+---
+--- -- Fallback to classic Vim syntax only
+--- Fish.highlight_state = false
+--- ```
+-- Fish.highlight_state = true
+-- require("config.syntax_highlight")
+
+if vim.g.neovide then
+  require("config.neovide")
+end
+
+-- }}}
+
+-- -- {{{ Local Plugins
+-- require("intern.espeto")
+-- -- require("intern.lazygit")
+-- -- require("intern.TabTerm")
+--
+-- -- TODO: Change The config files to Fish.
+-- require("offGustavo.todo-comments")
+-- require("offGustavo.ui.highlight_operation")
+-- -- require("Fish.git_branch").setup()
+-- -- require("offGustavo.compile-mode")
+-- -- require("Tatr")
+-- -- }}}

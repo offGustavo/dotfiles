@@ -25,9 +25,9 @@ return {
     local builtin = require("telescope.builtin")
 
     return {
-      { "<M-o>", builtin.find_files, desc = "telescope find files" },
-      { "<M-s>", builtin.live_grep, desc = "Telescope live grep" },
-      { "<M-b>", builtin.buffers, desc = "Telescope buffers" },
+      { "<M-.>", builtin.find_files, desc = "telescope find files" },
+      { "<M-/>", builtin.live_grep, desc = "Telescope live grep" },
+      { "<M-,>", builtin.buffers, desc = "Telescope buffers" },
       { "<leader>fa", builtin.builtin, desc = "Telescope" },
       { "<leader>,", "<cmd>Telescope buffers sort_mru=true sort_lastused=true<cr>", desc = "Switch Buffer" },
       { "<leader>/", builtin.live_grep, desc = "Grep (Root Dir)" },

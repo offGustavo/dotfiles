@@ -384,7 +384,7 @@ end
 -- stylua: ignore start
 map {
   { "n", "<C-[>", function() MultiCursor.clear(0) end, expr = true, desc = "Clear MultiCursor", },
-  { { "n", "x" }, "Q", function () MultiCursor.toggle(vim.pos.cursor()) end,  desc = "Add/Remove cursors", },
+  -- { { "n", "x" }, "Q", function () MultiCursor.toggle(vim.pos.cursor()) end,  desc = "Add/Remove cursors", },
   { { "n", "x" }, "<C-S-L>", ":norm! zq*<Cr>",  desc = "Expand search", },
   { "n", "<C-S-J>", function() MultiCursor.actions.line_add(1) end, desc = "Cursors: add below", },
   { "n", "<C-S-K>", function() MultiCursor.actions.line_add(-1) end, desc = "Cursors: add above", },

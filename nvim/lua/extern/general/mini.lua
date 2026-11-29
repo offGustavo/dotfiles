@@ -15,17 +15,17 @@ return {
     })
     icons.mock_nvim_web_devicons()
 
---     -- Git
---     require("mini.git").setup({})
---     vim.keymap.set({ "n", "x" }, "<leader>gs", "<Cmd>lua MiniGit.show_at_cursor()<CR>", { desc = "Show at cursor" })
---     -- Use only HEAD name as summary string
---     local branch_format_summary = function(data)
---       -- Utilize buffer-local table summary
---       local summary = vim.b[data.buf].minigit_summary
---       vim.b[data.buf].minigit_summary_string = summary.head_name or ""
---     end
---     local branch_au_opts = { pattern = "MiniGitUpdated", callback = branch_format_summary }
---     vim.api.nvim_create_autocmd("User", branch_au_opts)
+        -- Git
+        require("mini.git").setup({})
+        vim.keymap.set({ "n", "x" }, "<leader>gs", "<Cmd>lua MiniGit.show_at_cursor()<CR>", { desc = "Show at cursor" })
+        -- Use only HEAD name as summary string
+        local branch_format_summary = function(data)
+          -- Utilize buffer-local table summary
+          local summary = vim.b[data.buf].minigit_summary
+          vim.b[data.buf].minigit_summary_string = summary.head_name or ""
+        end
+        local branch_au_opts = { pattern = "MiniGitUpdated", callback = branch_format_summary }
+        vim.api.nvim_create_autocmd("User", branch_au_opts)
 
     local diff_summary = function(data)
       local summary = vim.b[data.buf].minidiff_summary
@@ -167,80 +167,82 @@ return {
       },
     })
 
-    local miniclue = require("mini.clue")
-    miniclue.setup({
-      triggers = {
-        -- Text objects (Visual and Operator-pending modes)
-        { mode = { "x", "o" }, keys = "i" },
-        { mode = { "x", "o" }, keys = "a" },
-
-        -- Leader triggers
-        { mode = { "n", "x" }, keys = "<Leader>" },
-        { mode = { "n", "x" }, keys = "<localleader>" },
-
-        -- { mode = { "n", "x" }, keys = "<C-c>" },
-        -- `[` and `]` keys
-        { mode = "n", keys = "[" },
-        { mode = "n", keys = "]" },
-
-        -- Built-in completion
-        { mode = "i", keys = "<C-x>" },
-
-        -- `g` key
-        { mode = { "n", "x" }, keys = "g" },
-
-        -- Marks
-        { mode = { "n", "x" }, keys = "'" },
-        { mode = { "n", "x" }, keys = "`" },
-
-        -- Registers
-        { mode = { "n", "x" }, keys = '"' },
-        { mode = { "i", "c" }, keys = "<C-r>" },
-
-        -- Window commands
-        { mode = "n", keys = "<C-w>" },
-
-        -- more keys
-        { mode = { "n", "x" }, keys = "c" },
-        { mode = { "n", "x" }, keys = "d" },
-        { mode = { "n", "x" }, keys = "z" },
-        { mode = { "n", "x" }, keys = "Z" },
-        { mode = { "n", "x" }, keys = "s" },
-        { mode = { "n", "x" }, keys = "S" },
-      },
-      clues = {
-        -- Enhance this by adding descriptions for <Leader> mapping groups
-        miniclue.gen_clues.square_brackets(),
-        miniclue.gen_clues.builtin_completion(),
-        miniclue.gen_clues.g(),
-        miniclue.gen_clues.marks(),
-        miniclue.gen_clues.registers({
-          show_contents = true,
-        }),
-        miniclue.gen_clues.windows({
-          submode_move = true,
-          submode_navigate = true,
-          submode_resize = true,
-        }),
-        miniclue.gen_clues.z(),
-        { mode = "n", keys = "<Leader>b", desc = "+Buffer" },
-        { mode = "n", keys = "<Leader>s", desc = "+Search" },
-        { mode = "n", keys = "<Leader>f", desc = "+Find" },
-        { mode = "n", keys = "<Leader>g", desc = "+Git" },
-        { mode = "n", keys = "<Leader>gc", desc = "+Commit" },
-        { mode = "n", keys = "<Leader>c", desc = "+Code" },
-        { mode = "n", keys = "<Leader>u", desc = "+Ui" },
-        -- TODO: improve this
-        { mode = "n", keys = "<Leader>o", desc = "+Other" },
-        { mode = "n", keys = "<Leader>t", desc = "+Terminal" },
-        { mode = "n", keys = "<Leader>r", desc = "+Replace" },
-        { mode = "n", keys = "s", desc = "+Surround|Align" },
-        { mode = "n", keys = "<Leader>h", desc = "+Harpoon" },
-        { mode = "n", keys = "<Leader><Tab>", desc = "+Tabs" },
-        { mode = "n", keys = "<Leader>l", desc = "+Location List" },
-        { mode = "n", keys = "<Leader>q", desc = "+Quickfix/Quit" },
-      },
-    })
+    -- local miniclue = require("mini.clue")
+    -- miniclue.setup({
+    --   triggers = {
+    --     -- Text objects (Visual and Operator-pending modes)
+    --     { mode = { "x", "o" }, keys = "i" },
+    --     { mode = { "x", "o" }, keys = "a" },
+    --
+    --     -- Leader triggers
+    --     { mode = { "n", "x" }, keys = "<Leader>" },
+    --     { mode = { "n", "x" }, keys = "<localleader>" },
+    --
+    --     -- { mode = { "n", "x" }, keys = "<C-c>" },
+    --     -- `[` and `]` keys
+    --     { mode = "n", keys = "[" },
+    --     { mode = "n", keys = "]" },
+    --
+    --     -- Built-in completion
+    --     { mode = "i", keys = "<C-x>" },
+    --
+    --     -- `g` key
+    --     { mode = { "n", "x" }, keys = "g" },
+    --
+    --     -- Marks
+    --     { mode = { "n", "x" }, keys = "'" },
+    --     { mode = { "n", "x" }, keys = "`" },
+    --
+    --     -- Registers
+    --     { mode = { "n", "x" }, keys = '"' },
+    --     { mode = { "i", "c" }, keys = "<C-r>" },
+    --
+    --     -- Window commands
+    --     { mode = "n", keys = "<C-w>" },
+    --
+    --     -- more keys
+    --     { mode = { "n", "x" }, keys = "c" },
+    --     { mode = { "n", "x" }, keys = "d" },
+    --     { mode = { "n", "x" }, keys = "z" },
+    --     { mode = { "n", "x" }, keys = "Z" },
+    --     { mode = { "n", "x" }, keys = "s" },
+    --     { mode = { "n", "x" }, keys = "S" },
+    --   },
+    --   clues = {
+    --     -- Enhance this by adding descriptions for <Leader> mapping groups
+    --     miniclue.gen_clues.square_brackets(),
+    --     miniclue.gen_clues.builtin_completion(),
+    --     miniclue.gen_clues.g(),
+    --     miniclue.gen_clues.marks(),
+    --     miniclue.gen_clues.registers({
+    --       show_contents = true,
+    --     }),
+    --     miniclue.gen_clues.windows({
+    --       submode_move = true,
+    --       submode_navigate = true,
+    --       submode_resize = true,
+    --     }),
+    --     miniclue.gen_clues.z(),
+    --     { mode = "n", keys = "<Leader>b", desc = "+Buffer" },
+    --     { mode = "n", keys = "<Leader>s", desc = "+Search" },
+    --     { mode = "n", keys = "<Leader>f", desc = "+Find" },
+    --     { mode = "n", keys = "<Leader>g", desc = "+Git" },
+    --     { mode = "n", keys = "<Leader>gc", desc = "+Commit" },
+    --     { mode = "n", keys = "<Leader>c", desc = "+Code" },
+    --     { mode = "n", keys = "<Leader>u", desc = "+Ui" },
+    --     -- TODO: improve this
+    --     { mode = "n", keys = "<Leader>a", desc = "+Align" },
+    --     { mode = "n", keys = "<Leader>o", desc = "+Other" },
+    --     { mode = "n", keys = "<Leader>t", desc = "+Terminal" },
+    --     { mode = "n", keys = "<Leader>r", desc = "+Replace" },
+    --     { mode = "n", keys = "<Leader>n", desc = "+Notes" },
+    --     { mode = "n", keys = "<Leader>h", desc = "+Harpoon" },
+    --     { mode = "n", keys = "<Leader><Tab>", desc = "+Tabs" },
+    --     { mode = "n", keys = "<Leader>l", desc = "+Location List" },
+    --     { mode = "n", keys = "<Leader>L", desc = "+Log" },
+    --     { mode = "n", keys = "<Leader>q", desc = "+Quickfix/Quit" },
+    --   },
+    -- })
 
     if not executable("fzf") then
       -- -- Centered on screen
@@ -259,10 +261,10 @@ return {
       require("mini.pick").setup()
       -- vim.ui.select = ui_select_orig
       vim.cmd([[
-        nmap <M-o> :Pick files<Cr>
-        nmap <M-s> :Pick grep_live<Cr>
-        nmap <M-b> :Pick buffers<Cr>
-        nmap <M-r> :Pick oldfiles<Cr>
+        nmap <M-.> :Pick files<Cr>
+        nmap <M-/> :Pick grep_live<Cr>
+        nmap <M-,> :Pick buffers<Cr>
+        nmap <leader>fo :Pick oldfiles<Cr>
         nmap <leader>vh :Pick help<Cr>
         nmap <leader>bs :Pick buf_lines<Cr>
       ]])
@@ -274,7 +276,7 @@ return {
     -- require("mini.completion").setup()
     -- require("mini.cmdline").setup()
 
-    -- -- require("mini.files").setup()
+    -- require("mini.files").setup()
     -- vim.keymap.set("n", "<M-e>", function()
     -- require("mini.files").open()
     -- end)
@@ -282,8 +284,8 @@ return {
     require("mini.align").setup({
       -- Module mappings. Use `''` (empty string) to disable one.
       mappings = {
-        start = "sl",
-        start_with_preview = "sL",
+        start = "<leader>a",
+        start_with_preview = "<leader>A",
       },
 
       -- -- Modifiers changing alignment steps and/or options

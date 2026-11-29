@@ -15,6 +15,7 @@ return {
     -- ts.install("all", { summary = false }, { max_jobs = 24 }):wait(1000000)
 
     ts.install({
+      "go",
       "rust",
       "java",
       "javascript",
@@ -30,22 +31,5 @@ return {
       "json",
       "nix",
     }):wait(300000) -- max. 5 minutes
-
-    --- Initial default and runtime state tracker for syntax highlighting mode.
-    --- Controls if Treesitter and LSP semantic highlighting are enabled.
-    ---
-    --- @type boolean
-    ---
-    --- @usage
-    --- ```lua
-    --- -- Enable Treesitter + LSP semantic tokens
-    --- Fish.highlight_state = true
-    ---
-    --- -- Fallback to classic Vim syntax only
-    --- Fish.highlight_state = false
-    --- ```
-    Fish.highlight_state = true
-
-    require("config.syntax_highlight")
   end,
 }

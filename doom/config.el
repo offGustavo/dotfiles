@@ -136,6 +136,9 @@
 (global-set-key (kbd "C-S-c") #'clipboard-kill-ring-save)
 (global-set-key (kbd "C-S-x") #'clipboard-kill-region)
 (global-set-key (kbd "C-S-v") #'clipboard-yank)
+(global-set-key (kbd "s-c") #'clipboard-kill-ring-save)
+(global-set-key (kbd "s-x") #'clipboard-kill-region)
+(global-set-key (kbd "s-v") #'clipboard-yank)
 
 ;;; Compile ---------------------------------------------------------------
 (global-set-key (kbd "M-C")   #'compile)

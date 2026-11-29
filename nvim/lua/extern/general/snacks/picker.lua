@@ -22,21 +22,21 @@ return {
       desc = "Smart Find Files",
     },
     {
-      "<M-o>",
+      "<M-.>",
       function()
         Snacks.picker.files()
       end,
       desc = "Smart Find Files",
     },
     {
-      "<M-b>",
+      "<M-,>",
       function()
         Snacks.picker.buffers()
       end,
       desc = "Buffers",
     },
     {
-      "<M-s>",
+      "<M-/>",
       function()
         Snacks.picker.grep()
       end,

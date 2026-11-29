@@ -188,20 +188,28 @@ return {
 
     -- Terminal
     {
-      "<c-/>",
+      "<M-m><M-m>",
       function()
         Snacks.terminal()
       end,
-      mode = { "t", "x", "n", },
+      mode = { "t", "x", "n" },
       desc = "Toggle Terminal",
     },
+
     {
-      "<c-_>",
+      "<leader>fE",
       function()
-        Snacks.terminal()
+        Snacks.terminal("godired")
       end,
-      mode = { "t", "x", "n", },
-      desc = "which_key_ignore",
+      desc = "Gitu",
+    },
+
+    {
+      "<leader>gU",
+      function()
+        Snacks.terminal("gitu")
+      end,
+      desc = "Gitu",
     },
     {
       "<leader>gg",

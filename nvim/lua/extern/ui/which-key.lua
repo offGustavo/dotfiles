@@ -21,23 +21,24 @@ return {
       --- You can add any mappings here, or use `require('which-key').add()` later
       ---@type wk.Spec
       spec = {
-        { "<leader><space>", group = "<localleader>", icon = "" }, -- group
+        { "<C-c>", group = "<localleader>", icon = "" }, -- group
         { "<leader>v", group = "Vim", icon = "" }, -- group
         { "<leader>f", group = "File", icon = "" }, -- group
-        { "<leader>s", group = "Search/Replace", icon = "" }, -- group
+        { "<leader>s", group = "Search", icon = "" }, -- group
         { "<leader>g", group = "Git", icon = "" }, -- group
         { "Z", group = "Session", icon = "" }, -- group
-        { "s", group = "substitute", icon = "" }, -- group
-        { "S", group = "substitute", icon = "" }, -- group
-        { "<leader>a", group = "Agenda", icon = "󱨰" }, -- group
+        { "<leader>n", group = "Notes", icon = "󱨰" }, -- group
         { "<leader>u", group = "Ui", icon = "" }, -- group
         { "<leader>c", group = "Code", icon = "" }, -- group
         { "<leader>l", group = "Location list", icon = "" }, -- group
+        { "<leader>L", group = "Log", icon = "L" }, -- group
         { "<leader>q", group = "Quickfix list", icon = "" }, -- group
         { "<leader>h", group = "Harpoon/Espeto", icon = "⇁" }, -- group
         { "<leader>b", group = "Buffer", icon = "" }, -- group
+        { "<leader>a", icon = "|" }, -- group
+        { "<leader>A", icon = "|" }, -- group
         { "<leader>t", group = "Terminal/Todo", icon = "" }, -- group
-        -- { "<leader>r", group = "Rep0lace", icon = "󰛔" }, -- group
+        { "<leader>r", group = "Replace", icon = "󰛔" }, -- group
         { "<leader><tab>", group = "Tabs/Workspaces", icon = "" }, -- group
       },
       -- show a warning when issues were detected with your mappings
@@ -126,7 +127,8 @@ return {
             return require("which-key.view").format(key)
           end,
           -- { "<Space>", "SPC" },
-          -- { "<Space>", "<leader>" },
+          -- { "<leader>", "SPC" },
+          -- { "<localleader>", "C-c" },
         },
         desc = {
           { "<Plug>%(?(.*)%)?", "%1" },

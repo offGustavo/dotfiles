@@ -4,9 +4,9 @@
 
 -- -- basic keymaps for nvim (if lazy fails for some reason)
 -- vim.cmd([[
--- nmap <m-o> :fin<space>
--- nmap <m-s> :grep<space>
--- nmap <m-b> :b<space>
+-- nmap <m-.> :fin<space>
+-- nmap <m-/> :grep<space>
+-- nmap <m-,> :b<space>
 -- nmap <m-e> :ex<cr>
 -- nmap <leader>vc :e $MYVIMRC<cr>
 -- ]])
@@ -24,9 +24,13 @@
 -- TODO: remove this and use map  to set this option
 -- comment line/selection
 vim.cmd [[
-  nmap <c-;> gcc
-  imap <c-;> <c-o>gcc
-  xmap <c-;> :norm gcc<cr>gv
+  nmap <c-/> gcc
+  imap <c-/> <c-o>gcc
+  xmap <c-/> :norm gcc<cr>gv
+
+  nmap <c-_> gcc
+  imap <c-_> <c-o>gcc
+  xmap <c-_> :norm gcc<cr>gv
 ]]
 
 -- vim.keymap.set("n", "<c-/>",  "gcc", { remap = true} )
@@ -38,60 +42,41 @@ vim.cmd [[
 
 map {
   -- Marks
-  { "n", "dm", "<Cmd>exe 'delmarks ' . getcharstr()<Enter>", desc = "Del mark <char>" },
+  { "dm", "<Cmd>exe 'delmarks ' . getcharstr()<Enter>", desc = "Del mark <char>" },
 
   -- Edit init.lua/init.vim/vimrc
-  { "n", "<leader>fC", ":e $MYVIMRC<Cr>", silent = true, desc = "Edit the init config file" },
+  { "<leader>fC", ":e $MYVIMRC<Cr>", silent = true, desc = "Edit the init config file" },
 
   -- Clean Highlight
-  { "n", "<Esc>", vim.cmd.nohl },
+  { "<Esc>", vim.cmd.nohl },
 
-  --- Better Go to file
-  { "n", "gf", ":e <cfile><Cr>", silent = true, desc = "Better gf" },
+  -- NOTE: Use `.` to repeat last action
+  -- { "<", "<gv", silent = true, mode = "x", desc = "Better Indent" },
+  -- { ">", ">gv", silent = true, mode = "x", desc = "Better Indent" },
 
-  { "x", "<", "<gv", silent = true, desc = "Better Indent" },
-  { "x", ">", ">gv", silent = true, desc = "Better Indent" },
+  -- --- Better Go to file
+  -- { "gf", ":e <cfile><Cr>", silent = true, desc = "Better gf" },
 
-  -- Align use mini-indent
-  { "x", "<leader>f", ':! tr -s " " | column -t -s "|" -o "|"<Cr>', desc = "Format Table in Markdown" },
-  {
-    "x",
-    "<leader>a",
-    function()
-      require("Fish.align").align_regexp()
-    end,
-    desc = "Align by regex",
-    silent = true,
-  },
-
-  -- Better gX(go to file externally)
-  {
-    "n",
-    "gX",
-    function()
-      local file = vim.fn.expand("%:p")
-      if file ~= "" then
-        vim.ui.open(file)
-      else
-        vim.notify("yes file to open", vim.log.levels.WARN)
-      end
-    end,
-    silent = true,
-    desc = "Open current file",
-  },
+  -- -- Better gX(go to file externally)
+  -- {
+  --   "gX",
+  --   function()
+  --     local file = vim.fn.expand("%:p")
+  --     if file ~= "" then
+  --       vim.ui.open(file)
+  --     else
+  --       vim.notify("no file to open", vim.log.levels.WARN)
+  --     end
+  --   end,
+  --   silent = true,
+  --   desc = "Open current file",
+  -- },
 
   -- {{{ Better walking between wrap lines
   -- Use <Down> and <Up> to get the default behavior
-  { "n", "j", "gj", silent = true },
-  { "n", "k", "gk", silent = true },
+  -- { "j", "gj", silent = true },
+  -- { "k", "gk", silent = true },
   --- }}}
-
-  -- -- FIXME: Comment Line/Selection
-  -- map {
-  -- { "n", { "<C-_>", "<C-/>" }, "<Cmd>norm gcc<Cr>", silent = false, desc = "Toggle comment", remap = true },
-  -- { "i", { "<C-_>", "<C-/>" }, "<Cmd>norm gcc<Cr>", silent = false, desc = "Toggle comment", remap = true },
-  -- { "x", { "<C-_>", "<C-/>" }, "<Cmd>norm gcc<Cr>gv", silent = false, desc = "Toggle comment", remap = true },
-  -- }
 
   --- Scroll
   { "<S-ScrollWheelUp>", "zh" },
@@ -102,85 +87,29 @@ map {
 
   -- Restart neovim without a sesions
   {
-    "n",
-    { "Zr", "<leader>qr" },
+    "Zr",
     function()
       vim.cmd("restart!")
     end,
     desc = "Restart Without Session",
     silent = true,
   },
-  -- vim.keymap.set("n", "Zr", function()
-  --   vim.cmd("restart!")
-  -- end, { desc = "Restart Without Session", silent = true }) -- ZR for buitin restart
 
-  -- File
-  { "n", "<leader>fn", ":enew<Cr>", silent = true, desc = "New File" },
+  -- New File
+  { "<leader>fn", ":enew<Cr>", silent = true, desc = "New File" },
 
   -- Undotree
   {
-    "n",
-    "U",
+    "<leader>U",
     function()
       packadd "nvim.undotree"
       require("undotree").open()
     end,
     silent = true,
+    desc = "Undo Tree",
   },
 
   --- }}}
-
-  -- {{{ Clipboard
-  {
-    { "n", "x" },
-    { "<M-y>", "<C-S-v>", "<S-Insert>", "<leader>p" },
-    '"+p',
-    desc = "Paste from system clipboard",
-  },
-  {
-    "i",
-    { "<M-y>", "<C-S-v>", "<S-Insert>" },
-    "<C-r>+",
-    desc = "Paste from system clipboard",
-  },
-  {
-    { "n", "x" },
-    { "<M-w>", "<C-S-c>", "<C-Insert>", "<leader>y" },
-    '"+y',
-    desc = "Copy to system clipboard",
-  },
-  {
-    { "n", "x" },
-    { "<M-m>", "<C-S-x>", "<S-Del>", "<leader>d" },
-    '"+d',
-    desc = "Cut to system clipboard",
-  },
-  {
-    { "n", "x" },
-    "<leader>+",
-    '"+',
-    desc = "System clipboard",
-  },
-  {
-    { "n", "x" },
-    "<leader>_",
-    '"_',
-    desc = "Black Hole Register",
-  },
-  -- TODO: define this keymap
-  -- {
-  --   { "n", "x" },
-  --   "x",
-  --   '"_d',
-  --   desc = "Delete to black hole register",
-  -- },
-  -- {
-  --   { "n", "x" },
-  --   "X",
-  --   '"_dP',
-  --   desc = "Paste without copy to clipboard",
-  -- },
-  -- }}}
 
   -- {{{ Buffer
   { "<leader>ba", ":b #<Cr>", desc = "Alternative Buffer" },
@@ -190,21 +119,24 @@ map {
 
   -- {{{ Substitute
   -- ThePrimeagen Keymaps
-  { { "x", "n" }, "s.", [[:s/\<<C-r><C-w>\>//gI<Left><Left><Left>]], silent = false },
-  { { "x", "n" }, "S>", [[:%s/\<<C-r><C-w>\>//gI<Left><Left><Left>]], silent = false },
-  { { "x", "n" }, "sg", ":%s/", silent = false },
-  { { "x", "n" }, "SG", ":%s//gI<Left><Left><Left>", silent = false },
-  { { "x", "n" }, "ss", ":s/", silent = false },
-  { { "x", "n" }, "SS", [[:s//gI<Left><Left><Left>]], silent = false },
-  { "n", "SV", [[S<Esc>]], silent = false },
-  { "x", "SV", [[:normal S<Esc>]], silent = true },
+  -- stylua: ignore start
+  { "<leader>rr", ":s/", silent = false, mode = { "x", "n" }, desc = "Substitute" },
+  { "<leader>rR", [[:s//gI<Left><Left><Left>]], silent = false, mode = { "x", "n" }, desc = "Substitute globally" },
+  { "<leader>rg", ":%s/", silent = false, mode = { "x", "n" }, desc = "Substitute in entire file " },
+  { "<leader>rG", ":%s//gI<Left><Left><Left>", silent = false, mode = { "x", "n" }, desc = "Substitute in entire file globally", },
+  { "<leader>rw", [[:s/\<<C-r><C-w>\>//gI<Left><Left><Left>]], silent = false, mode = { "x", "n" }, desc = "Substitute <cword>", },
+  { "<leader>rW", [[:%s/\<<C-r><C-w>\>//gI<Left><Left><Left>]], silent = false, mode = { "x", "n" }, desc = "Substitute <cword> globally", },
 
-  { { "x", "n" }, "sn", ":g//norm!<Left><Left><Left><Left><Left><Left>" },
+  -- TODO: tow we have 's' back, so maybe we dont need this more?
+  { "<leader>r<space>", [[S<esc>]], silent = false, desc = "Replace line with a blank line" },
+  { "<leader>r<space>", [[:normal S<Esc>]], silent = true, mode = "x", desc = "Replace selected lines with a blank line", },
 
+  { "<leader>rn", ":g//norm!<Left><Left><Left><Left><Left><Left>", mode = { "x", "n" }, desc = "g:/<searc>/norm!" },
+  -- stylua: ignore end
   --- }}}
 
   -- {{{ Copy/Move
-  { "<C-.>", ":t.<cr>", silent = true, desc = "Duplicate line" },
+  { "<C-,>", ":t.<cr>", silent = true, desc = "Duplicate line" },
   { "<M-j>", ":m +1<CR>==", silent = true, desc = "Move line down" },
   { "<M-k>", ":m -2<CR>==", silent = true, desc = "Move line up" },
   { "<M-j>", ":m '>+1<CR>gv=gv", silent = true, desc = "Move line down" },
@@ -212,20 +144,16 @@ map {
   -- }}}
 
   -- {{{ Terminal
-  -- { { "i", "c", "n", "v", "x" }, "<C-c>", "<Esc>", desc = "Fix <C-c>", silent = true },
-  { { "i", "t" }, "<M-;>", "<C-\\><C-n>", silent = true, desc = "Go To Normal Mode in Terminal", nowait = true },
-  { "t", "<S-Esc>", "<C-\\><C-n>", silent = true, desc = "Go To Normal Mode in Terminal", nowait = true },
-  -- { 't', '<Esc><Esc>', '<C-\\><C-n>',  silent = true, desc = 'Go To Normal Mode in Terminal', nowait = true },
-  { "n", "<leader>tn", ":term " },
-  { "n", "<leader>th", ":hor term " },
-  { "n", "<leader>tv", ":vert term " },
-  { "n", "<leader>tg", ":hor term rg " },
+  { "<M-;>", "<C-\\><C-n>", silent = true, mode = { "i", "t" }, desc = "Go To Normal Mode in Terminal", nowait = true },
+  { "<leader>tn", ":term " },
+  { "<leader>th", ":hor term " },
+  { "<leader>tv", ":vert term " },
+  { "<leader>tg", ":hor term rg " },
   --- }}}
 
   -- {{{ Tabs
 
   {
-    "n",
     "<leader><Tab><Tab>",
     function()
       local count = vim.v.count
@@ -239,330 +167,51 @@ map {
   },
 
   -- {{{ Tabs
-  { "n", "<leader><Tab>c", "<cmd>tabclose<cr>", desc = "Close Tab" },
-  { "n", "<leader><Tab>o", "<cmd>tabonly<cr>", desc = "Close Other Tabs" },
+  { "<leader><Tab>c", "<cmd>tabclose<cr>", desc = "Close Tab" },
+  { "<leader><Tab>o", "<cmd>tabonly<cr>", desc = "Close Other Tabs" },
 
-  { "n", "]<S-Tab>", "<cmd>tablast<cr>", desc = "Last Tab" },
-  { "n", "[<S-Tab>", "<cmd>tabfirst<cr>", desc = "First Tab" },
+  { "]<S-Tab>", "<cmd>tablast<cr>", desc = "Last Tab" },
+  { "[<S-Tab>", "<cmd>tabfirst<cr>", desc = "First Tab" },
 
-  { "n", "]<Tab>", "<cmd>tabnext<cr>", desc = "Next Tab" },
-  { "n", "[<Tab>", "<cmd>tabprevious<cr>", desc = "Previous Tab" },
+  { "]<Tab>", "<cmd>tabnext<cr>", desc = "Next Tab" },
+  { "[<Tab>", "<cmd>tabprevious<cr>", desc = "Previous Tab" },
 
-  { "n", "<C-S-PageUp>", "<cmd>tabmove -1<cr>" },
-  { "n", "<C-S-PageDown>", "<cmd>tabmove +1<cr>" },
+  { "<C-S-PageUp>", "<cmd>tabmove -1<cr>" },
+  { "<C-S-PageDown>", "<cmd>tabmove +1<cr>" },
 
-  { "t", "<C-PageUp>", "<Cmd>tabnext<Cr>" },
-  { "t", "<C-PageDown>", "<Cmd>tabprev<Cr>" },
+  { "<C-PageUp>", "<Cmd>tabnext<Cr>", mode = "t" },
+  { "<C-PageDown>", "<Cmd>tabprev<Cr>", mode = "t" },
   -- }}}
-}
 
----}}}
+  ---}}}
 
--- -- {{{ Fold
--- vim.keymap.set("n", "<leader>im", "O-- {{{<Esc>", { desc = "Insert fold open marker" })
--- vim.keymap.set("n", "<leader>iM", "o-- }}}<Esc>", { desc = "Insert fold close marker" })
--- vim.keymap.set("x", "<leader>im", function()
---   vim.cmd("'<normal O-- {{{")
---   vim.cmd("'>normal o-- }}}")
--- end, { desc = "Insert fold markers around selection" })
--- }}}
+  -- -- {{{ Fold
+  -- vim.keymap.set("n", "<leader>im", "O-- {{{<Esc>", { desc = "Insert fold open marker" })
+  -- vim.keymap.set("n", "<leader>iM", "o-- }}}<Esc>", { desc = "Insert fold close marker" })
+  -- vim.keymap.set("x", "<leader>im", function()
+  --   vim.cmd("'<normal O-- {{{")
+  --   vim.cmd("'>normal o-- }}}")
+  -- end, { desc = "Insert fold markers around selection" })
+  -- }}}
 
--- {{{ Windows
--- Move between windows, saving and restoring the mode each window was left in.
--- Supports: normal (n), insert (i), terminal (t), visual treated as normal on re-entry.
---
--- Design:
---   Fish.windows._modes  table[winid -> mode_string]
---     Stores the mode string at the moment we LEAVE a window.
---
--- On cycle:
---   1. Record current mode for current win.
---   2. Leave to a neutral state (stop insert / stop terminal-job so wincmd works).
---   3. Execute wincmd w / W.
---   4. Restore the saved mode of the new window (if any).
-Fish.windows = {}
-
----Saved modes keyed by window handle.
----@type table<integer, string>
-Fish.windows._modes = {}
-
----Normalise nvim_get_mode().mode to one of: "n", "i", "t"
----Visual modes are collapsed to "n" because selections are buffer-local and
----meaningless once the cursor leaves the window.
----@param raw_mode string
----@return "n"|"i"|"t"
-local function normalise_mode(raw_mode)
-  if raw_mode == "i" or raw_mode == "ic" or raw_mode == "ix" then
-    return "i"
-  elseif raw_mode == "t" then
-    return "t"
-  else
-    -- n, v, V, ^V, R, c, … → treat as normal on re-entry
-    return "n"
-  end
-end
-
----Exit whatever mode we are in so that wincmd can fire safely.
----Returns the normalised mode we were in before bailing out.
----@return "n"|"i"|"t"
-local function leave_current_mode()
-  local raw = vim.api.nvim_get_mode().mode
-  local mode = normalise_mode(raw)
-
-  if mode == "i" then
-    -- :stopinsert without moving the cursor
-    vim.cmd("stopinsert")
-  elseif mode == "t" then
-    -- Send <C-\><C-n> to leave terminal-job mode → terminal-normal
-    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-\\><C-n>", true, false, true), "n", false)
-  end
-  -- visual / normal: already safe for wincmd
-  return mode
-end
-
----Restore a previously saved mode in the *current* window.
----@param mode "n"|"i"|"t"
-local function restore_mode(mode)
-  if mode == "i" then
-    vim.cmd("startinsert")
-  elseif mode == "t" then
-    -- Only meaningful if the current buffer is a terminal
-    local buftype = vim.bo.buftype
-    if buftype == "terminal" then
-      vim.cmd("startinsert") -- re-enters terminal-job mode from terminal-normal
-    end
-  end
-  -- "n" → nothing to do, already in normal mode after wincmd
-end
-
----Move between windows keeping the mode each window was left in.
----@param forward boolean  true = next window (wincmd w), false = prev (wincmd W)
-local function windows_cycle(forward)
-  local from_win = vim.api.nvim_get_current_win()
-
-  -- 1. Record + leave current mode
-  local mode = leave_current_mode()
-  Fish.windows._modes[from_win] = mode
-
-  -- 2. Move to adjacent window
-  --    wincmd must run in normal/terminal-normal, which leave_current_mode ensures.
-  if forward then
-    vim.cmd.wincmd("w")
-  else
-    vim.cmd.wincmd("W")
-  end
-
-  -- 3. Restore the saved mode of the window we just entered (if we have one)
-  local to_win = vim.api.nvim_get_current_win()
-  if to_win ~= from_win then
-    local saved = Fish.windows._modes[to_win]
-    if saved then
-      -- Schedule so the window switch has fully settled before mode changes
-      vim.schedule(function()
-        restore_mode(saved)
-      end)
-    end
-  end
-end
-
--- -- Clean up stale entries when a window is closed (avoids phantom state)
--- vim.api.nvim_create_autocmd("WinClosed", {
---   group = vim.api.nvim_create_augroup("FishWindowMode", { clear = true }),
---   callback = function(ev)
---     -- ev.match is the window id as a string
---     local winid = tonumber(ev.match)
---     if winid then
---       Fish.windows._modes[winid] = nil
---     end
---   end,
--- })
-
-map {
+  -- {{{ Zoom
   {
-    { "x", "n", "i", "t" },
-    "<M-S-j>",
-    function()
-      windows_cycle(true)
-    end,
-    desc = "Cycle to next window (keep mode)",
-  },
-  {
-    { "x", "n", "i", "t" },
-    "<M-S-k>",
-    function()
-      windows_cycle(false)
-    end,
-    desc = "Cycle to prev window (keep mode)",
-  },
-  -- { {  "x", "n", "i", "t" }, "<M-S-j>", function() vim.cmd.wincmd("w") end, desc = "Move to next window" },
-  -- { {  "x", "n", "i", "t" }, "<M-S-k>", function() vim.cmd.wincmd("W") end, desc = "Move to next window" },
-  {
-    { "x", "n", "i", "t" },
-    "<M-S-s>",
-    function()
-      vim.cmd.wincmd("s")
-    end,
-    desc = "Split Vertical",
-  },
-  {
-    { "x", "n", "i", "t" },
-    "<M-S-v>",
-    function()
-      vim.cmd.wincmd("v")
-    end,
-    desc = "Split Horizontally",
-  },
-  {
-    { "x", "n", "i", "t" },
-    "<M-S-o>",
-    function()
-      vim.cmd.wincmd("o")
-    end,
-    desc = "Make Only Window",
-  },
-  {
-    "n",
-    "<M-=>",
-    function()
-      vim.cmd.wincmd("=")
-    end,
-    desc = "Windows",
-  },
-  {
-    "n",
-    "<M-+>",
-    function()
-      vim.cmd.wincmd("+")
-    end,
-    desc = "Windows",
-  },
-  {
-    "n",
-    "<M-->",
-    function()
-      vim.cmd.wincmd("-")
-    end,
-    desc = "Windows",
-  },
-  {
-    "n",
-    "<M-,>",
-    function()
-      vim.cmd.wincmd("<")
-    end,
-    desc = "Windows",
-  },
-  {
-    "n",
-    "<M-.>",
-    function()
-      vim.cmd.wincmd(">")
-    end,
-    desc = "Windows",
-  },
-}
-
--- Fish.windows = {
---   hydra_mode = {
---     _active = false,
---     keys = {
---       { "=", "=", "Equaly? window height" },
---       { "+", "+", "Increase window height" },
---       { "-", "-", "Decrease window height" },
---       { "<", "<", "Increase window height" },
---       { ">", ">", "Increase window height" },
---       { "s", "s", "Increase window height" },
---       { "v", "v", "Increase window height" },
---       { "o", "o", "Increase window height" },
---       { "w", "w", "Increase window height" },
---     },
---     exit = {
---       "<Esc>",
---       "<C-c>",
---       "<C-g>",
---     },
---   },
--- }
---
--- local function hydra_keymap()
---   if Fish.windows.hydra_mode._active then
---     -- TODO: better logs
--- vim.notify("active", vim.log.levels.WARN)
---     return
---   end
---
---   Fish.windows.hydra_mode._active = true
---   vim.notify("activate", vim.log.levels.WARN)
---
---   for i, key in pairs(Fish.windows.hydra_mode.keys) do
---     vim.keymap.set("n", key[1], function()
---       vim.cmd.wincmd(key[2])
---     end, { desc = key[3], nowait = true })
---   end
---   -- exit submode
---   vim.keymap.set("n", "<Esc>", function()
---     Fish.windows.hydra_win_mode = false
---     for i, key in pairs(Fish.windows.hydra_mode.keys) do
---       pcall(vim.keymap.del, "n", key[1])
---     end
---     for i, key in pairs(Fish.windows.hydra_mode.exit) do
---       pcall(vim.keymap.del, "n", key[1])
---     end
---     vim.notify("Exit window submode", vim.log.levels.INFO)
---   end)
--- end
-
--- vim.keymap.set("n", "<M-R>", hydra_keymap)
--- vim.keymap.set("n", "<leader>w.", hydra_keymap)
--- vim.keymap.set("n", "<C-w>m.", hydra_keymap)
-
--- local function move_to_window()
---   local count = vim.v.count
---   if count ~= 0 then
---     return count .. "<C-w>w"
---   end
---   return "<C-w>"
--- end
---
---
--- vim.keymap.set("n", "<C-w>", function()
---   move_to_window()
--- end, {
---   nowait = true,
---   expr = true,
---   silent = true,
--- })
---
--- vim.keymap.set("n", "<leader>w", function()
---   move_to_window()
--- end, {
---   nowait = true,
---   expr = true,
---   silent = true,
--- })
-
-map {
-  -- Zoom
-  {
-    "n",
     {
       "<c-w>m",
-      -- "<leader>uz",
+      "<c-w><c-m>",
     },
     function()
       require("Fish.zoom").zoom()
     end,
     desc = "Toggle pane/window zoom",
   },
-
-  --- }}}
+  -- }}}
 
   -- {{{ LocList
-  { "n", "<leader>ll", ":lwindow<Cr>", desc = "Location List", silent = true },
-  { "n", "<leader>lp", ":lprev<Cr>", desc = "Location List", silent = true },
-  { "n", "<leader>ln", ":lnext<Cr>", desc = "Location List", silent = true },
+  { "<leader>ll", ":lwindow<Cr>", desc = "Location List", silent = true },
+  { "<leader>lp", ":lprev<Cr>", desc = "Location List", silent = true },
+  { "<leader>ln", ":lnext<Cr>", desc = "Location List", silent = true },
   {
-    "n",
     "<leader>la",
     function()
       local pos = vim.api.nvim_win_get_cursor(0)
@@ -577,9 +226,7 @@ map {
     end,
     desc = "Adicionar item à Location List",
   },
-
   {
-    "n",
     "<leader>lr",
     function()
       vim.fn.setloclist(0, {}, "r") -- "r" = replace (aqui com vazio)
@@ -590,71 +237,20 @@ map {
   --- }}}
 
   -- {{{ Quickfix
-  { "n", "<leader>qn", "<Cmd>cnext<Cr>", silent = true, desc = "Open Next in Quickfix List" },
-  { "n", "<leader>qp", "<Cmd>cprev<Cr>", silent = true, desc = "Open Previous in Quickfix List" },
-
-  { "n", "<C-j>", "<Cmd>cnext<Cr>" },
-  { "n", "<C-k>", "<Cmd>cprev<Cr>" },
-
-  -- vim.keymap.set("n", "<leader>qo", vim.cmd.copen, { desc = "QuickFix Open", silent = true })
-  -- vim.keymap.set("n", "<leader>qc", vim.cmd.cclose, { desc = "QuickFix Close", silent = true })
-
-  { "n", "<leader>qo", "<Cmd>copen<Cr>", silent = true, desc = "Open Quickfix List" },
+  { "n", "<leader>qq", "<Cmd>copen<Cr>", silent = true, desc = "Open Quickfix List" },
   { "n", "<leader>qc", "<Cmd>cclose<Cr>", silent = true, desc = "Close Quickfix List" },
   { "n", "<leader>qh", "<Cmd>chistory<Cr>", silent = true, desc = "List Quick Fix History" },
   { "n", "<leader>qn", "<Cmd>cnewer<Cr>", silent = true, desc = "Next Quickfix List" },
   { "n", "<leader>qp", "<Cmd>colder<Cr>", silent = true, desc = "Previous Quickfix List" },
-  {
-    "n",
-    "<leader>q{i}",
-    "<Cmd>chistory {i}<Cr>",
-    range = { 1, 9 },
-    silent = true,
-    desc = "Go to {i} Quickfix",
-  },
+  -- {
+  --   "n",
+  --   "<leader>q{i}",
+  --   "<Cmd>chistory {i}<Cr>",
+  --   range = { 1, 9 },
+  --   silent = true,
+  --   desc = "Go to {i} Quickfix",
+  -- },
   -- }}}
-
-  -- {{{ Obsidian
-  {
-    "n",
-    "<leader>ad",
-    function()
-      local current_date = os.date("%Y-%m-%d")
-      local daily_note_date = "~/Notes/DailyNotes/" .. current_date .. ".org"
-      vim.cmd.edit(daily_note_date)
-    end,
-    desc = "Today's Daily Note",
-  },
-
-  -- TODO: change this keymaps
-  {
-    "n",
-    "<leader>ag",
-    function()
-      local current_date_and_time = os.date("%Y-%m-%d %H:%M:%S")
-      local commit_date = "vault backup: " .. current_date_and_time
-      vim.cmd('!git add ~/Notes && git commit -m "' .. commit_date .. '"')
-      print("Commit: " .. commit_date)
-    end,
-    desc = "Commit All Changes From Vault",
-  },
-
-  {
-    "<leader>aP",
-    function()
-      vim.cmd("!git pull --git-dir=$HOME/notes/")
-    end,
-    desc = "Pull Changes",
-  },
-  {
-    "<leader>ap",
-    function()
-      vim.cmd("!git push --git-dir=$HOME/notes/")
-    end,
-    desc = "Push Changes",
-  },
-
-  --- }}}
 
   -- {{{ Make
   { "n", "<leader>cm", ":make ", desc = "Make", remap = true },
@@ -664,28 +260,35 @@ map {
   -- {{{ Toggle
   -- Smart increase/decrease
   {
-    "n",
-    "<C-a>",
+    {
+      "<leader>ta",
+      "<C-a>",
+    },
     function()
       require("Fish.toggle").increase()
     end,
     desc = "Inrease numbers and words",
   },
   {
-    "n",
-    "<C-x>",
+    {
+      "<leader>td",
+      "<C-x>",
+    },
     function()
       require("Fish.toggle").decrease()
     end,
     desc = "Decrease numbers and words",
   },
 
-  -- vim.keymap.set("n", "<leader>tt", function()
-  --   require("Fish.toggle").toggle()
-  -- end, { desc = "Toggle Value" })
+  {
+    "<leader>tt",
+    function()
+      require("Fish.toggle").toggle()
+    end,
+    desc = "Toggle Value",
+  },
 
   {
-    "n",
     "<leader>uc",
     function()
       if vim.opt.conceallevel:get() == 3 then
@@ -698,7 +301,6 @@ map {
   },
 
   {
-    "n",
     "<leader>ul",
     function()
       vim.o.cursorline = not vim.opt.cursorline:get()
@@ -707,7 +309,6 @@ map {
   },
 
   {
-    "n",
     "<leader>un",
     function()
       vim.o.number = not vim.opt.number:get()
@@ -716,7 +317,6 @@ map {
   },
 
   {
-    "n",
     "<leader>ur",
     function()
       vim.o.relativenumber = not vim.opt.relativenumber:get()
@@ -725,7 +325,7 @@ map {
   },
 
   {
-    "n",
+
     "<leader>uw",
     function()
       vim.o.wrap = not vim.opt.wrap:get()
@@ -734,7 +334,7 @@ map {
   },
 
   {
-    "n",
+
     "<leader>us",
     function()
       vim.o.spell = not vim.opt.spell:get()
@@ -743,7 +343,7 @@ map {
   },
 
   {
-    "n",
+
     "<leader>ub",
     function()
       if vim.opt.background:get() == "light" then
@@ -756,7 +356,7 @@ map {
   },
 
   {
-    "n",
+
     "<leader>ud",
     function()
       if vim.diagnostic.is_enabled() then
@@ -769,7 +369,7 @@ map {
   },
 
   {
-    "n",
+
     "<leader>ut",
     function()
       local buf = vim.api.nvim_get_current_buf()
@@ -786,7 +386,7 @@ map {
   },
 
   {
-    "n",
+
     "<leader>uT",
     function()
       local buf = vim.api.nvim_get_current_buf()
@@ -797,7 +397,7 @@ map {
   },
 
   {
-    "n",
+
     "<leader>u<C-t>",
     function()
       require("config.syntax_highlight").toggle_highlight(nil, true)
@@ -805,7 +405,7 @@ map {
     desc = "Toggle LSP and Treesitter highlight",
   },
   {
-    "n",
+
     "<leader>uf",
     function()
       local fmd = { "expr", "indent", "marker" }
@@ -839,7 +439,6 @@ map {
   },
 
   {
-    "n",
     "<leader>ui",
     function()
       vim.o.list = not vim.opt.list:get()
@@ -848,7 +447,6 @@ map {
   },
 
   {
-    "n",
     "<leader>uS",
     function()
       vim.o.laststatus = vim.opt.laststatus:get() == 3 and 2 or 3
@@ -859,10 +457,11 @@ map {
 
   -- {{{ Log
   {
-    "<leader>lf",
+    "<leader>Lf",
     function()
       vim.notify("current foldmethod: " .. vim.opt.foldmethod:get(), vim.log.levels.INFO)
     end,
+    desc = "Log current foldmethod"
   },
   --- }}}
 
@@ -870,70 +469,122 @@ map {
   -- :<t,b, >cd shortcut
   -- :b
   { "<leader>zf", ":cd %:h<Cr>", silent = false, desc = "Cd To File CWD" },
-  { "<leader>zc", ":cd<space>", silent = false, desc = ":cd" },
+  { "<leader>zc", ":cd ", silent = false, desc = ":cd" },
   { "<leader>zb", ":bcd ", silent = false, desc = ":bcd" },
   { "<leader>zt", ":tcd ", silent = false, desc = ":tcd" },
+
   -- {{{ Zoxide
   -- Keybinds using vim.ui.select
   {
-    "n",
     "<leader>zz",
     function()
-      require("Fish.zoxide").zoxide_select("Zoxide (cd):", "cd", true)
+      require("Fish.zoxide").zoxide_select("Zoxide:", "cd", true)
     end,
-    desc = "Zoxide picker (cd)",
+    desc = "Zoxide",
   },
 
   {
-    "n",
     "<leader>z<Tab>",
     function()
-      require("Fish.zoxide").zoxide_select("Zoxide (tcd):", "tcd", true)
+      require("Fish.zoxide").zoxide_select("Zoxide Tab:", "tcd", true)
     end,
-    desc = "Zoxide picker (tcb)",
+    desc = "Zoxide Tab",
   },
   {
-    "n",
     "<leader>z<Space>",
     function()
-      require("Fish.zoxide").zoxide_select("Zoxide (bcd):", "bcd", true)
+      require("Fish.zoxide").zoxide_select("Zoxide Buffer:", "bcd", true)
     end,
-    desc = "Zoxide picker (vcb)",
+    desc = "Zoxide Buffer",
   },
 
   -- }}}
-  -- }}}
 
-  -- {{{ Git
+  -- }}}
+}
+
+local fmt = string.format
+local GIT_CMD = vim.fn.exists(":Git") == 1 and "Git" or "!git"
+map {
+-- {{{ Git
   {
     "<leader>gP",
     function()
-      vim.cmd("!git pull")
+      vim.cmd(fmt("%s pull", GIT_CMD))
     end,
     desc = "Pull Changes",
   },
   {
     "<leader>gp",
     function()
-      vim.cmd("!git push")
+      vim.cmd(fmt("%s push", GIT_CMD))
     end,
     desc = "Push Changes",
   },
   {
     "<leader>ga",
     function()
-      vim.cmd("!git add %")
+      vim.cmd(fmt("%s add %s", GIT_CMD, vim.fn.expand("%")))
     end,
     desc = "Git add current file",
   },
   {
     "<leader>gA",
     function()
-      vim.cmd("!git add .")
+      vim.cmd(fmt("%s add %s", GIT_CMD, vim.uv.cwd()))
     end,
     desc = "Git add current directory",
   },
-  -- }}}
+-- }}}
+}
+
+local VAULT = vim.fn.expand("~/Notes")
+local EXT = ".org" -- ".md"
+
+map {
+-- {{{ Obsidian
+  {
+    "<leader>nd",
+    function()
+      local notes_dir = VAULT .. "/DailyNotes"
+      if vim.fn.isdirectory(notes_dir) == 0 then
+        vim.notify("Notes directory does not exist: " .. notes_dir, vim.log.levels.ERROR)
+        return
+      end
+
+      local current_date = os.date("%Y-%m-%d")
+      local daily_note_path = notes_dir .. "/" .. current_date .. EXT
+
+      vim.cmd.edit(vim.fn.fnameescape(daily_note_path))
+    end,
+    desc = "Today's Daily Note",
+  },
+  {
+    "<leader>ng",
+    function()
+      local current_date_and_time = os.date("%Y-%m-%d %H:%M:%S")
+      local commit_date = "vault backup: " .. current_date_and_time
+      vim.cmd(fmt("%s -C %s add --all", GIT_CMD, VAULT))
+      vim.cmd(fmt("%s -C %s commit -m '%s'", VAULT, GIT_CMD, commit_date))
+      print("Commit: " .. commit_date)
+    end,
+    desc = "Commit All Changes From Vault",
+  },
+  {
+    "<leader>nP",
+    function()
+      vim.cmd(fmt("%s -C %s pull", GIT_CMD, VAULT))
+    end,
+    desc = "Pull Changes",
+  },
+  {
+    "<leader>np",
+    function()
+      vim.cmd(fmt("%s -C %s push", GIT_CMD, VAULT))
+    end,
+    desc = "Push Changes",
+  },
+--- }}}
 }
 
 -- FIXME: try to fix this

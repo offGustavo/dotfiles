@@ -1,5 +1,12 @@
 local M = {}
 
+local function ts_can_highlight(buf)
+  local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+  if not lang then return false end
+  if not pcall(vim.treesitter.language.add, lang) then return false end
+  return vim.treesitter.query.get(lang, "highlights") ~= nil
+end
+
 --- Applies or removes Treesitter and LSP semantic highlighting for a specific buffer.
 --- Automatically falls back to classic regex syntax if a Treesitter parser is unavailable.
 ---
@@ -7,46 +14,32 @@ local M = {}
 --- @param enabled boolean `true` to enable Treesitter and semantic tokens; `false` to fallback to regex syntax.
 --- @return boolean `true` if Treesitter was successfully enabled for the buffer, `false` otherwise.
 local function apply_highlight(buf, enabled)
-  local ok
   if not (vim.api.nvim_buf_is_valid(buf) and vim.api.nvim_buf_is_loaded(buf)) then
     return false
   end
-  -- skip special buffers (terminal, help, quickfix, etc.)
-  if vim.bo[buf].buftype ~= "" then
-    return false
-  end
+  if vim.bo[buf].buftype ~= "" then return false end
+
+  local ft = vim.bo[buf].filetype
+  local ts_ok = false
 
   vim.api.nvim_buf_call(buf, function()
-    -- always stop first so the highlighter is fully restarted
     pcall(vim.treesitter.stop, buf)
 
-    if enabled then
-      ok = pcall(vim.treesitter.start, buf)
-      if ok then
-        vim.cmd("syntax clear") -- buffer-local: drop regex highlight
-        vim.lsp.semantic_tokens.enable(true, { bufnr = buf })
-        pcall(vim.lsp.semantic_tokens.force_refresh, buf)
-      else
-        -- no parser for this filetype: fall back to regex syntax
-        -- vim.bo[buf].syntax = vim.bo[buf].filetype
-        vim.cmd("syntax on")
-
-        -- NOTE: fix syntax highlight when word contains `_` and `-`
-        autocmd({ "BufEnter", "BufLeave", "Filetype" }, augroup(), function()
-          vim.cmd("syntax iskeyword @,48-57,_,-,192-255")
-        end)
-      end
+    if enabled and ts_can_highlight(buf) and pcall(vim.treesitter.start, buf) then
+      ts_ok = true
+      vim.cmd("syntax clear")
+      vim.lsp.semantic_tokens.enable(true, { bufnr = buf })
+      pcall(vim.lsp.semantic_tokens.force_refresh, buf)
     else
       vim.lsp.semantic_tokens.enable(false, { bufnr = buf })
-      -- re-setting 'syntax' re-triggers the Syntax event and reloads regex highlight
-      vim.bo[buf].syntax = vim.bo[buf].filetype
+      if ft ~= "" then
+        -- re-setting 'syntax' reloads regex highlight for THIS buffer
+        vim.bo[buf].syntax = ft
+      end
     end
   end)
 
-  if ok then
-    return true
-  end
-  return false
+  return ts_ok
 end
 
 --- Toggles or explicitly sets the global syntax highlighting state across all open buffers.
@@ -60,38 +53,33 @@ end
 --- require("config.syntax_highlight").toggle_highlight()      -- Toggle current state
 --- ```
 function M.toggle_highlight(state, silent)
-  local ok
-  if state == nil then
-    state = not Fish.highlight_state
-  end
+  if state == nil then state = not Fish.highlight_state end
   Fish.highlight_state = state
 
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    ok = apply_highlight(buf, state)
+    apply_highlight(buf, state)
   end
 
-  if ok then
-    if not silent then
-      vim.notify("Treesitter + LSP highlight: " .. (state and "on" or "off"))
-    end
+  if not silent then
+    vim.notify("Treesitter + LSP highlight: " .. (state and "on" or "off"))
   end
 end
 
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "*",
-  callback = function(args)
-    apply_highlight(args.buf, Fish.highlight_state)
-  end,
-})
-
--- LSP attaches after the buffer opens, so semantic tokens need a nudge then
-vim.api.nvim_create_autocmd("LspAttach", {
-  callback = function(args)
-    local client = vim.lsp.get_client_by_id(args.data.client_id)
-    if client and client.server_capabilities then
-      vim.lsp.semantic_tokens.enable(Fish.highlight_state, { bufnr = args.buf })
-    end
-  end,
-})
+-- vim.api.nvim_create_autocmd("FileType", {
+--   pattern = "*",
+--   callback = function(args)
+--     apply_highlight(args.buf, Fish.highlight_state)
+--   end,
+-- })
+--
+-- -- LSP attaches after the buffer opens, so semantic tokens need a nudge then
+-- vim.api.nvim_create_autocmd("LspAttach", {
+--   callback = function(args)
+--     local client = vim.lsp.get_client_by_id(args.data.client_id)
+--     if client and client.server_capabilities then
+--       vim.lsp.semantic_tokens.enable(Fish.highlight_state, { bufnr = args.buf })
+--     end
+--   end,
+-- })
 
 return M

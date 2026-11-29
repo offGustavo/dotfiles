@@ -90,7 +90,7 @@ return {
 	},
 	keys = {
 		{
-			"<M-o>",
+			"<M-.>",
 			function()
 				require("fff").find_files()
 			end,
@@ -104,7 +104,7 @@ return {
 			desc = "FFFind files",
 		},
 		{
-			"<M-s>",
+			"<M-,>",
 			function()
 				require("fff").live_grep()
 			end,

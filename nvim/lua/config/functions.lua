@@ -8,9 +8,13 @@ end
 ---@param real string
 ---@return boolean
 ---@usage lua
----```lua
---- if is("nvim-0.13") then return "We are in 0.13" end
----```
+--[[
+```lua
+if is("nvim-0.13") then 
+  return "We are in 0.13" 
+end
+```
+--]]
 function _G.is(real)
   return vim.fn.has(real) == 1
 end

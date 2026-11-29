@@ -102,9 +102,9 @@ return {
     },
   },
   keys = {
-    { "<M-o>", "<Cmd>FzfLua files<Cr>", desc = "Find" },
-    { "<M-s>", "<Cmd>FzfLua live_grep<Cr>", desc = "Grep" },
-    { "<M-b>", "<cmd>FzfLua buffers sort_mru=true sort_lastused=true<cr>", desc = "Buffers" },
+    { "<M-.>", "<Cmd>FzfLua files<Cr>", desc = "Find" },
+    { "<M-/>", "<Cmd>FzfLua live_grep<Cr>", desc = "Grep" },
+    { "<M-,>", "<cmd>FzfLua buffers sort_mru=true sort_lastused=true<cr>", desc = "Buffers" },
     -- Builtin
     { "<leader>fa", "<Cmd>FzfLua<Cr>", desc = "Builtin" },
     -- Find
@@ -116,7 +116,7 @@ return {
     },
     { "<leader>/", "<cmd>FzfLua live_grep<Cr>", desc = "Grep (Root Dir)" },
     { "<leader>:", "<cmd>FzfLua command_history<cr>", desc = "Command History" },
-    { "<leader><space>", "<cmd>FzfLua files<Cr>", desc = "Find Files (Root Dir)" },
+    { "<leader>.", "<cmd>FzfLua files<Cr>", desc = "Find Files (Root Dir)" },
     -- find
     { "<leader>fb", "<cmd>FzfLua buffers sort_mru=true sort_lastused=true<cr>", desc = "Buffers" },
     { "<leader>fB", "<cmd>FzfLua buffers<cr>", desc = "Buffers (all)" },
@@ -131,6 +131,7 @@ return {
     -- { "<leader>fF", LazyVim.pick("files", { root = false }), desc = "Find Files (cwd)" },
     { "<leader>fg", "<cmd>FzfLua git_files<cr>", desc = "Find Files (git-files)" },
     { "<leader>fr", "<cmd>FzfLua oldfiles<cr>", desc = "Recent" },
+    { "<leader>fo", "<cmd>FzfLua oldfiles<cr>", desc = "Oldfiles" },
     {
       "<leader>fR",
       function()

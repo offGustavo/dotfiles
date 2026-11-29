@@ -5,7 +5,7 @@ return {
   event = "VeryLazy",
   dependencies = "junegunn/fzf",
   keys = {
-    { "<M-o>", ":Files<CR>" },
+    { "<M-.>", ":Files<CR>" },
     {
       "<leader>fc",
       function()
@@ -13,11 +13,11 @@ return {
       end,
     },
 
-    { "<M-s>", ":Rg<CR>" },
+    { "<M-/>", ":Rg<CR>" },
     { "<leader>sg", ":Rg<CR>" },
     { "<leader>sb", ":BLines<CR>" },
 
-    { "<M-b>", ":Buffers<CR>" },
+    { "<M-,>", ":Buffers<CR>" },
     { "<leader>bs", ":Lines<CR>" },
 
     { "<leader>sh", ":Help<CR>" },

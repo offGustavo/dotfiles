@@ -93,5 +93,5 @@
  vim.api.nvim_create_user_command("FuzzelGrep", fuzzel_grep, {})
 
  -- Optional keymaps
- vim.keymap.set("n", "<M-o>", fuzzel_pick_files, { desc = "Open file with fuzzel" })
- vim.keymap.set("n", "<M-g>", fuzzel_grep,      { desc = "Grep with fuzzel" })
+ vim.keymap.set("n", "<M-.>", fuzzel_pick_files, { desc = "Open file with fuzzel" })
+ vim.keymap.set("n", "<M-/>", fuzzel_grep,      { desc = "Grep with fuzzel" })

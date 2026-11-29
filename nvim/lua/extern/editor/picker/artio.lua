@@ -32,11 +32,11 @@ return {
     },
   },
   keys = {
-    { "<M-o>", function() require('artio.builtins').files({ findprg = [[ fd --type f ]], }) end },
-    { "<M-s>", "<Plug>(artio-grep)" },
-    { "<M-p>", "<Plug>(artio-smart)" },
-    { "<M-b>", "<Plug>(artio-buffers)" },
-    { "<M-r>", "<Plug>(artio-oldfiles)" }
+    { "<M-.>", function() require('artio.builtins').files({ findprg = [[ fd --type f ]], }) end },
+    { "<M-,>", "<Plug>(artio-grep)" },
+    -- { "<M- >", "<Plug>(artio-smart)" },
+    { "<M-,>", "<Plug>(artio-buffers)" },
+    -- { "<M-r>", "<Plug>(artio-oldfiles)" }
   },
   -- init = function()
   --   -- override built-in ui select with artio

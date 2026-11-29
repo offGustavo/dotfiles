@@ -175,5 +175,6 @@ api.nvim_create_autocmd("User", {
     map.set("n", "x", cut, opts)
     map.set("n", "y", copy, opts)
     map.set("n", "p", paste, opts)
+    map.set("n", "m", mark, opts)
   end,
 })

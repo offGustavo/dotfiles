@@ -11,23 +11,23 @@ return {
   },
   keys = {
     -- 👇 in this section, choose your own keymappings!
-    {
-      "<M-e>",
-      mode = { "n", "v" },
-      "<cmd>Yazi<cr>",
-      desc = "Open yazi at the current file",
-    },
-    {
-      -- Open in the current working directory
-      "<leader><M-e>",
-      "<cmd>Yazi cwd<cr>",
-      desc = "Open yazi in nvim's working directory",
-    },
-    {
-      "<c-up>",
-      "<cmd>Yazi toggle<cr>",
-      desc = "Resume the last yazi session",
-    },
+    -- {
+    --   "<M-e>",
+    --   mode = { "n", "v" },
+    --   "<cmd>Yazi<cr>",
+    --   desc = "Open yazi at the current file",
+    -- },
+    -- {
+    --   -- Open in the current working directory
+    --   "<leader><M-e>",
+    --   "<cmd>Yazi cwd<cr>",
+    --   desc = "Open yazi in nvim's working directory",
+    -- },
+    -- {
+    --   "<c-up>",
+    --   "<cmd>Yazi toggle<cr>",
+    --   desc = "Resume the last yazi session",
+    -- },
   },
   ---@type YaziConfig | {}
   opts = {

@@ -1,6 +1,6 @@
 return {
-	"https://github.com/offGustavo/nvim-sessionizer",
-	dev = false,
+	-- "https://github.com/offGustavo/nvim-sessionizer",
+  dir = "~/Projects/nvim-sessionizer/",
 	keys = {
 		{
 			"ZO",
