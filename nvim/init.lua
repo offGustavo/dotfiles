@@ -65,7 +65,7 @@ require("config.lazy").add({
 
   -- General
   { import = "extern.general.mini" },
-  { import = "extern.general.snacks.init" },
+  { import = "extern.general.snacks" },
 
   -- Theme
   { import = "extern.themes.tokyonight" },
@@ -96,9 +96,9 @@ require("config.lazy").add({
   { import = "extern.editor.quicker" },
 
   -- LSP
-  { import = "extern.coding.nvim-lspconfig" },
-  { import = "extern.coding.mason" },
-  { import = "extern.coding.mason-lspconfig" },
+  -- { import = "extern.coding.nvim-lspconfig" },
+  -- { import = "extern.coding.mason" },
+  -- { import = "extern.coding.mason-lspconfig" },
 
   -- Treesitter
   { import = "extern.coding.nvim-treesitter" },
@@ -109,7 +109,7 @@ require("config.lazy").add({
 
   -- Completion
   { import = "extern.coding.blink" },
-  { import = "extern.coding.lazydev" },
+  -- { import = "extern.coding.lazydev" },
 
   -- System
   -- { "https://github.com/tpope/vim-eunuch", lazy = true, event = "CmdLineEnter" },
@@ -122,7 +122,7 @@ require("config.lazy").add({
   -- { import = "extern.util.typr" },
 
   -- Sessions
-  { import = "extern.util.nvim-sessionizer" },
+  -- { import = "extern.util.nvim-sessionizer" },
   -- { import = "extern.util.servery" },
 
   -- Agenda
@@ -130,8 +130,8 @@ require("config.lazy").add({
   { import = "extern.util.orgmode" },
 
   -- Markdown
-  { import = "extern.ui.markview" },
-  { import = "extern.ui.helpview" },
+  -- { import = "extern.ui.markview" },
+  -- { import = "extern.ui.helpview" },
   -- { import = "extern.util.md-agenda" },
 
   -- UI
