@@ -296,7 +296,7 @@ add_path() {
   run mkdir -p "$(dirname "$src")"
   run mv "$abs" "$src"
   run ln -s "$src" "$abs"
-  run printf "%s %s -> %s" "added" "$abs" "$src"
+  run printf "%s %s -> %s\n" "added" "$abs" "$src"
   manifest_add "$name" "$abs"
 }
 
