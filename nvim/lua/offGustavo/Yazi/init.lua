@@ -1,5 +1,6 @@
 later(function()
-  require("Fish.yazi").setup({
+  vim.keymap.set("n", "<leader>fY", ":Yazi<Cr>")
+  require("offGustavo.Yazi.api").setup({
     enable_cmds = true,
     replace_netrw = false,
     ui = {
