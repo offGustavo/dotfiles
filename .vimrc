@@ -238,10 +238,10 @@ nmap <M-C>  <Cmd>CuikCompile<CR>
 nmap <M-CR> <Cmd>CuikRecompile<CR>
 
 " Fzf
-nmap <silent> <M-o>  :Files<Cr>
-nmap <silent> <M-b>  :Buffers<Cr>
-nmap <silent> <M-s>  :Rg<Cr>
-nmap <silent> <leader><space> :Files<Cr>
+nmap <silent> <M-.>  :Files<Cr>
+nmap <silent> <M-,>  :Buffers<Cr>
+nmap <silent> <M-/>  :Rg<Cr>
+nmap <silent> <leader>. :Files<Cr>
 nmap <silent> <leader>,       :Buffers<Cr>
 nmap <silent> <leader>/       :Rg<Cr>
 
