@@ -26,9 +26,9 @@ local M = {}
 
 ---@type table<OptScope, table>
 local scopes = {
-  both     = vim.opt,        -- :set
-  ["local"] = vim.opt_local,  -- :setlocal
-  global   = vim.opt_global, -- :setglobal
+  both = vim.opt, -- :set
+  ["local"] = vim.opt_local, -- :setlocal
+  global = vim.opt_global, -- :setglobal
 }
 
 ---Set Neovim options in bulk.
@@ -70,9 +70,15 @@ function M.set(opts, scope)
       value(target[option])
     elseif t == "table" and (value.append or value.prepend or value.remove) then
       local o = target[option]
-      if value.prepend then o:prepend(value.prepend) end
-      if value.append  then o:append(value.append)   end
-      if value.remove  then o:remove(value.remove)   end
+      if value.prepend then
+        o:prepend(value.prepend)
+      end
+      if value.append then
+        o:append(value.append)
+      end
+      if value.remove then
+        o:remove(value.remove)
+      end
     else
       target[option] = value -- scalars and replacement tables
     end

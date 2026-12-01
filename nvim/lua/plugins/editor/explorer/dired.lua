@@ -1,12 +1,12 @@
-if is_windows() then
-  vim.cmd[[
+if vim.fn.has("win32") == 1 then
+  vim.cmd [[
   packadd netrw
   nmap <M-e> :Ex<CR>
   nmap - :Ex<CR>
   nmap <leader>fd :.<CR>
   ]]
   return {}
--- }}}
+  -- }}}
 end
 
 return {
@@ -15,9 +15,9 @@ return {
   lazy = true,
   ft = "directory",
   cmd = { "Dired", "DiredJump" },
-  enabled = not is_windows(),
+  enabled = vim.fn.has("win32") ~= 1,
   opts = {},
-  init = function ()
+  init = function()
     vim.g.loaded_netrw = true
     vim.g.loaded_nvim_dir_plugin = true
   end,

@@ -2,8 +2,8 @@ return {
   "https://github.com/wurli/servery.nvim",
   cmd = "Sv",
   config = function()
-  -- The following are the defaults - you don't need to change them
-  -- but you probably should at least set `dirs` and `ui.provider`.
+    -- The following are the defaults - you don't need to change them
+    -- but you probably should at least set `dirs` and `ui.provider`.
     require("servery").setup({
       -- Either supply the directories as an array of strings, or a function
       -- which returns an array. Shorthands like `~` are expanded.

@@ -6,13 +6,13 @@ return {
   enabled = true,
   ft = "markdown",
   keys = {
-    { "<leader>aa",      "<Cmd>AgendaView<CR>",      desc = "Md Agenda" },
-    { "<localleader>td", "<Cmd>CheckTask<CR>",       silent = true,     ft = "markdown",  desc = "Check Tesk" },
-    { "<localleader>tc", "<Cmd>CancelTask<CR>",      silent = true,     ft = "markdown",  desc = "Cancel Tesk" },
-    { "<localleader>h",  "<Cmd>HabitView<CR>",       silent = true,     ft = "markdown",  desc = "Habits" },
-    { "<localleader>d",  "<Cmd>AgendaDashboard<CR>", silent = true,     ft = "markdown",  desc = "Check Tesk" },
-    { "<localleader>is", "<Cmd>TaskScheduled<CR>",   silent = true,     ft = "markdown",  desc = "Check Tesk" },
-    { "<localleader>id", "<Cmd>TaskDeadline<CR>",    silent = true,     ft = "markdown",  desc = "Check Tesk" }
+    { "<leader>aa", "<Cmd>AgendaView<CR>", desc = "Md Agenda" },
+    { "<localleader>td", "<Cmd>CheckTask<CR>", silent = true, ft = "markdown", desc = "Check Tesk" },
+    { "<localleader>tc", "<Cmd>CancelTask<CR>", silent = true, ft = "markdown", desc = "Cancel Tesk" },
+    { "<localleader>h", "<Cmd>HabitView<CR>", silent = true, ft = "markdown", desc = "Habits" },
+    { "<localleader>d", "<Cmd>AgendaDashboard<CR>", silent = true, ft = "markdown", desc = "Check Tesk" },
+    { "<localleader>is", "<Cmd>TaskScheduled<CR>", silent = true, ft = "markdown", desc = "Check Tesk" },
+    { "<localleader>id", "<Cmd>TaskDeadline<CR>", silent = true, ft = "markdown", desc = "Check Tesk" },
   },
   opts = {
     --- REQUIRED ---
@@ -100,5 +100,5 @@ return {
     habitFreeTimeColor = "blue",
     habitNotDoneColor = "red",
     habitDeadlineColor = "gray",
-  }
+  },
 }

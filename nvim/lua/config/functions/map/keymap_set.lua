@@ -21,8 +21,8 @@ local M = {}
 ---@field buf? integer buffer number, or 0 for the current buffer
 ---@field noremap? boolean
 ---@field remap? boolean inverse of `noremap`, overrides it when both are set
----@field nowait? boolean 
----@field wait? boolean 
+---@field nowait? boolean
+---@field wait? boolean
 ---@field silent? boolean
 ---@field expr? boolean
 ---@field desc? string description; `{i}` placeholders are expanded with `range`
@@ -344,11 +344,11 @@ function M.set_one(m, i, idx)
     opts.silent = m.silent
   end
 
-  if m.wait ~= nil  then
+  if m.wait ~= nil then
     opts.wait = m.wait
   end
 
-  if m.nowait ~= nil  then
+  if m.nowait ~= nil then
     opts.nowait = m.nowait
   end
 
@@ -425,8 +425,7 @@ end
 function M.set_keymap(maps)
   for idx, m in ipairs(maps) do
     if m.range then
-
-       local first, last, step = m.range[1], m.range[2], m.range[3] or 1
+      local first, last, step = m.range[1], m.range[2], m.range[3] or 1
       for i = first, last, step do
         M.set_one(m, i, idx)
       end

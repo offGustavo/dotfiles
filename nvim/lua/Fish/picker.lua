@@ -3,4 +3,4 @@
 -- - [ ] Basic Pickers
 --   - [ ] Buffer
 --   - [ ] Files
---   - [ ] Grep 
+--   - [ ] Grep

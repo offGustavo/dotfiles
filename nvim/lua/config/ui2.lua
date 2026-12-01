@@ -1,11 +1,10 @@
 -- {{{ ui2
 if vim.fn.has("nvim-0.12") ~= 1 then
-
   vim.notify("Use 0.12 to enable ui2", vim.log.levels.WARN)
   return
 end
 
-later(function()
+vim.schedule(function()
   vim.o.cmdheight = 1
   require("vim._core.ui2").enable {
     enable = true, -- Whether to enable or disable the UI.

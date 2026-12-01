@@ -2,7 +2,7 @@ return {
   "https://github.com/RRethy/base16-nvim",
   enabled = true,
   lazy = false,
-  config = function ()
+  config = function()
     -- colorscheme({
     --   dark = "base16-nord",
     --   light = "base16-nord-light"
@@ -10,8 +10,8 @@ return {
 
     colorscheme({
       dark = "base16-tokyo-night-dark",
-      light = "base16-tokyo-night-light"
+      light = "base16-tokyo-night-light",
     })
     -- vim.cmd.colorscheme("base16-nord")
-  end
+  end,
 }

@@ -1,3 +1,5 @@
+local map = require("config.functions.map")
+
 -- Move between windows, saving and restoring the mode each window was left in.
 -- Supports: normal (n), insert (i), terminal (t), visual treated as normal on re-entry.
 --

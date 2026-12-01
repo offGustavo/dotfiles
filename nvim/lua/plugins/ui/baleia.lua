@@ -1,4 +1,4 @@
--- later(function()
+-- vim.schedule(function()
 --   vim.g.baleia = require("baleia").setup({})
 --
 --   -- Command to colorize the current buffer
@@ -25,9 +25,8 @@ return {
 
     -- Command to show logs
     vim.api.nvim_create_user_command("BaleiaLogs", vim.cmd.messages, { bang = true })
-
-    autocmd("FileType", augroup("Fish.baleiaConfig"),
-    function()
+    local augroup = require("config.functions").augroup
+    autocmd("FileType", augroup("Fish.baleiaConfig"), function()
       vim.g.baleia.once(vim.api.nvim_get_current_buf())
     end, "qf")
   end,

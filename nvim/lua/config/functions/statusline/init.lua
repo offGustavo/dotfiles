@@ -1,7 +1,7 @@
 local M = {}
 
-local render_with_mode_color = require("Fish.mode_colors").render_with_mode_color
-local render_with_mode_color_inverted = require("Fish.mode_colors").render_with_mode_color_inverted
+local render_with_mode_color = require("config.functions.mode_colors").render_with_mode_color
+local render_with_mode_color_inverted = require("config.functions.mode_colors").render_with_mode_color_inverted
 
 local function get_file_name()
   local modified = vim.bo[0].modified
@@ -42,6 +42,8 @@ local function get_file_name()
   end
 end
 
+-- TODO: Use mini.git again...
+-- require "Fish.git_branch".setup
 local function git_branch()
   local branch_name = nil
   if vim.g.fish_git_branch ~= nil then
@@ -218,15 +220,18 @@ end
 -- end
 
 function M.build_statusline_inactive()
-    return render_with_mode_color(" ")
-      .. "%#StatusLineNC#   "
-      .. get_file_name()
-      .. "%#StatusLineNC#"
-      .. "%l:%c %L:%p%%"
-      .. "%="
-      .. render_with_mode_color("  ")
+  return render_with_mode_color(" ")
+    .. "%#StatusLineNC#   "
+    .. get_file_name()
+    .. "%#StatusLineNC#"
+    .. "%l:%c %L:%p%%"
+    .. "%="
+    .. render_with_mode_color("  ")
 end
 
+-- TODO: Add Custom Status for quickfix window
+-- cmd([[set statusline=%t%{exists('w:quickfix_title')? ' '.w:quickfix_title : ''} %=%-15(%l,%c%V%) %P]])
+-- wo.statusline = '%{%(nvim_get_current_win()==#g:actual_curwin || &laststatus==3) ? v:lua.Fish.build_statusline() : v:lua.Fish.build_statusline_inactive()%}'
 function M.build_quickfix_statusline()
   vim.cmd([[set statusline=%t%{exists('w:quickfix_title')? ' '.w:quickfix_title : ''} %=%-15(%l,%c%V%) %P]])
 end

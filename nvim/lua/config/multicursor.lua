@@ -1,6 +1,15 @@
 -- TODO: remover quando 0.13 ser estavel
-if not is("nvim-0.13") then
+if vim.fn.has("nvim-0.13") == 1 then
   return
+end
+
+--- Alias to vim.keymap.set
+local map = vim.keymap.set
+--- Create custom ex command
+--- @param cmd string
+--- @param action string
+local command = function(cmd, action)
+  vim.cmd(string.format("command! %s %s", cmd, action))
 end
 
 -- NOTE: See https://github.com/neovim/neovim/discussions/41997
@@ -380,23 +389,17 @@ MultiCursor.actions.split_visual = function()
   -- How?
 end
 
-
 -- stylua: ignore start
-map {
-  { "n", "<C-[>", function() MultiCursor.clear(0) end, expr = true, desc = "Clear MultiCursor", },
-  -- { { "n", "x" }, "Q", function () MultiCursor.toggle(vim.pos.cursor()) end,  desc = "Add/Remove cursors", },
-  { { "n", "x" }, "<C-S-L>", ":norm! zq*<Cr>",  desc = "Expand search", },
-  { "n", "<C-S-J>", function() MultiCursor.actions.line_add(1) end, desc = "Cursors: add below", },
-  { "n", "<C-S-K>", function() MultiCursor.actions.line_add(-1) end, desc = "Cursors: add above", },
-  { { "n", "x" }, "<M-n>", function() MultiCursor.actions.match_add(1) end, desc = "Cursors: add match next", },
-  { { "n", "x" }, "<M-p>", function() MultiCursor.actions.match_add(-1) end, desc = "Cursors: add match previous", },
-  { { "n", "x" }, "<C-n>", function() MultiCursor.actions.match_skip(1) end, desc = "Cursors: skip match next", },
-  { { "n", "x" }, "<C-p>", function() MultiCursor.actions.match_skip(-1) end, desc = "Cursors: skip match previous", },
-  { { "n", "x" }, "<C-m>", function() MultiCursor.actions.align() end, desc = "Toggle lock cursor", },
-}
+map("n", "<C-[>", function() MultiCursor.clear(0) end, { expr = true, desc = "Clear MultiCursor" })
+map({ "n", "x" }, "<M-q>", function() MultiCursor.toggle(vim.pos.cursor()) end, { desc = "Add/Remove cursors" })
+map({ "n", "x" }, "<C-S-L>", ":norm! zq*<Cr>", { desc = "Expand search" })
+map("n", "<C-S-J>", function() MultiCursor.actions.line_add(1) end, { desc = "Cursors: add below" })
+map("n", "<C-S-K>", function() MultiCursor.actions.line_add(-1) end, { desc = "Cursors: add above" })
+map({ "n", "x" }, "<M-n>", function() MultiCursor.actions.match_add(1) end, { desc = "Cursors: add match next" })
+map({ "n", "x" }, "<M-p>", function() MultiCursor.actions.match_add(-1) end, { desc = "Cursors: add match previous" })
+map({ "n", "x" }, "<C-n>", function() MultiCursor.actions.match_skip(1) end, { desc = "Cursors: skip match next" })
+map({ "n", "x" }, "<C-p>", function() MultiCursor.actions.match_skip(-1) end, { desc = "Cursors: skip match previous" })
+map({ "n", "x" }, "<C-m>", function() MultiCursor.actions.align() end, { desc = "Toggle lock cursor" })
 
-vim.cmd[[
-command! MultiCursorAlign lua MultiCursor.actions.align()
-]]
-
+command("MultiCursorAlign", "lua MultiCursor.actions.align()")
 -- stylua: ignore end

@@ -1,3 +1,5 @@
+local map = require("config.functions.map")
+
 ---@diagnostic disable: undefined-field
 
 -- -- NOTE: we are usign nvim-lsp-config
@@ -19,7 +21,7 @@
 --   callback = function()
 --     -- Extend neovim's client capabilities with the completion ones.
 --     vim.lsp.config("*", { capabilities = require("blink.cmp").get_lsp_capabilities(nil, true) })
--- 
+--
 --     local servers = vim
 --       .iter(vim.api.nvim_get_runtime_file("lsp/*.lua", true))
 --       :map(function(file)
@@ -30,7 +32,8 @@
 --   end,
 -- })
 
-autocmd("LspAttach", augroup(), function(ev)
+local nvim_on = require("vim._core.util").nvim_on
+nvim_on("LspAttach", Fish.augroup, function(ev)
   -- NOTE: Used in our custom statusline
   Fish.did_lsp_setup = true
   vim.diagnostic.config({

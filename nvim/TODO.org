@@ -21,3 +21,10 @@
   + [[file:./lua/config/keymaps.lua:: -- TODO: Toggle]]
 * TODO define conceallevel
   + [[file:./lua/config/options.lua:: conceallevel]]
+
+* TODO Make Plugins vim.g.tabterm to config
+  + [[file:./lua/offGustavo/TabTerm/init.lua:: -- TODO: Make TabTerm use vim.g.tabterm to config]]
+  + [[file:./lua/offGustavo/Yazi/init.lua]]
+
+* TODO Move this files to
+  + [[file:init.lua::-- TODO: Move this files to]]

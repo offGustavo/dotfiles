@@ -13,7 +13,7 @@
 return {
   "https://github.com/stevearc/oil.nvim",
   keys = {
-    { "<M-e>",      "<Cmd>Oil<Cr>", desc = "Open current dir" },
+    { "<M-e>", "<Cmd>Oil<Cr>", desc = "Open current dir" },
     { "<leader>fd", "<Cmd>Oil<Cr>", desc = "Open current dir" },
   },
   opts = {

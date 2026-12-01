@@ -9,15 +9,14 @@ return {
   -- event = "VeryLazy",
   ft = "directory",
   init = function()
-
     vim.g.canola_git = {
       show = { untracked = true, ignored = false },
-      format = 'compact', -- 'compact' | 'symbol' | 'porcelain'
+      format = "compact", -- 'compact' | 'symbol' | 'porcelain'
     }
 
     vim.g.canola = {
       columns = {
-        'git_status',
+        "git_status",
         "icon",
         "permissions",
         "size",

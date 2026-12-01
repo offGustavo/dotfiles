@@ -24,9 +24,6 @@ return {
       end,
     })
 
-    colorscheme({
-      dark = "tokyonight-night",
-      light = "tokyonight-day",
-    })
+    vim.cmd.colorscheme "tokyonight"
   end,
 }

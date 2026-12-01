@@ -1,6 +1,8 @@
+local M = {}
+
 ---Check whether Neovim is running on Windows.
 ---@return boolean
-function _G.is_windows()
+function M.is_windows()
   return vim.fn.has("win32") == 1
 end
 
@@ -10,19 +12,19 @@ end
 ---@usage lua
 --[[
 ```lua
-if is("nvim-0.13") then 
-  return "We are in 0.13" 
+if is("nvim-0.13") then
+  return "We are in 0.13"
 end
 ```
 --]]
-function _G.is(real)
+function M.is(real)
   return vim.fn.has(real) == 1
 end
 
 ---Verify if and program or a list of programs are in $PATH
 ---@param prg string|string[]
 ---@return boolean
-function _G.executable(prg)
+function M.executable(prg)
   local ok
   -- if type(prg) == table then
   --   for _, p in ipairs(prg) do
@@ -32,44 +34,12 @@ function _G.executable(prg)
   return ok
 end
 
----Set options like `:set`.
----
----See `Fish.set` for the supported value types.
----@param opts table<string, OptValue>
----@param scope? OptScope Defaults to `"both"`
----@usage lua
---- set {
----   number     = true,
----   wildignore = { append = { "*.o", "*.obj" }, remove = "*.tmp" },
----   shortmess  = function(o) o:remove("I") end,
---- }
---- set({ wrap = false }, "local") -- same as set_local
-function _G.set(opts, scope)
-  require("Fish.set_opt").set(opts, scope)
-end
-
----Set options like `:setlocal` (current buffer/window only).
----@param opts table<string, OptValue>
----@usage lua
---- set_local { wrap = false, colorcolumn = "80" }
-function _G.set_local(opts)
-  require("Fish.set_opt").set(opts, "local")
-end
-
----Set options like `:setglobal` (global value only, not the current buffer/window).
----@param opts table<string, OptValue>
----@usage lua
---- set_global { shiftwidth = 4 }
-function _G.set_global(opts)
-  require("Fish.set_opt").set(opts, "global")
-end
-
 --- TODO: add docs
-function _G.augroup(name, clear)
- if name == nil then
-   name = "Fish.config"
- end
- return vim.api.nvim_create_augroup(name, { clear = clear and true or false })
+function M.augroup(name, clear)
+  if name == nil then
+    name = "Fish.config"
+  end
+  return vim.api.nvim_create_augroup(name, { clear = clear and true or false })
 end
 
 -- --- Autocommand Wrapper
@@ -84,7 +54,7 @@ end
 -- ---  print("User defined autocmd")
 -- ---end, "Lazy", "UserGroup", "Print user autocmd")
 -- ---```
--- function _G.autocmd(event, callback, pattern, group, desc)
+-- function M.autocmd(event, callback, pattern, group, desc)
 --   vim.api.nvim_create_autocmd(event, {
 --     group = group or augroup(),
 --     desc = desc or nil,
@@ -109,10 +79,10 @@ end
 --- @param fn fun(ev: vim.api.keyset.create_autocmd.callback_args): boolean? Event handler.
 --- @return integer # Autocmd id (see |nvim_create_autocmd()|).
 --- @overload fun(events: vim.api.keyset.events|vim.api.keyset.events[], group: string|integer?, fn: fun(ev: vim.api.keyset.create_autocmd.callback_args): boolean?): integer
-function _G.autocmd(events, group, opts_or_fn, fn)
-  vim.validate('opts_or_fn', opts_or_fn, { 'function', 'table' })
+function M.autocmd(events, group, opts_or_fn, fn)
+  vim.validate("opts_or_fn", opts_or_fn, { "function", "table" })
   local opts --- @type vim.api.keyset.create_autocmd
-  if type(opts_or_fn) == 'function' then
+  if type(opts_or_fn) == "function" then
     fn, opts = opts_or_fn, {}
   else
     opts = opts_or_fn
@@ -122,28 +92,7 @@ function _G.autocmd(events, group, opts_or_fn, fn)
   return vim.api.nvim_create_autocmd(events, opts)
 end
 
----Define keymaps in bulk.
----
----See `Fish.keymap_set` for the spec format, `{i}` range expansion and lazy loading.
----@param maps KeymapSpec[]
----@param now? boolean
----@usage lua
---- map {
----   { "<leader>w", "<cmd>w<cr>", desc = "Save" },
----   { "i", "jk", "<esc>" },
----   { "<leader>{i}", "<cmd>b{i}<cr>", range = { 1, 9 }, desc = "Buffer {i}" },
---- }
-function _G.map(maps, now)
-  if now then
-    require("Fish.keymap_set").set_keymap(maps)
-    return
-  end
-  later(function()
-    require("Fish.keymap_set").set_keymap(maps)
-  end)
-end
-
-function _G.later(fn)
+function M.later(fn)
   -- TODO: i should use async here?
   -- vim.async.run(fn)
   vim.schedule(fn)
@@ -160,7 +109,7 @@ end
 --- packadd("nvim-treesitter")
 --- packadd({ "plenary.nvim", "telescope.nvim" })
 --- ```
-function _G.packadd(names)
+function M.packadd(names)
   if type(names) == "string" then
     names = { names }
   end
@@ -182,7 +131,7 @@ end
 ---```lua
 ---source("options") -- Source vim/options.vim
 ---```
-function _G.source(name)
+function M.source(name)
   -- Convert dots to path separators (e.g., "settings.keymaps" -> "settings/keymaps")
   local relative_path = name:gsub("%.", "/")
 
@@ -217,13 +166,13 @@ Fish.colors = {
 vim.api.nvim_create_autocmd("OptionSet", {
   pattern = "background",
   callback = function()
-    _G.colorscheme()
+    M.colorscheme()
   end,
 })
 
 ---@param names? table Dictionary of colorschemes e.g. { dark = "tokyo", light = "tokyo-day" }
 ---@return boolean ok
-function _G.colorscheme(names)
+function M.colorscheme(names)
   if names ~= nil then
     Fish.colors.dark = names.dark
     Fish.colors.light = names.light or names.dark
@@ -237,3 +186,5 @@ function _G.colorscheme(names)
   end
   return ok
 end
+
+return M

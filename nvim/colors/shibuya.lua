@@ -1,89 +1,89 @@
 local Shibuya = {}
 
 local colors = {
-	-- Base colors (reduced palette)
-	bg = "#1a1b26",
-	bg_alt = "#24283b",
-	bg_float = "#24283b",
-	bg_highlight = "#292e42",
-	bg_visual = "#364a82",
+  -- Base colors (reduced palette)
+  bg = "#1a1b26",
+  bg_alt = "#24283b",
+  bg_float = "#24283b",
+  bg_highlight = "#292e42",
+  bg_visual = "#364a82",
 
-	fg = "#c0caf5",
-	fg_dark = "#565f89",
+  fg = "#c0caf5",
+  fg_dark = "#565f89",
 
-	-- Primary colors only
-	blue = "#7aa2f7",
-	cyan = "#7dcfff",
-	green = "#9ece6a",
-	yellow = "#e0af68",
-	yellow_bg = "#f5eedb", -- Soft yellow background
-	red = "#f7768e",
-	magenta = "#bb9af7",
+  -- Primary colors only
+  blue = "#7aa2f7",
+  cyan = "#7dcfff",
+  green = "#9ece6a",
+  yellow = "#e0af68",
+  yellow_bg = "#f5eedb", -- Soft yellow background
+  red = "#f7768e",
+  magenta = "#bb9af7",
 
-	-- UI specific
-	cursor = "#c0caf5",
-	selection_bg = "#364a82",
+  -- UI specific
+  cursor = "#c0caf5",
+  selection_bg = "#364a82",
 }
 
 -- vim.cmd.packadd("mini.nvim")
 
 require("mini.base16").setup({
-	palette = {
-		base00 = colors.bg,
-		base01 = colors.bg,
-		base02 = colors.fg,
-		base03 = colors.fg,
-		base05 = colors.blue,
+  palette = {
+    base00 = colors.bg,
+    base01 = colors.bg,
+    base02 = colors.fg,
+    base03 = colors.fg,
+    base05 = colors.blue,
     base04 = colors.blue,
-		base06 = colors.blue,
-		base07 = colors.blue,
-		base08 = colors.magenta,
-		base09 = colors.magenta,
-		base0A = colors.green,
-		base0B = colors.green,
-		base0C = colors.magenta,
-		base0D = colors.magenta,
-		base0E = colors.magenta,
-		base0F = colors.blue,
-	},
-	use_cterm = true,
-	plugins = {
-		default = true,
-		["nvim-mini/mini.nvim"] = true,
-	},
+    base06 = colors.blue,
+    base07 = colors.blue,
+    base08 = colors.magenta,
+    base09 = colors.magenta,
+    base0A = colors.green,
+    base0B = colors.green,
+    base0C = colors.magenta,
+    base0D = colors.magenta,
+    base0E = colors.magenta,
+    base0F = colors.blue,
+  },
+  use_cterm = true,
+  plugins = {
+    default = true,
+    ["nvim-mini/mini.nvim"] = true,
+  },
 })
 
 -- Light mode (Shibuya Day) colors with background highlights
 local colors_day = {
-	-- Core
-	fg = "#3760bf",
-	fg_bg = "#c3cfeb",
-	fg_dark = "#6172b0",
+  -- Core
+  fg = "#3760bf",
+  fg_bg = "#c3cfeb",
+  fg_dark = "#6172b0",
 
-	-- Soft backgrounds (derived / desaturated)
-	bg = "#e1e2e7",
-	bg_alt = "#e4e7f2",
-	bg_float = "#dde1ef",
-	bg_highlight = "#d6dbea",
-	bg_visual = "#cfd6ea",
+  -- Soft backgrounds (derived / desaturated)
+  bg = "#e1e2e7",
+  bg_alt = "#e4e7f2",
+  bg_float = "#dde1ef",
+  bg_highlight = "#d6dbea",
+  bg_visual = "#cfd6ea",
 
-	-- UI neutrals
-	gray = "#7a83b5",
-	gray_dark = "#5c6399",
+  -- UI neutrals
+  gray = "#7a83b5",
+  gray_dark = "#5c6399",
 
-	-- Accents
-	blue = "#2e7de9",
-	blue_bg = "#e1e8fb", -- Soft blue background
-	green = "#9ece6a",
-	green_bg = "#e8f3df", -- Soft green background
-	yellow = "#e0af68",
-	yellow_bg = "#f5eedb", -- Soft yellow background
-	red = "#f52a65",
-	red_bg = "#fbe4e9", -- Soft red background
-	magenta = "#9854f1",
-	magenta_bg = "#efe5fd", -- Soft magenta background
-	cyan = "#7dcfff",
-	cyan_bg = "#e6f6ff", -- Soft cyan background
+  -- Accents
+  blue = "#2e7de9",
+  blue_bg = "#e1e8fb", -- Soft blue background
+  green = "#9ece6a",
+  green_bg = "#e8f3df", -- Soft green background
+  yellow = "#e0af68",
+  yellow_bg = "#f5eedb", -- Soft yellow background
+  red = "#f52a65",
+  red_bg = "#fbe4e9", -- Soft red background
+  magenta = "#9854f1",
+  magenta_bg = "#efe5fd", -- Soft magenta background
+  cyan = "#7dcfff",
+  cyan_bg = "#e6f6ff", -- Soft cyan background
 }
 
 -- -- Helper function to apply colors based on mode

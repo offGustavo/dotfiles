@@ -4,7 +4,7 @@ return {
   branch = "main",
   -- lazy = true,
   -- event = "VeryLazy",
-  enabled = executable("tree-sitter"),
+  enabled = vim.fn.executable("tree-sitter") == 1,
   -- init = function()
   --   vim.g.no_plugin_maps = true
   -- end,
@@ -39,15 +39,15 @@ return {
   -- keymaps
   -- You can use the capture groups defined in `textobjects.scm`
   keys = {
-      -- stylua: ignore start
-      { "am", function() require("nvim-treesitter-textobjects.select").select_textobject("@function.outer", "textobjects") end, mode = { "x", "o" }, },
-      { "im", function() require("nvim-treesitter-textobjects.select").select_textobject("@function.inner", "textobjects") end, mode = { "x", "o" }, },
-      { "ac", function() require("nvim-treesitter-textobjects.select").select_textobject("@class.outer", "textobjects")    end, mode = { "x", "o" }, },
-      { "ic", function() require("nvim-treesitter-textobjects.select").select_textobject("@class.inner", "textobjects")    end, mode = { "x", "o" }, },
-      { "as", function() require("nvim-treesitter-textobjects.select").select_textobject("@local.scope", "locals")         end, mode = { "x", "o" }, },
-      -- You can also use captures from other query groups like `locals.scm`
-      --- stylua: ignore end
-    }
+    -- stylua: ignore start
+    { "am", function() require("nvim-treesitter-textobjects.select").select_textobject("@function.outer", "textobjects") end, mode = { "x", "o" }, },
+    { "im", function() require("nvim-treesitter-textobjects.select").select_textobject("@function.inner", "textobjects") end, mode = { "x", "o" }, },
+    { "ac", function() require("nvim-treesitter-textobjects.select").select_textobject("@class.outer", "textobjects") end,    mode = { "x", "o" }, },
+    { "ic", function() require("nvim-treesitter-textobjects.select").select_textobject("@class.inner", "textobjects") end,    mode = { "x", "o" }, },
+    { "as", function() require("nvim-treesitter-textobjects.select").select_textobject("@local.scope", "locals") end,         mode = { "x", "o" }, },
+    -- You can also use captures from other query groups like `locals.scm`
+    --- stylua: ignore end
+  },
 }
 
 -- {

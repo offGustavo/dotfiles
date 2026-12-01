@@ -1,3 +1,5 @@
+local map = require("config.functions.map")
+
 -- vim.cmd([[
 -- let g:markdown_syntax_conceal = 0
 -- let g:markdown_recommended_style = 0
@@ -6,7 +8,7 @@
 
 vim.lsp.enable("markdown_oxide")
 
--- Enable Treesitter Syntax Highlight 
+-- Enable Treesitter Syntax Highlight
 require("config.syntax_highlight").toggle_highlight(true, true)
 
 map {

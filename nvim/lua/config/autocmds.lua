@@ -8,7 +8,6 @@
 --   end,
 -- })
 
-
 -- {{{ Marks
 -- REF: https://github.com/neovim/neovim/discussions/39260
 local mark_names = vim.split("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", "") -- .><^
@@ -60,7 +59,6 @@ vim.api.nvim_create_autocmd({ "BufRead", "MarkSet" }, {
 })
 -- }}}
 
-
 -- {{{ Kitty
 vim.api.nvim_create_autocmd({ "VimEnter", "VimResume", "UIEnter" }, {
   group = vim.api.nvim_create_augroup("KittySetVarVimEnter", { clear = true }),
@@ -83,6 +81,18 @@ vim.api.nvim_create_autocmd({ "VimLeave", "VimSuspend" }, {
   end,
 })
 -- }}}
+
+vim.cmd [[
+augroup neovim_terminal
+    autocmd!
+    " Enter Terminal-mode (insert) automatically
+    autocmd TermOpen * startinsert
+    " Disables number lines on terminal buffers
+    autocmd TermOpen * :setlocal nonumber norelativenumber
+    " allows you to use Ctrl-c on terminal window
+    autocmd TermOpen * nnoremap <buffer> <C-c><C-c> i<C-c><C-\><C-n>
+augroup END
+]]
 
 -- -- [Native Fuzzy Finder in Neovim With Lua and Cool Bindings :: Cherry's Blog](https://cherryramatis.xyz/posts/native-fuzzy-finder-in-neovim-with-lua-and-cool-bindings/)
 -- vim.api.nvim_create_autocmd({ 'CmdlineChanged', 'CmdlineLeave' }, {

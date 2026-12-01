@@ -8,9 +8,7 @@ vim.o.exrc = false
 vim.loader.enable()
 
 _G.Fish = {}
-
--- WARN: this should be load first, this entire config depends on functions provided by this module
-require "config.functions"
+Fish.augroup = vim.api.nvim_create_augroup("Fish.config", { clear = false })
 
 -- {{{ Map Leader and Local Leader
 vim.cmd [[
@@ -24,13 +22,9 @@ let g:maplocalleader = "\<C-c>"
 -- }}}
 
 -- {{{ Config
--- NOTE: Set a temp theme here to prevent light/dark flicker and for kitty_scroll_mode
-colorscheme({ dark = "tokyo", light = "tokyo-day" })
-
 -- WARN: When the SCROLL_MODE env var is set the config stop here
 if os.getenv("SCROLL_MODE") then
-  -- require("config.helix").setup()
-  source "kitty"
+  require "config.kitty"
   return
 end
 
@@ -68,24 +62,26 @@ end
 -- }}}
 
 -- {{{ Local Plugins
+-- TODO: Move this files to
+-- [ ] Setup    -> config.options
+-- [ ] Autocmds -> config.autocmds
+-- [ ] Keymaps  -> config.keymaps
 require "offGustavo.espeto"
--- require "intern.lazygit"
+require "offGustavo.Lazygit"
 require "offGustavo.TabTerm"
 require "offGustavo.Yazi"
--- require "offGustavo.ui.comment-todo"
+require "offGustavo.ui.comment-todo"
 require "offGustavo.ui.highlight_operation"
--- TODO: Use mini.git again...
--- require "Fish.git_branch".setup
 require "offGustavo.compile".setup({ keymaps = true, commands = true })
 -- }}}
 
 -- {{{ Lazy Plugins
 require "config.lazy".add({
 
-  -- add LazyVim and import its plugins
+  -- LazyVim
   -- { "LazyVim/LazyVim", import = "lazyvim.plugins" },
 
-  -- NvChad
+  -- -- NvChad
   -- {
   --   "NvChad/NvChad",
   --   lazy = false,
@@ -97,35 +93,38 @@ require "config.lazy".add({
   --     dofile(vim.g.base46_cache .. "defaults")
   --     dofile(vim.g.base46_cache .. "statusline")
   --     require "nvchad.options"
+  --     vim.opt.fillchars = {
+  --       fold = " ",
+  --     }
   --     require "nvchad.mappings"
   --     require "nvchad.autocmds"
   --   end,
   -- },
+  -- { import = "nvchad.blink.lazyspec" },
 
-  {
-    {
-      "AstroNvim/AstroNvim",
-      version = "^6", -- Remove version tracking to elect for nightly AstroNvim
-      import = "astronvim.plugins",
-      opts = { -- AstroNvim options must be set here with the `import` key
-        mapleader = " ", -- This ensures the leader key must be configured before Lazy is set up
-        maplocalleader = "\\", -- This ensures the localleader key must be configured before Lazy is set up
-        icons_enabled = true, -- Set to false to disable icons (if no Nerd Font is available)
-        pin_plugins = nil, -- Default will pin plugins when tracking `version` of AstroNvim, set to true/false to override
-        update_notifications = true, -- Enable/disable notification about running `:Lazy update` twice to update pinned plugins
-      },
-    },
-    { import = "astronvim.community" },
-  },
+  -- -- AstroNvim
+  -- {
+  --   "AstroNvim/AstroNvim",
+  --   -- version = "^6", -- Remove version tracking to elect for nightly AstroNvim
+  --   import = "astronvim.plugins",
+  --   opts = { -- AstroNvim options must be set here with the `import` key
+  --     mapleader = " ", -- This ensures the leader key must be configured before Lazy is set up
+  --     maplocalleader = "\\", -- This ensures the localleader key must be configured before Lazy is set up
+  --     icons_enabled = true, -- Set to false to disable icons (if no Nerd Font is available)
+  --     pin_plugins = nil, -- Default will pin plugins when tracking `version` of AstroNvim, set to true/false to override
+  --     update_notifications = true, -- Enable/disable notification about running `:Lazy update` twice to update pinned plugins
+  --   },
+  -- },
+  -- { import = "astronvim.community" },
 
   -- General
   { import = "plugins.general.mini" },
-  -- { import = "plugins.general.snacks" },
+  { import = "plugins.general.snacks" },
 
   -- Theme
-  { import = "plugins.themes.tokyonight" },
   -- { import = "plugins.themes.omni" },
-  -- { import = "plugins.themes.nord" },
+  -- { import = "plugins.themes.tokyonight" },
+  { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
 
@@ -134,12 +133,12 @@ require "config.lazy".add({
   -- { import = "plugins.editor.explorer.oil" },
   -- { import = "plugins.editor.explorer.yazi" },
   -- { import = "plugins.editor.explorer.vim-dirvish" },
-  -- { import = "plugins.editor.explorer.dired" },
+  { import = "plugins.editor.explorer.dired" },
 
   -- Picker
   -- { import = "plugins.editor.picker.fzf-lua" },
   -- { import = "plugins.editor.picker.fzf-vim" },
-  -- { import = "plugins.editor.picker.telescope" },
+  { import = "plugins.editor.picker.telescope" },
   -- { import = "plugins.general.snacks.picker" },
   -- { import = "plugins.editor.picker.minibuffer" },
 
@@ -163,8 +162,12 @@ require "config.lazy".add({
   { import = "plugins.coding.conform" },
 
   -- Completion
-  -- { import = "plugins.coding.blink" },
+  { import = "plugins.coding.blink" },
   -- { import = "plugins.coding.lazydev" },
+
+  -- Navigation
+  { import = "plugins.editor.flash" },
+  -- { import = "plugins.editor.harpoon" },
 
   -- System
   -- { "https://github.com/tpope/vim-eunuch", lazy = true, event = "CmdLineEnter" },
@@ -193,7 +196,7 @@ require "config.lazy".add({
   -- { import = "plugins.ui.which-key" },
   -- { import = "plugins.ui.menu" },
   -- { import =  "plugins.ui.nvim-colorizer" },
-  -- { import =  "plugins.ui.todo-comments" },
+  -- { import = "plugins.ui.todo-comments" },
   -- { import = "plugins.ui.baleia" },
   -- { import = "plugins.ui.nvchad-ui" },
   { import = "plugins.ui.noice" },

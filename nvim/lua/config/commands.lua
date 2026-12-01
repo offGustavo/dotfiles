@@ -21,6 +21,6 @@ end, {
   end,
 })
 
-command("AlignRegexp", function (opts)
-  require('Fish.align').align_regexp(opts)
+command("AlignRegexp", function(opts)
+  require("Fish.align").align_regexp(opts)
 end, { range = true })

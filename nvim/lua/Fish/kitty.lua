@@ -55,9 +55,9 @@ local function get_theme_colors()
 
   -- Cursor colors
   colors.cursor = to_hex(get_hl("Cursor", "bg"))
-      or to_hex(get_hl("Cursor", "bg"))
-      or to_hex(get_hl("CursorLineNr", "fg"))
-      or "#7aa2f7"
+    or to_hex(get_hl("Cursor", "bg"))
+    or to_hex(get_hl("CursorLineNr", "fg"))
+    or "#7aa2f7"
   colors.cursor_text_color = to_hex(get_hl("Cursor", "fg")) or "#1a1b26"
 
   -- URL color (using Underlined group)
@@ -65,8 +65,8 @@ local function get_theme_colors()
 
   -- Tab colors
   colors.active_tab_background = to_hex(get_hl("lualine_a_normal", "bg"))
-      or to_hex(get_hl("CursorLineNr", "fg"))
-      or "#7aa2f7"
+    or to_hex(get_hl("CursorLineNr", "fg"))
+    or "#7aa2f7"
   colors.active_tab_foreground = to_hex(get_hl("TabLineSel", "fg")) or colors.background or "#16161e"
   colors.inactive_tab_background = to_hex(get_hl("TabLine", "bg")) or "#292e42"
   colors.inactive_tab_foreground = to_hex(get_hl("TabLine", "fg")) or "#545c7e"
@@ -107,10 +107,7 @@ local function get_theme_colors()
 
   -- Additional specific colors from the example
   colors.color16 = term_colors[16] or to_hex(get_hl("Number", "fg")) or to_hex(get_hl("Float", "fg")) or "#ff9e64"
-  colors.color17 = term_colors[17]
-      or to_hex(get_hl("Error", "fg"))
-      or to_hex(get_hl("ErrorMsg", "fg"))
-      or "#db4b4b"
+  colors.color17 = term_colors[17] or to_hex(get_hl("Error", "fg")) or to_hex(get_hl("ErrorMsg", "fg")) or "#db4b4b"
 
   return colors
 end
@@ -193,7 +190,7 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 -- Também executa uma vez ao carregar o Neovim dentro do kitty
 vim.defer_fn(function()
   Fish.UpdateKittyTheme()
-  initialized = true   -- Marca como inicializado depois da primeira execução
+  initialized = true -- Marca como inicializado depois da primeira execução
 end, 100)
 
 vim.keymap.set("n", "<leader>oK", Fish.UpdateKittyTheme, { desc = "Update Kitty Theme" })

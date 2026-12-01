@@ -1,3 +1,4 @@
+local map = require("config.functions.map")
 -------------
 -- NEOVIDE --
 -------------

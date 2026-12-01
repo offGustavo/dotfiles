@@ -1,42 +1,45 @@
 -- vim: foldmethod=marker
+local set = vim.opt
+local setl = vim.opt_local
+local setg = vim.opt_global
+local create_autocmd = vim.api.nvim_create_autocmd
 
 -- {{{ Options
--- vim.opt.mouse = ""
-set {
-  number = true,
-  relativenumber = false,
-  breakindent = true,
-  termguicolors = true,
-  linebreak = true,
-  undofile = true,
-  swapfile = false,
-  updatetime = 100,
-  timeoutlen = 400,
-  splitright = true,
-  splitbelow = true,
-  inccommand = "split",
-  cursorline = false,
-  confirm = true,
-  wrap = false,
-  tabstop = 2, -- A TAB character looks like 4 spaces
-  expandtab = true, -- Pressing the TAB key will insert spaces instead of a TAB character
-  softtabstop = 2, -- Number of spaces inserted instead of a TAB character
-  shiftwidth = 2, -- Number of spaces inserted when indenting
-  list = false,
-  showbreak = "↪",
-  listchars = {
-    space = "·",
-    -- TODO: change the tab
-    tab = "^I",
-  },
-  -- Mini Max
-  iskeyword = "@,48-57,192-255", -- -,_ work like separate words
-  shortmess = "ICFOSWaco", -- Disable some built-in completion messages
-  virtualedit = "block", -- Allow going past end of line in blockwise mode
-  cursorlineopt = "screenline,number", -- Show cursor line per screen line
-  keymodel = "startsel,stopsel",
-  conceallevel = 0,
+set.mouse = ""
+set.number = true
+set.relativenumber = false
+set.breakindent = true
+set.termguicolors = true
+set.linebreak = true
+set.undofile = true
+set.swapfile = false
+set.updatetime = 100
+set.timeoutlen = 400
+set.splitright = true
+set.splitbelow = true
+set.inccommand = "split"
+set.cursorline = false
+set.confirm = true
+set.wrap = false
+set.tabstop = 2 -- A TAB character looks like 4 spaces
+set.expandtab = true -- Pressing the TAB key will insert spaces instead of a TAB character
+set.softtabstop = 2 -- Number of spaces inserted instead of a TAB character
+set.shiftwidth = 2 -- Number of spaces inserted when indenting
+set.list = false
+set.showbreak = "↪"
+
+set.listchars = {
+  space = "·",
+  tab = "› ",
+  -- tab = "^I",
 }
+-- Mini Max
+set.iskeyword = "@,48-57,192-255" -- -,_ work like separate words
+set.shortmess = "ICFOSWaco" -- Disable some built-in completion messages
+set.virtualedit = "block" -- Allow going past end of line in blockwise mode
+set.cursorlineopt = "screenline,number" -- Show cursor line per screen line
+set.keymodel = "startsel,stopsel"
+set.conceallevel = 0
 
 vim.cmd([[
 aunmenu PopUp.How-to\ disable\ mouse
@@ -52,7 +55,7 @@ amenu PopUp.Exit <Cmd>qa!<CR>
 --- }}}
 
 -- {{{ Windows
-if is_windows() then
+if vim.fn.has("win32") == 1 then
   vim.cmd([[
   set noshelltemp
   let &shell = 'powershell'
@@ -83,9 +86,9 @@ vim.o.titlestring = "%{v:lua.Fish.cwd_title()}"
 -- -- [neovim native, built-in, lsp autocomplete · tomas vik](https://blog.viktomas.com/graph/neovim-native-built-in-lsp-autocomplete/)
 -- prevent the built-in vim.lsp.completion autotrigger from selecting the first item
 -- vim.o.autocomplete = false
--- vim.opt.completeopt = { "menuone", "popup" }
+-- set.completeopt = { "menuone", "popup" }
 -- vim.o.complete = "o,.,b,spell"
--- vim.opt.wildmode= { "lastused", "full" }
+-- set.wildmode= { "lastused", "full" }
 -- vim.o.wildoptions="pum"
 -- }}}
 
@@ -108,52 +111,41 @@ end, { nargs = 1 })
 
 -- {{{ findfunc
 -- TODO: remove when 0.13 is stable
-if is("nvim-0.13") then
-  vim.o.findfunc = require("Fish.find_files")
-else
-  vim.cmd [[
-  func FindFiles(cmdarg, cmdcomplete)                                                                                                                                         
-  let fnames = systemlist('git ls-files')                                                                                                                                    
-  return fnames->filter('v:val =~? a:cmdarg')                                                                                                                                
-  endfunc                                                                                                                                                                        
-  set findfunc=FindFiles                                                                                                                                                      
-  ]]
+if vim.fn.has("nvim-0.13") == 1 then
+  vim.o.findfunc = require("config.functions.find_files")
 end
 -- }}}
 
 -- {{{ Spell
 vim.schedule(function()
-  set {
-    spelllang = "pt_br,en_us,es",
-    spell = false,
-    spelloptions = "camel", -- Treat camelCase word parts as separate words
-  }
+  set.spelllang = "pt_br,en_us,es"
+  set.spell = false
+  set.spelloptions = "camel" -- Treat camelCase word parts as separate words
 
   vim.api.nvim_create_autocmd("FileType", {
     pattern = { "*.md", "*.org", "*.txt" },
     callback = function()
-      set_local {
-        spell = true,
-      }
+      setl.spell = true
     end,
   })
-
-  local spell_on_choice = vim.schedule_wrap(function(_, idx)
-    if type(idx) == "number" then
-      vim.cmd("normal! " .. idx .. "z=")
-    end
-  end)
-  local spellsuggest_select = function()
-    if vim.v.count > 0 then
-      spell_on_choice(nil, vim.v.count)
-      return
-    end
-    local cword = vim.fn.expand("<cword>")
-    local prompt = "Change " .. vim.inspect(cword) .. " to:"
-    vim.ui.select(vim.fn.spellsuggest(cword, vim.o.lines), { prompt = prompt }, spell_on_choice)
-  end
-  vim.keymap.set("n", "Z+", spellsuggest_select, { desc = "Custom spelling suggestions" })
 end)
+
+--   local spell_on_choice = vim.schedule_wrap(function(_, idx)
+--     if type(idx) == "number" then
+--       vim.cmd("normal! " .. idx .. "z=")
+--     end
+--   end)
+--   local spellsuggest_select = function()
+--     if vim.v.count > 0 then
+--       spell_on_choice(nil, vim.v.count)
+--       return
+--     end
+--     local cword = vim.fn.expand("<cword>")
+--     local prompt = "Change " .. vim.inspect(cword) .. " to:"
+--     vim.ui.select(vim.fn.spellsuggest(cword, vim.o.lines), { prompt = prompt }, spell_on_choice)
+--   end
+--   vim.keymap.set("n", "Z+", spellsuggest_select, { desc = "Custom spelling suggestions" })
+-- end)
 -- }}}
 
 -- {{{ foldtext
@@ -173,25 +165,19 @@ vim.api.nvim_create_autocmd("FileType", {
     -- Check if pcall succeeded AND a valid parser was actually returned
     if ok and parser then
       -- Use treesitter folding
-      set_local {
-        foldmethod = "expr",
-        foldexpr = "v:lua.vim.treesitter.foldexpr()",
-      }
+      setl.foldmethod = "expr"
+      setl.foldexpr = "v:lua.vim.treesitter.foldexpr()"
     else
       -- Fallback to indent-based folding
-      set_local {
-        foldmethod = "indent",
-        foldexpr = "", -- clear foldexpr so it doesn't leak from previous buffers
-      }
+      setl.foldmethod = "indent"
+      setl.foldexpr = "" -- clear foldexpr so it doesn't leak from previous buffers
     end
   end,
 })
 
-set {
-  foldlevel = 99,
-  -- foldtext = "",
-  foldtext = "v:lua.require('Fish.foldtext').build_fold_text()",
-}
+set.foldlevel = 99
+-- set.foldtext = ""
+set.foldtext = "v:lua.require('Fish.foldtext').build_fold_text()"
 
 -- vim.api.nvim_create_autocmd({ "UiEnter", "ColorScheme" }, { callback = function()Z
 --     vim.api.nvim_set_hl(0, "Folded", { bg = vim.api.nvim_get_hl(0, { name = "Normal" }).bg })
@@ -213,62 +199,54 @@ set_hl_folded()
 --- }}}
 
 -- {{{ statuscolumn
-set {
-  foldcolumn = "1",
-  signcolumn = "yes:1",
-  -- Status column settings
-  fillchars = {
-    fold = " ",
-    foldopen = "",
-    foldclose = "",
-    foldsep = " ",
-    foldinner = " ",
-  },
-
-  -- statuscolumn = "%s%l %C "
-  statuscolumn = "%!v:lua.require('Fish.statuscolumn').build()",
+set.foldcolumn = "1"
+set.signcolumn = "yes:1"
+-- Status column settings
+set.fillchars = {
+  fold = " ",
+  foldopen = "",
+  foldclose = "",
+  foldsep = " ",
+  foldinner = " ",
 }
 
+-- set.statuscolumn = "%s%l %C "
+setg.statuscolumn = "%!v:lua.require('config.functions.statuscolumn').build()"
 -- }}}
 
 -- {{{ statusline
--- set {
---   laststatus = 3,
---   showmode = true,
--- }
+set.laststatus = 3
+set.showmode = true
 --
--- -- vim.opt.fillchars:append({
+-- -- set.fillchars:append({
 -- --   stl = "-",
 -- --   stlnc = "-"
 -- -- })
 --
--- vim.opt.fillchars:append({
+-- set.fillchars:append({
 --   vert = '┃',
 --   horiz = '━',
 --   horizup = '┻',
 --   horizdown = '┳'
 -- })
 --
--- -- vim.opt.fillchars:append({
+-- -- set.fillchars:append({
 -- -- vert = ' ',
 -- -- horiz = ' ',
 -- -- horizup = ' ',
 -- -- horizdown = ' '
 -- -- })
 
--- -- From mini.statusline
--- -- Set statusline globally and dynamically decide which content to use
--- -- stylua: ignore start
--- vim.go.statusline = [[ %{%(nvim_get_current_win()==#g:actual_curwin || &laststatus==3) ? v:lua.require('Fish.statusline').build_statusline() : v:lua.require('Fish.statusline').build_statusline_inactive()%} ]]
--- -- stylua: ignore end
-
+-- From mini.statusline
+-- Set statusline globally and dynamically decide which content to use
+-- setg.statusline = [[ %{%(nvim_get_current_win()==#g:actual_curwin || &laststatus==3) ? v:lua.require('config.functions.statusline').build_statusline() : v:lua.require('config.functions.statusline').build_statusline_inactive()%} ]]
 -- }}}
 
 -- {{{ tabline
-vim.o.showtabline = 0
-vim.o.tabline = "%!v:lua.require('Fish.tabline').build_tabline()"
+set.showtabline = 0
+set.tabline = "%!v:lua.require('config.functions.tabline').build_tabline()"
 -- Update when windows or tabs change
-vim.api.nvim_create_autocmd({ "VimEnter", "UiEnter", "WinNew", "WinClosed", "TabNew", "TabClosed" }, {
+create_autocmd({ "VimEnter", "UiEnter", "WinNew", "WinClosed", "TabNew", "TabClosed" }, {
   callback = function()
     local ignore_ft = {
       "neo-tree",

@@ -47,11 +47,11 @@ local function update_winbar()
     winbar = winbar .. config.default_highlight
     -- TODO: Make this more customizable similar to what statusline does
     if config.center then
-      winbar = winbar ..  "%="
+      winbar = winbar .. "%="
     end
     for i, term in ipairs(terminals) do
       if i == 1 and i == index then
-          winbar = winbar
+        winbar = winbar
           .. string.format(
             "%%#TabTermSeparator#%s%s %d:%s %%#TabTermSeparator#%s%%*",
             config.separator_first,
@@ -63,14 +63,14 @@ local function update_winbar()
       else
         if i == index then
           winbar = winbar
-          .. string.format(
-            "%%#TabTermSeparator#%s%s %d:%s %%#TabTermSeparator#%s%%*",
-            config.separator_left,
-            config.tab_highlight,
-            i,
-            term.name,
-            config.separator_right
-          )
+            .. string.format(
+              "%%#TabTermSeparator#%s%s %d:%s %%#TabTermSeparator#%s%%*",
+              config.separator_left,
+              config.tab_highlight,
+              i,
+              term.name,
+              config.separator_right
+            )
         else
           winbar = winbar .. string.format("  %d:%s  ", i, term.name)
         end
@@ -78,7 +78,7 @@ local function update_winbar()
     end
 
     if config.center then
-    winbar = winbar ..  "%="
+      winbar = winbar .. "%="
     end
 
     vim.wo.winbar = winbar
@@ -135,9 +135,9 @@ function M.new(name)
   vim.cmd("term")
   local bufnr = vim.api.nvim_get_current_buf()
 
-  vim.api.nvim_set_option_value('buflisted', false , { buf = 0 })
+  vim.api.nvim_set_option_value("buflisted", false, { buf = 0 })
 
-  vim.api.nvim_buf_set_var(bufnr, 'tabterm_created', true)
+  vim.api.nvim_buf_set_var(bufnr, "tabterm_created", true)
 
   table.insert(terminals, { bufnr = bufnr, name = name })
   current_index = #terminals
@@ -281,7 +281,7 @@ function M.setup(user_config)
 
   vim.api.nvim_create_autocmd("BufWipeout", {
     callback = function(args)
-      local ok, created = pcall(vim.api.nvim_buf_get_var, args.buf, 'tabterm_created')
+      local ok, created = pcall(vim.api.nvim_buf_get_var, args.buf, "tabterm_created")
       if ok and created then
         for i, term in ipairs(terminals) do
           if term.bufnr == args.buf then
@@ -339,7 +339,7 @@ function M.setup(user_config)
     if win then
       vim.api.nvim_set_current_win(win)
     else
-        create_split()
+      create_split()
     end
     vim.api.nvim_set_current_buf(term.bufnr)
     update_winbar()
@@ -347,4 +347,3 @@ function M.setup(user_config)
 end
 
 return M
-

@@ -243,13 +243,13 @@ function M.open(opts)
 
   local cmd = "lazygit"
   local cwd = vim.loop.cwd()
-    if opts ~= nil and opts.subcmd ~= nil and opts.subcmd ~= "" then
-      cmd = cmd .. " " .. opts.subcmd
-    end
+  if opts ~= nil and opts.subcmd ~= nil and opts.subcmd ~= "" then
+    cmd = cmd .. " " .. opts.subcmd
+  end
 
-    if opts ~= nil and opts.path ~= nil and opts.path ~= "" then
-      cwd = vim.fn.expand(opts.path)
-    end
+  if opts ~= nil and opts.path ~= nil and opts.path ~= "" then
+    cwd = vim.fn.expand(opts.path)
+  end
 
   local last_win = vim.api.nvim_get_current_win()
   local config = config_files()

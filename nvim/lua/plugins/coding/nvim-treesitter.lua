@@ -1,6 +1,6 @@
 return {
   "https://github.com/nvim-treesitter/nvim-treesitter",
-  enabled = executable("tree-sitter"),
+  enabled = vim.fn.executable("tree-sitter") == 1,
   lazy = true,
   event = "VeryLazy",
   build = function()

@@ -1,4 +1,5 @@
 -- REF: [native fuzzy finder in neovim with lua and cool bindings :: cherry's blog](https://cherryramatis.xyz/posts/native-fuzzy-finder-in-neovim-with-lua-and-cool-bindings/)
+local M = {}
 
 local function lua_fallback(cmdarg)
   local results = {}

@@ -37,7 +37,8 @@ return {
         { "<leader>b", group = "Buffer", icon = "" }, -- group
         { "<leader>a", icon = "|" }, -- group
         { "<leader>A", icon = "|" }, -- group
-        { "<leader>t", group = "Terminal/Todo", icon = "" }, -- group
+        { "<leader>t", group = "Todo", icon = "" }, -- group
+        { "<M-m>", group = "Terminal", icon = "" }, -- group
         { "<leader>r", group = "Replace", icon = "󰛔" }, -- group
         { "<leader><tab>", group = "Tabs/Workspaces", icon = "" }, -- group
       },

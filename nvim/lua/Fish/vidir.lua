@@ -8,13 +8,17 @@ local state = {
 -- Scan directory with type info
 local function scandir(path)
   local handle = vim.loop.fs_scandir(path)
-  if not handle then return {} end
+  if not handle then
+    return {}
+  end
 
   local result = {}
 
   while true do
     local name, t = vim.loop.fs_scandir_next(handle)
-    if not name then break end
+    if not name then
+      break
+    end
 
     if t == "directory" then
       name = name .. "/"
@@ -121,7 +125,9 @@ function M.apply_changes(buf)
         vim.loop.fs_mkdir(path, 493) -- 0755
       else
         local fd = io.open(path, "w")
-        if fd then fd:close() end
+        if fd then
+          fd:close()
+        end
       end
     end
   end
@@ -148,7 +154,9 @@ end
 function M.enter_dir()
   local line = vim.api.nvim_get_current_line()
 
-  if not is_dir(line) then return end
+  if not is_dir(line) then
+    return
+  end
 
   local new_dir = join_path(state.dir, strip_slash(line))
   M.open(new_dir)

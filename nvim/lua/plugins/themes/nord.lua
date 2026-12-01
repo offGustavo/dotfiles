@@ -3,13 +3,9 @@ return {
   lazy = true,
   event = "VeryLazy",
   config = function()
-    colorscheme({
-      dark = "nord",
-      light = "default",
-    })
+    vim.cmd.colorscheme("nord")
   end,
 }
-
 
 --   return {
 --   "dupeiran001/nord.nvim",

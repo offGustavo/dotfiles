@@ -1,4 +1,3 @@
-
 return {
   "https://github.com/stevearc/quicker.nvim",
   lazy = true,
@@ -81,5 +80,5 @@ return {
         return vim.o.columns - start_col
       end,
     })
-  end
+  end,
 }

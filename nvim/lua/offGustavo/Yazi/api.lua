@@ -226,8 +226,7 @@ end
 ---@param open_mode OPEN_MODE|nil How to open selected files
 function M.open(path_to_open, open_mode)
   -- Check if yazi is installed
-  assert(vim.fn.executable("yazi") == 1,
-    "yazi executable not found. Please ensure yazi is installed and in your PATH.")
+  assert(vim.fn.executable("yazi") == 1, "yazi executable not found. Please ensure yazi is installed and in your PATH.")
 
   clean_up()
 

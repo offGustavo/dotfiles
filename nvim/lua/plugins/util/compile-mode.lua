@@ -137,5 +137,5 @@ return {
   end,
   keys = {
     { "<M-C>", "<Cmd>Compile<CR>" },
-  }
+  },
 }

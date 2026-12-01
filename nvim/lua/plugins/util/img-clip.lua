@@ -14,7 +14,7 @@ return {
       "<localleader>ip",
       "<cmd>PasteImage<cr>",
       desc = "Paste image from system clipboard",
-      ft = "markdown"
-    }
-  }
+      ft = "markdown",
+    },
+  },
 }

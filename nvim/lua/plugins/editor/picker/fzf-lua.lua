@@ -55,7 +55,7 @@ return {
         -- ["<F2>"]        = "toggle-fullscreen",
         -- -- Only valid with the 'builtin' previewer
         -- ["<F3>"]        = "toggle-preview-wrap",
-        ["<M-o>"]        = "toggle-preview",
+        ["<M-o>"] = "toggle-preview",
         -- -- Rotate preview clockwise/counter-clockwise
         -- ["<F5>"]        = "toggle-preview-cw",
         -- -- Preview toggle behavior default/extend

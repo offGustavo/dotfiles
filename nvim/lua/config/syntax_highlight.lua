@@ -2,8 +2,12 @@ local M = {}
 
 local function ts_can_highlight(buf)
   local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
-  if not lang then return false end
-  if not pcall(vim.treesitter.language.add, lang) then return false end
+  if not lang then
+    return false
+  end
+  if not pcall(vim.treesitter.language.add, lang) then
+    return false
+  end
   return vim.treesitter.query.get(lang, "highlights") ~= nil
 end
 
@@ -17,7 +21,9 @@ local function apply_highlight(buf, enabled)
   if not (vim.api.nvim_buf_is_valid(buf) and vim.api.nvim_buf_is_loaded(buf)) then
     return false
   end
-  if vim.bo[buf].buftype ~= "" then return false end
+  if vim.bo[buf].buftype ~= "" then
+    return false
+  end
 
   local ft = vim.bo[buf].filetype
   local ts_ok = false
@@ -53,7 +59,9 @@ end
 --- require("config.syntax_highlight").toggle_highlight()      -- Toggle current state
 --- ```
 function M.toggle_highlight(state, silent)
-  if state == nil then state = not Fish.highlight_state end
+  if state == nil then
+    state = not Fish.highlight_state
+  end
   Fish.highlight_state = state
 
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do

@@ -1,5 +1,5 @@
 -- TODO: remove when 0.13 become stable
-if not is("nvim-0.13") then
+if vim.fn.has("nvim-0.13") ~= 1 then
   return
 end
 
@@ -15,7 +15,7 @@ vim.api.nvim_create_autocmd({ "UiEnter", "ColorScheme" }, {
 
 vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
   desc = "Highlight yanked or pasted text with different colors based on register",
-  group = augroup(),
+  group = Fish.augroup, -- TODO: change this to "highlight_operation"
   callback = function()
     local hl = vim.v.event.regname == "+" and "HighlightYankSystem" or "HighlightYank"
     vim.hl.hl_op({ higroup = hl, timeout = 200 })

@@ -1,4 +1,5 @@
-later(function()
+-- TODO: Make TabTerm use vim.g.tabterm to config
+vim.schedule(function()
   local PREFIX = "<M-m>"
   local api = require("offGustavo.TabTerm.api")
 

@@ -1,3 +1,5 @@
+local map = require("config.functions.map")
+
 -- vim: foldmethod=marker
 
 -- {{{ Nvim
@@ -45,7 +47,12 @@ map {
   { "dm", "<Cmd>exe 'delmarks ' . getcharstr()<Enter>", desc = "Del mark <char>" },
 
   -- Edit init.lua/init.vim/vimrc
-  { "<leader>fC", ":e $MYVIMRC<Cr>", silent = true, desc = "Edit the init config file" },
+  {
+    "<leader>fC",
+    ":e $MYVIMRC<Cr>",
+    silent = true,
+    desc = "Edit the init config file",
+  },
 
   -- Clean Highlight
   { "<Esc>", vim.cmd.nohl },
@@ -96,7 +103,12 @@ map {
   },
 
   -- New File
-  { "<leader>fn", ":enew<Cr>", silent = true, desc = "New File" },
+  {
+    "<leader>fn",
+    ":enew<Cr>",
+    silent = true,
+    desc = "New File",
+  },
 
   -- Undotree
   {
@@ -120,35 +132,70 @@ map {
   -- {{{ Substitute
   -- ThePrimeagen Keymaps
   -- stylua: ignore start
-  { "<leader>rr", ":s/", silent = false, mode = { "x", "n" }, desc = "Substitute" },
-  { "<leader>rR", [[:s//gI<Left><Left><Left>]], silent = false, mode = { "x", "n" }, desc = "Substitute globally" },
-  { "<leader>rg", ":%s/", silent = false, mode = { "x", "n" }, desc = "Substitute in entire file " },
-  { "<leader>rG", ":%s//gI<Left><Left><Left>", silent = false, mode = { "x", "n" }, desc = "Substitute in entire file globally", },
-  { "<leader>rw", [[:s/\<<C-r><C-w>\>//gI<Left><Left><Left>]], silent = false, mode = { "x", "n" }, desc = "Substitute <cword>", },
-  { "<leader>rW", [[:%s/\<<C-r><C-w>\>//gI<Left><Left><Left>]], silent = false, mode = { "x", "n" }, desc = "Substitute <cword> globally", },
+  { "<leader>rr",       ":s/",                                           silent = false,             mode = { "x", "n" },                    desc = "Substitute" },
+  { "<leader>rR",       [[:s//gI<Left><Left><Left>]],                    silent = false,             mode = { "x", "n" },                    desc = "Substitute globally" },
+  { "<leader>rg",       ":%s/",                                          silent = false,             mode = { "x", "n" },                    desc = "Substitute in entire file " },
+  { "<leader>rG",       ":%s//gI<Left><Left><Left>",                     silent = false,             mode = { "x", "n" },                    desc = "Substitute in entire file globally", },
+  { "<leader>rw",       [[:s/\<<C-r><C-w>\>//gI<Left><Left><Left>]],     silent = false,             mode = { "x", "n" },                    desc = "Substitute <cword>", },
+  { "<leader>rW",       [[:%s/\<<C-r><C-w>\>//gI<Left><Left><Left>]],    silent = false,             mode = { "x", "n" },                    desc = "Substitute <cword> globally", },
 
   -- TODO: tow we have 's' back, so maybe we dont need this more?
-  { "<leader>r<space>", [[S<esc>]], silent = false, desc = "Replace line with a blank line" },
-  { "<leader>r<space>", [[:normal S<Esc>]], silent = true, mode = "x", desc = "Replace selected lines with a blank line", },
+  { "<leader>r<space>", [[S<esc>]],                                      silent = false,             desc = "Replace line with a blank line" },
+  { "<leader>r<space>", [[:normal S<Esc>]],                              silent = true,              mode = "x",                             desc = "Replace selected lines with a blank line", },
 
-  { "<leader>rn", ":g//norm!<Left><Left><Left><Left><Left><Left>", mode = { "x", "n" }, desc = "g:/<searc>/norm!" },
+  { "<leader>rn",       ":g//norm!<Left><Left><Left><Left><Left><Left>", mode = { "x", "n" },        desc = "g:/<searc>/norm!" },
   -- stylua: ignore end
   --- }}}
 
   -- {{{ Copy/Move
-  { "<C-,>", ":t.<cr>", silent = true, desc = "Duplicate line" },
-  { "<M-j>", ":m +1<CR>==", silent = true, desc = "Move line down" },
-  { "<M-k>", ":m -2<CR>==", silent = true, desc = "Move line up" },
-  { "<M-j>", ":m '>+1<CR>gv=gv", silent = true, desc = "Move line down" },
-  { "<M-k>", ":m '<-2<CR>gv=gv", silent = true, desc = "Move line up" },
+  {
+    "<C-,>",
+    ":t.<cr>",
+    silent = true,
+    desc = "Duplicate line",
+  },
+  {
+    "<M-j>",
+    ":m +1<CR>==",
+    silent = true,
+    desc = "Move line down",
+  },
+  {
+    "<M-k>",
+    ":m -2<CR>==",
+    silent = true,
+    desc = "Move line up",
+  },
+  {
+    "<M-j>",
+    ":m '>+1<CR>gv=gv",
+    silent = true,
+    desc = "Move line down",
+  },
+  {
+    "<M-k>",
+    ":m '<-2<CR>gv=gv",
+    silent = true,
+    desc = "Move line up",
+  },
   -- }}}
 
   -- {{{ Terminal
-  { "<M-;>", "<C-\\><C-n>", silent = true, mode = { "i", "t" }, desc = "Go To Normal Mode in Terminal", nowait = true },
-  { "<leader>tn", ":term " },
-  { "<leader>th", ":hor term " },
-  { "<leader>tv", ":vert term " },
-  { "<leader>tg", ":hor term rg " },
+  {
+    {
+      "<M-;>",
+      "<M-m><Esc>",
+      "<Esc><Esc>",
+    },
+    "<C-\\><C-n>",
+    silent = true,
+    mode = { "t" },
+    desc = "Go To Normal Mode in Terminal",
+    nowait = true,
+  },
+  { "<M-m>n", ":term ", desc = "New Terminal" },
+  { "<M-m>h", ":hor term ", desc = "New Horizontal Terminal" },
+  { "<M-m>v", ":vert term ", desc = "New Vertical Terminal" },
   --- }}}
 
   -- {{{ Tabs
@@ -461,7 +508,7 @@ map {
     function()
       vim.notify("current foldmethod: " .. vim.opt.foldmethod:get(), vim.log.levels.INFO)
     end,
-    desc = "Log current foldmethod"
+    desc = "Log current foldmethod",
   },
   --- }}}
 
@@ -506,7 +553,7 @@ map {
 local fmt = string.format
 local GIT_CMD = vim.fn.exists(":Git") == 1 and "Git" or "!git"
 map {
--- {{{ Git
+  -- {{{ Git
   {
     "<leader>gP",
     function()
@@ -535,14 +582,14 @@ map {
     end,
     desc = "Git add current directory",
   },
--- }}}
+  -- }}}
 }
 
 local VAULT = vim.fn.expand("~/Notes")
 local EXT = ".org" -- ".md"
 
 map {
--- {{{ Obsidian
+  -- {{{ Obsidian
   {
     "<leader>nd",
     function()
@@ -584,7 +631,7 @@ map {
     end,
     desc = "Push Changes",
   },
---- }}}
+  --- }}}
 }
 
 -- FIXME: try to fix this

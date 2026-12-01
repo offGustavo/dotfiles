@@ -32,7 +32,12 @@ return {
     },
   },
   keys = {
-    { "<M-.>", function() require('artio.builtins').files({ findprg = [[ fd --type f ]], }) end },
+    {
+      "<M-.>",
+      function()
+        require("artio.builtins").files({ findprg = [[ fd --type f ]] })
+      end,
+    },
     { "<M-,>", "<Plug>(artio-grep)" },
     -- { "<M- >", "<Plug>(artio-smart)" },
     { "<M-,>", "<Plug>(artio-buffers)" },

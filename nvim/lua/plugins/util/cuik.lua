@@ -1,7 +1,7 @@
 return {
   -- "offGustavo/cuik.vim",
   dir = "~/Projects/cuik.vim/",
-  -- enabled = not is_windows(),
+  -- enabled = vim.fn.has('win32') ~= 1,
   lazy = true,
   cmd = "CuikCompile",
   init = function()

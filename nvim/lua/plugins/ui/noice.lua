@@ -1,7 +1,7 @@
 return {
   "folke/noice.nvim",
   lazy = true,
-  enabled = vim.fn.exists("g:neovide") ~= 1,
+  -- enabled = vim.fn.exists("g:neovide") ~= 1,
   event = "VeryLazy",
   opts = {
     cmdline = {
@@ -129,14 +129,15 @@ return {
         ["cmp.entry.get_documentation"] = false,
       },
       hover = {
-        enabled = true,
+        enabled = false,
         silent = false, -- set to true to not show a message if hover is not available
         view = nil, -- when nil, use defaults from documentation
         ---@type NoiceViewOptions
         opts = {}, -- merged with defaults from documentation
       },
+
       signature = {
-        enabled = true,
+        enabled = false,
         auto_open = {
           enabled = true,
           trigger = true, -- Automatically show signature help when typing a trigger character from the LSP
@@ -209,7 +210,7 @@ return {
     -- OPTIONAL:
     --   `nvim-notify` is only needed, if you want to use the notification view.
     --   If not available, we use `mini` as the fallback
-    "rcarriga/nvim-notify",
+    -- "rcarriga/nvim-notify",
   },
   config = function(_, opts)
     -- HACK: noice shows messages from before it was enabled,
@@ -220,4 +221,16 @@ return {
     end
     require("noice").setup(opts)
   end,
+  -- stylua: ignore
+  keys = {
+    { "<leader>sn",  "",                                                                            desc = "+noice" },
+    { "<S-Enter>",   function() require("noice").redirect(vim.fn.getcmdline()) end,                 mode = "c",                              desc = "Redirect Cmdline" },
+    { "<leader>snl", function() require("noice").cmd("last") end,                                   desc = "Noice Last Message" },
+    { "<leader>snh", function() require("noice").cmd("history") end,                                desc = "Noice History" },
+    { "<leader>sna", function() require("noice").cmd("all") end,                                    desc = "Noice All" },
+    { "<leader>snd", function() require("noice").cmd("dismiss") end,                                desc = "Dismiss All" },
+    { "<leader>snt", function() require("noice").cmd("pick") end,                                   desc = "Noice Picker (Telescope/FzfLua)" },
+    { "<c-f>",       function() if not require("noice.lsp").scroll(4) then return "<c-f>" end end,  silent = true,                           expr = true,              desc = "Scroll Forward",  mode = { "i", "n", "s" } },
+    { "<c-b>",       function() if not require("noice.lsp").scroll(-4) then return "<c-b>" end end, silent = true,                           expr = true,              desc = "Scroll Backward", mode = { "i", "n", "s" } },
+  },
 }

@@ -16,7 +16,7 @@ return {
     {
       "nvim-telescope/telescope-fzf-native.nvim",
       build = "make",
-      enabled = not is_windows(),
+      enabled = vim.fn.has("win32") ~= 1,
       lazy = true,
       event = "VeryLazy",
     },
