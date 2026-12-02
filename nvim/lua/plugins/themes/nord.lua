@@ -1,7 +1,6 @@
 return {
   "https://github.com/shaunsingh/nord.nvim",
-  lazy = true,
-  event = "VeryLazy",
+  lazy = false,
   config = function()
     vim.cmd.colorscheme("nord")
   end,

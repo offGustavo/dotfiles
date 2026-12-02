@@ -301,7 +301,6 @@
 
   (exwm-enable))
 
-;; Evil states (normal/insert) for X windows. In insert state keys go to the
 ;; app; in normal state they stay in Emacs. See the LemonBreezes/exwm-evil README.
 (use-package exwm-evil
   :after exwm
@@ -390,3 +389,22 @@
     "hk" '(describe-key :which-key "key")))
 
 ;;; init.el ends here
+(custom-set-variables
+ ;; custom-set-variables was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ '(custom-safe-themes
+   '("0e0b303e16fe61116b890d326a30b8152ac67ea928e7d88aece9e58bd3d18a2a"
+     default))
+ '(package-selected-packages nil)
+ '(package-vc-selected-packages
+   '((exwm-evil :url "https://github.com/LemonBreezes/exwm-evil")
+     (tokyonight-themes :url
+                        "https://github.com/xuchengpeng/tokyonight-themes"))))
+(custom-set-faces
+ ;; custom-set-faces was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ )

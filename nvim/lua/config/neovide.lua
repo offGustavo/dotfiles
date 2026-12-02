@@ -1,4 +1,5 @@
-local map = require("config.functions.map")
+local map = require("functions.map")
+local nvim_on = require("functions").nvim_on
 -------------
 -- NEOVIDE --
 -------------
@@ -11,13 +12,13 @@ local neovide_group = vim.api.nvim_create_augroup("Fish.neovide", {
   clear = false,
 })
 
-autocmd("Colorscheme", neovide_group, function()
+nvim_on("Colorscheme", neovide_group, function()
   local hl = vim.api.nvim_get_hl
   vim.g.neovide_title_background_color = string.format("%x", hl(0, { name = "Normal" }).bg)
   vim.g.neovide_title_text_color = string.format("%x", hl(0, { name = "Normal" }).fg)
 end)
 
-autocmd("UiEnter", neovide_group, function()
+nvim_on("UiEnter", neovide_group, function()
   vim.cmd("cd ~")
 end)
 

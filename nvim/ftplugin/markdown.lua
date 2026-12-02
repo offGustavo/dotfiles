@@ -1,4 +1,4 @@
-local map = require("config.functions.map")
+local map = require("functions.map")
 
 -- vim.cmd([[
 -- let g:markdown_syntax_conceal = 0

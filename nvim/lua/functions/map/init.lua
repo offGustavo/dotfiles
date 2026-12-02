@@ -11,10 +11,10 @@
 --- }
 return function(maps, now)
   if now then
-    require("config.functions.map.keymap_set").set_keymap(maps)
+    require("functions.map.keymap_set").set_keymap(maps)
     return
   end
   vim.schedule(function()
-    require("config.functions.map.keymap_set").set_keymap(maps)
+    require("functions.map.keymap_set").set_keymap(maps)
   end)
 end

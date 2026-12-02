@@ -1,4 +1,4 @@
-local map = require("config.functions.map")
+local map = require("functions.map")
 map {
   { "i", { "<M-S-[>", "<C-Up>" }, "<C-o>{", noremap = true, silent = true },
   { "i", { "<M-S-]>", "<C-Down>" }, "<C-o>}", noremap = true, silent = true },

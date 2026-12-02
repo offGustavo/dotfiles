@@ -1,5 +1,5 @@
 local setl = vim.opt_local
-local map = require("config.functions.map")
+local map = require("functions.map")
 
 map {
   { "<localleader>r", "<Cmd>!python %<Cr>", silent = true, desc = "Execute File with Python", buffer = true },

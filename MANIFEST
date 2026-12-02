@@ -23,5 +23,5 @@ yazi|.config
 .doom.d
 .XCompose
 .vimrc
-.emacs.el
+.emacs.d/init.el
 visrc.lua|.config/vis

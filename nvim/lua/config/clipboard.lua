@@ -1,4 +1,4 @@
-local map = require("config.functions.map")
+local map = require("functions.map")
 map {
   {
     { "<C-S-v>", "<S-Insert>", "<leader>p", "<D-v>" },

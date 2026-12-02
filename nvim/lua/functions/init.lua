@@ -79,7 +79,7 @@ end
 --- @param fn fun(ev: vim.api.keyset.create_autocmd.callback_args): boolean? Event handler.
 --- @return integer # Autocmd id (see |nvim_create_autocmd()|).
 --- @overload fun(events: vim.api.keyset.events|vim.api.keyset.events[], group: string|integer?, fn: fun(ev: vim.api.keyset.create_autocmd.callback_args): boolean?): integer
-function M.autocmd(events, group, opts_or_fn, fn)
+function M.nvim_on(events, group, opts_or_fn, fn)
   vim.validate("opts_or_fn", opts_or_fn, { "function", "table" })
   local opts --- @type vim.api.keyset.create_autocmd
   if type(opts_or_fn) == "function" then

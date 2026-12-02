@@ -18,7 +18,7 @@ return {
       diff_text = "#394b70",
     })
 
-    require("config.functions").colorscheme({
+    require("functions").colorscheme({
       dark = "silentium",
       light = "tokyo-day",
     })

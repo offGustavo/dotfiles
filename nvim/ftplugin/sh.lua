@@ -1,4 +1,4 @@
-local map = require("config.functions.map")
+local map = require("functions.map")
 
 map {
   { "n", "<localleader>x", ":!chmod +x %<Cr>", silent = true, desc = "Make File Executable", buffer = true },

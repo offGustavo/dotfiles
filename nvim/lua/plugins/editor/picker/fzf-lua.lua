@@ -1,7 +1,7 @@
 return {
   "https://github.com/ibhagwan/fzf-lua",
   lazy = true,
-  enabled = executable("fzf"),
+  enabled = vim.fn.has("fzf") == 1,
   cmd = "FzfLua",
   event = "VeryLazy",
   opts = {

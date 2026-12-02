@@ -1,6 +1,6 @@
-local render_with_mode_color = require("config.functions.mode_colors").render_with_mode_color
-local render_with_mode_color_inverted = require("config.functions.mode_colors").render_with_mode_color_inverted
-local mode_name = require("config.functions.mode_colors").mode_name
+local render_with_mode_color = require("functions.mode_colors").render_with_mode_color
+local render_with_mode_color_inverted = require("functions.mode_colors").render_with_mode_color_inverted
+local mode_name = require("functions.mode_colors").mode_name
 
 local ignore_names = {
   "[Pager]",

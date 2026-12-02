@@ -1,5 +1,5 @@
 local setl = vim.opt_local
-local map = require("config.functions.map")
+local map = require("functions.map")
 
 map {
   { "<localleader>s", "<Cmd>source %<Cr>", silent = true, desc = "Source File", buffer = true },

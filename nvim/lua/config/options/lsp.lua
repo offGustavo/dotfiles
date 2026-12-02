@@ -1,4 +1,4 @@
-local map = require("config.functions.map")
+local map = require("functions.map")
 
 ---@diagnostic disable: undefined-field
 
@@ -32,7 +32,7 @@ local map = require("config.functions.map")
 --   end,
 -- })
 
-local nvim_on = require("vim._core.util").nvim_on
+local nvim_on = require("functions").nvim_on
 nvim_on("LspAttach", Fish.augroup, function(ev)
   -- NOTE: Used in our custom statusline
   Fish.did_lsp_setup = true

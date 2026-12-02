@@ -25,7 +25,7 @@ return {
 
     -- Command to show logs
     vim.api.nvim_create_user_command("BaleiaLogs", vim.cmd.messages, { bang = true })
-    local augroup = require("config.functions").augroup
+    local augroup = require("functions").augroup
     autocmd("FileType", augroup("Fish.baleiaConfig"), function()
       vim.g.baleia.once(vim.api.nvim_get_current_buf())
     end, "qf")

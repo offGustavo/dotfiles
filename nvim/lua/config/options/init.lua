@@ -112,7 +112,7 @@ end, { nargs = 1 })
 -- {{{ findfunc
 -- TODO: remove when 0.13 is stable
 if vim.fn.has("nvim-0.13") == 1 then
-  vim.o.findfunc = require("config.functions.find_files")
+  vim.o.findfunc = require("functions.find_files")
 end
 -- }}}
 
@@ -211,7 +211,7 @@ set.fillchars = {
 }
 
 -- set.statuscolumn = "%s%l %C "
-setg.statuscolumn = "%!v:lua.require('config.functions.statuscolumn').build()"
+setg.statuscolumn = "%!v:lua.require('functions.statuscolumn').build()"
 -- }}}
 
 -- {{{ statusline
@@ -239,12 +239,12 @@ set.showmode = true
 
 -- From mini.statusline
 -- Set statusline globally and dynamically decide which content to use
--- setg.statusline = [[ %{%(nvim_get_current_win()==#g:actual_curwin || &laststatus==3) ? v:lua.require('config.functions.statusline').build_statusline() : v:lua.require('config.functions.statusline').build_statusline_inactive()%} ]]
+-- setg.statusline = [[ %{%(nvim_get_current_win()==#g:actual_curwin || &laststatus==3) ? v:lua.require('functions.statusline').build_statusline() : v:lua.require('functions.statusline').build_statusline_inactive()%} ]]
 -- }}}
 
 -- {{{ tabline
 set.showtabline = 0
-set.tabline = "%!v:lua.require('config.functions.tabline').build_tabline()"
+set.tabline = "%!v:lua.require('functions.tabline').build_tabline()"
 -- Update when windows or tabs change
 create_autocmd({ "VimEnter", "UiEnter", "WinNew", "WinClosed", "TabNew", "TabClosed" }, {
   callback = function()

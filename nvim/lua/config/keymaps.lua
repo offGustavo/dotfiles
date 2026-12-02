@@ -1,4 +1,4 @@
-local map = require("config.functions.map")
+local map = require("functions.map")
 
 -- vim: foldmethod=marker
 
@@ -248,7 +248,7 @@ map {
       "<c-w><c-m>",
     },
     function()
-      require("Fish.zoom").zoom()
+      require("functions.zoom").zoom()
     end,
     desc = "Toggle pane/window zoom",
   },
@@ -312,7 +312,7 @@ map {
       "<C-a>",
     },
     function()
-      require("Fish.toggle").increase()
+      require("functions.toggle").increase()
     end,
     desc = "Inrease numbers and words",
   },
@@ -322,7 +322,7 @@ map {
       "<C-x>",
     },
     function()
-      require("Fish.toggle").decrease()
+      require("functions.toggle").decrease()
     end,
     desc = "Decrease numbers and words",
   },
@@ -330,7 +330,7 @@ map {
   {
     "<leader>tt",
     function()
-      require("Fish.toggle").toggle()
+      require("functions.toggle").toggle()
     end,
     desc = "Toggle Value",
   },
@@ -525,7 +525,7 @@ map {
   {
     "<leader>zz",
     function()
-      require("Fish.zoxide").zoxide_select("Zoxide:", "cd", true)
+      require("functions.zoxide").zoxide_select("Zoxide:", "cd", true)
     end,
     desc = "Zoxide",
   },
@@ -533,14 +533,14 @@ map {
   {
     "<leader>z<Tab>",
     function()
-      require("Fish.zoxide").zoxide_select("Zoxide Tab:", "tcd", true)
+      require("functions.zoxide").zoxide_select("Zoxide Tab:", "tcd", true)
     end,
     desc = "Zoxide Tab",
   },
   {
     "<leader>z<Space>",
     function()
-      require("Fish.zoxide").zoxide_select("Zoxide Buffer:", "bcd", true)
+      require("functions.zoxide").zoxide_select("Zoxide Buffer:", "bcd", true)
     end,
     desc = "Zoxide Buffer",
   },

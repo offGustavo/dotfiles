@@ -16,10 +16,8 @@ return {
     { "<M-/>", ":Rg<CR>" },
     { "<leader>sg", ":Rg<CR>" },
     { "<leader>sb", ":BLines<CR>" },
-
     { "<M-,>", ":Buffers<CR>" },
     { "<leader>bs", ":Lines<CR>" },
-
     { "<leader>sh", ":Help<CR>" },
   },
 }

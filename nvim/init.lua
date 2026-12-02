@@ -1,4 +1,4 @@
--- vim: foldmethod=marker
+--vim: foldmethod=marker
 
 vim.o.modeline = true
 vim.o.exrc = false
@@ -29,14 +29,14 @@ if os.getenv("SCROLL_MODE") then
 end
 
 require "config.options"
--- require "config.ui2"
+require "config.options.ui2"
 require "config.autocmds"
 require "config.commands"
 require "config.keymaps"
 require "config.clipboard"
 require "config.windows"
 require "config.emacs"
-require "config.lsp"
+require "config.options.lsp"
 require "config.multicursor"
 
 --- Initial default and runtime state tracker for syntax highlighting mode.
@@ -136,9 +136,9 @@ require "config.lazy".add({
   { import = "plugins.editor.explorer.dired" },
 
   -- Picker
-  -- { import = "plugins.editor.picker.fzf-lua" },
+  { import = "plugins.editor.picker.fzf-lua" },
   -- { import = "plugins.editor.picker.fzf-vim" },
-  { import = "plugins.editor.picker.telescope" },
+  -- { import = "plugins.editor.picker.telescope" },
   -- { import = "plugins.general.snacks.picker" },
   -- { import = "plugins.editor.picker.minibuffer" },
 
@@ -184,8 +184,8 @@ require "config.lazy".add({
   -- { import = "plugins.util.servery" },
 
   -- Agenda
-  -- { import = "plugins.util.org-nvim" },
-  { import = "plugins.util.orgmode" },
+  { import = "plugins.util.org-nvim" },
+  -- { import = "plugins.util.orgmode" },
 
   -- Markdown
   -- { import = "plugins.ui.markview" },
@@ -199,7 +199,7 @@ require "config.lazy".add({
   -- { import = "plugins.ui.todo-comments" },
   -- { import = "plugins.ui.baleia" },
   -- { import = "plugins.ui.nvchad-ui" },
-  { import = "plugins.ui.noice" },
+  -- { import = "plugins.ui.noice" },
   -- { import = "plugins.ui.lualine" },
   -- { import = "plugins.ui.tabby" },
   -- { "https://github.com/nstefan002/screenkey.nvim" },
