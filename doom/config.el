@@ -21,9 +21,9 @@
 ;; See 'C-h v doom-font' for documentation and more examples of what they
 ;; accept. For example:
 ;;
-;;(setq doom-font (font-spec :family "Fira Code" :size 12 :weight 'semi-light)
-;;      doom-variable-pitch-font (font-spec :family "Fira Sans" :size 13))
-;;
+(setq doom-font (font-spec :family "JetBrainsMonoNL Nerd Font" :size 18 :weight 'normal)
+     doom-variable-pitch-font (font-spec :family "Adwaita Sans" :size 18))
+;; (setq doom-font (font-spec :family "Iosevka Nerd Font Mono" :size 18))
 ;; If you or Emacs can't find your font, use 'M-x describe-font' to look them
 ;; up, `M-x eval-region' to execute elisp code, and 'M-x doom/reload-font' to
 ;; refresh your font settings. If Emacs still can't find your font, it likely
@@ -36,7 +36,8 @@
 ;; Specify both a dark and light theme, like so and Doom will choose which one
 ;; to load based on your system light/dark setting:
 ;;
-  (setq doom-theme '(doom-tokyo-night   . doom-nord-light))   ; (DARK . LIGHT)
+  ;; (setq doom-theme '(doom-tokyo-night   . doom-nord-light))   ; (DARK . LIGHT)
+  (setq doom-theme '(doom-nord   . doom-nord-light))   ; (DARK . LIGHT)
 ;;
 ;; If you want more pro-active theme switching based on OS light/dark mode, look
 ;; up the `auto-dark' package.
@@ -156,19 +157,19 @@
 (map!
  :n
  :desc "FZF Files"
- "M-o"
+ "M-."
  #'fzf)
 
 (map!
  :n
  :desc "FZF Live Grep"
- "M-s"
+ "M-/"
  #'fzf-grep)
 
 (map!
  :n
  :desc "FZF Buffers"
- "M-b"
+ "M-,"
  #'fzf-switch-buffer)
 
 ;;; EXWM ---------------------------------------------------------------
