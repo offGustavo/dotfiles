@@ -197,6 +197,7 @@ in
           enable = true;
           extraPackages = with pkgs; [
             i3status
+            dmenu
             arandr
             xwallpaper
             flameshot
@@ -338,8 +339,8 @@ in
       gcc
       gnumake
       cmake
-      emacs
-      # emacs-pgtk
+      # emacs
+      emacs-pgtk
       # texlive
       kanata
       hyprlock
