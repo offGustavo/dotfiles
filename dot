@@ -3,7 +3,8 @@
 
 set -euo pipefail
 
-DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+DOTFILES_REMOTE="https://github.com/offGustavo/dotfiles"
+DOTFILES="$HOME/dotfiles"
 MANIFEST="$DOTFILES/MANIFEST"
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -33,15 +34,16 @@ Usage:
   dot --add PATH... [-n]
   dot -a    PATH... [-n]      Move PATH (file or dir) to $DOTFILES/<basename>,
                               symlink it back and add it to the manifest
-                              (~/.vimrc -> ".vimrc", ~/.local/bin/x -> "x|.local/bin")
+                              $ dot ~/.vimrc      # -> ".vimrc"
+                              $ dot ~/.local/bin  # -> "bin|.local")
   dot -g [OPTION] 
   dot --git [OPTION]
   dot git [OPTION]           Interact with git
   dot -s
   dot --status
   dot status                  Show Git status
-  # TODO: dot -rm                     Remove File from repo
-  # TODO: dot -rm -f                  Remove File from repo and locally
+  # TODO: dot -rm             Remove File from repo
+  # TODO: dot -rm -f          Remove File from repo and locally
 
 
 Options:
@@ -343,6 +345,10 @@ while (($#)); do
       run cd "$DOTFILES" 
       run exec "$EDITOR"
       exit 0
+      ;;
+
+    -d | --download | download | clone)
+      git clone "$DOTFILES_REMOTE" "$DOTFILES"
       ;;
 
     -l | --link | link)
