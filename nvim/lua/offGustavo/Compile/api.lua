@@ -216,6 +216,7 @@ function M.setup(opts)
 
   if opts.keymaps then
     map("n", "<M-C>", "<Cmd>Compile<Cr>", { desc = "Compile" })
+    map("n", "<M-C>", "<Cmd>Compile<Cr>", { desc = "Compile" })
     map("n", "<M-CR>", "<Cmd>Recompile<Cr>", { desc = "Recompile" })
   end
 end

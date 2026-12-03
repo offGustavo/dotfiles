@@ -72,7 +72,7 @@ require "offGustavo.TabTerm"
 require "offGustavo.Yazi"
 require "offGustavo.ui.comment-todo"
 require "offGustavo.ui.highlight_operation"
-require "offGustavo.compile".setup({ keymaps = true, commands = true })
+require "offGustavo.Compile"
 -- }}}
 
 -- {{{ Lazy Plugins

@@ -13,6 +13,7 @@ return {
   end,
   keys = {
     { "<M-C>", "<Cmd>CuikCompile<Cr>" },
+    { "<leader>cc", "<Cmd>CuikCompile<Cr>" },
     { "<M-CR>", "<Cmd>CuikRecompile<Cr>" },
     { "<M-g><M-k>", "<Cmd>CuikKill<CR>" },
     { "<M-g><M-o>", "<Cmd>cope<Cr>" },
