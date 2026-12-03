@@ -284,7 +284,7 @@ map {
   --- }}}
 
   -- {{{ Quickfix
-  { "n", "<leader>qq", "<Cmd>copen<Cr>", silent = true, desc = "Open Quickfix List" },
+  { "n", "<leader>qo", "<Cmd>copen<Cr>", silent = true, desc = "Open Quickfix List" },
   { "n", "<leader>qc", "<Cmd>cclose<Cr>", silent = true, desc = "Close Quickfix List" },
   { "n", "<leader>qh", "<Cmd>chistory<Cr>", silent = true, desc = "List Quick Fix History" },
   { "n", "<leader>qn", "<Cmd>cnewer<Cr>", silent = true, desc = "Next Quickfix List" },

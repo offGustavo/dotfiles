@@ -6,6 +6,13 @@ return {
     opts = {
       org_agenda_files = "~/Notes/**/*",
       org_default_notes_file = "~/Notes/refile.org",
+      org_capture_templates = {
+        r = {
+          description = "Repo",
+          template = "* [[%x][%(return string.match('%x', '([^/]+)$'))]]%?",
+          target = "~/org/repos.org",
+        },
+      },
     },
   },
   {

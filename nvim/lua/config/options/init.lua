@@ -54,6 +54,22 @@ amenu PopUp.Exit <Cmd>qa!<CR>
 
 --- }}}
 
+--- Initial default and runtime state tracker for syntax highlighting mode.
+--- Controls if Treesitter and LSP semantic highlighting are enabled.
+---
+--- @type boolean
+---
+--- @usage
+--- ```lua
+--- -- Enable Treesitter + LSP semantic tokens
+--- Fish.highlight_state = true
+---
+--- -- Fallback to classic Vim syntax only
+--- Fish.highlight_state = false
+--- ```
+Fish.highlight_state = true
+require "config.syntax_highlight"
+
 -- {{{ Windows
 if vim.fn.has("win32") == 1 then
   vim.cmd([[

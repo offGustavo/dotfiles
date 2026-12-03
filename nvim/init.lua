@@ -30,30 +30,13 @@ end
 
 require "config.options"
 require "config.options.ui2"
+require "config.options.lsp"
 require "config.autocmds"
 require "config.commands"
 require "config.keymaps"
 require "config.clipboard"
 require "config.windows"
 require "config.emacs"
-require "config.options.lsp"
-require "config.multicursor"
-
---- Initial default and runtime state tracker for syntax highlighting mode.
---- Controls if Treesitter and LSP semantic highlighting are enabled.
----
---- @type boolean
----
---- @usage
---- ```lua
---- -- Enable Treesitter + LSP semantic tokens
---- Fish.highlight_state = true
----
---- -- Fallback to classic Vim syntax only
---- Fish.highlight_state = false
---- ```
-Fish.highlight_state = false
-require "config.syntax_highlight"
 
 if vim.g.neovide then
   require "config.neovide"
@@ -65,7 +48,7 @@ end
 -- TODO: Move this files to
 -- [ ] Setup    -> config.options
 -- [ ] Autocmds -> config.autocmds
--- [ ] Keymaps  -> config.keymaps
+-- [ ] Keymaps  -> config. keymaps
 require "offGustavo.espeto"
 require "offGustavo.Lazygit"
 require "offGustavo.TabTerm"
@@ -81,26 +64,26 @@ require "config.lazy".add({
   -- LazyVim
   -- { "LazyVim/LazyVim", import = "lazyvim.plugins" },
 
-  -- -- NvChad
-  -- {
-  --   "NvChad/NvChad",
-  --   lazy = false,
-  --   branch = "v2.5",
-  --   import = "nvchad.plugins",
-  --   config = function()
-  --     vim.g.base46_cache = vim.fn.stdpath "data" .. "/base46/"
-  --     -- load theme
-  --     dofile(vim.g.base46_cache .. "defaults")
-  --     dofile(vim.g.base46_cache .. "statusline")
-  --     require "nvchad.options"
-  --     vim.opt.fillchars = {
-  --       fold = " ",
-  --     }
-  --     require "nvchad.mappings"
-  --     require "nvchad.autocmds"
-  --   end,
-  -- },
-  -- { import = "nvchad.blink.lazyspec" },
+  -- NvChad
+  {
+    "NvChad/NvChad",
+    lazy = false,
+    branch = "v2.5",
+    import = "nvchad.plugins",
+    config = function()
+      vim.g.base46_cache = vim.fn.stdpath "data" .. "/base46/"
+      -- load theme
+      dofile(vim.g.base46_cache .. "defaults")
+      dofile(vim.g.base46_cache .. "statusline")
+      require "nvchad.options"
+      vim.opt.fillchars = {
+        fold = " ",
+      }
+      require "nvchad.mappings"
+      require "nvchad.autocmds"
+    end,
+  },
+  { import = "nvchad.blink.lazyspec" },
 
   -- -- AstroNvim
   -- {
@@ -119,12 +102,12 @@ require "config.lazy".add({
 
   -- General
   { import = "plugins.general.mini" },
-  { import = "plugins.general.snacks" },
+  { import = "plugins.general.snacks.util" },
 
   -- Theme
   -- { import = "plugins.themes.omni" },
   -- { import = "plugins.themes.tokyonight" },
-  { import = "plugins.themes.nord" },
+  -- { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
 
@@ -136,9 +119,9 @@ require "config.lazy".add({
   { import = "plugins.editor.explorer.dired" },
 
   -- Picker
-  { import = "plugins.editor.picker.fzf-lua" },
+  -- { import = "plugins.editor.picker.fzf-lua" },
   -- { import = "plugins.editor.picker.fzf-vim" },
-  -- { import = "plugins.editor.picker.telescope" },
+  { import = "plugins.editor.picker.telescope" },
   -- { import = "plugins.general.snacks.picker" },
   -- { import = "plugins.editor.picker.minibuffer" },
 
@@ -206,3 +189,13 @@ require "config.lazy".add({
 })
 
 -- }}}
+--
+-- local autocmd = vim.api.nvim_create_autocmd
+--
+-- autocmd("VimEnter", {
+--   command = ":silent !kitty @ set-spacing padding=0 margin=0",
+-- })
+--
+-- autocmd("VimLeavePre", {
+--   command = ":silent !kitty @ set-spacing padding=20 margin=10",
+-- })
