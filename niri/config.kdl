@@ -595,10 +595,11 @@ binds {
   // ref: https://github.com/niri-wm/niri/issues/932 https://github.com/niri-wm/niri/pull/3205
   // Mod+Shift+P { toggle-window-pinned; }
 
-  // Open Terminal and Gui Editor
-  Mod+Return hotkey-overlay-title="Open Terminal"      { spawn "kitty"; }
+  // Open Terminal and GUI Editor
+  Mod+Return hotkey-overlay-title="Open Terminal"      { spawn-sh "kitty"; }
   Mod+Ctrl+Return hotkey-overlay-title="Open Terminal" { spawn-sh "kitten quick-access-terminal"; }
-  Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn "emacs"; }
+  // Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "kitty -e nvim"; }
+  Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "emacs"; }
 
   // Mod+C repeat=false { spawn-sh "wtype -P XF86Cut"; }
   // Mod+X repeat=false { spawn-sh "wtype -P XF86Copy "; }
