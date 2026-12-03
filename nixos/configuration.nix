@@ -1,6 +1,4 @@
-# Edit this configuration file to define what should be installed off
-# your system.  Help is available in the configuration.nix(5) man page
-# and in the NixOS manual (accessible by running ‘nixos-help’).
+
 
 {
   config,
@@ -330,6 +328,7 @@ in
       vscode
       zed-editor
       lazygit
+      gitu
       # google-chrome
       vivaldi
       yazi
@@ -350,10 +349,11 @@ in
       # fuzzel
       wayscriber
       # darkman
-      # neovide
+
+      neovide
       # vim-full
       # vim
-      vis
+      # vis
       # luakit
       # vieb
       qmk
@@ -385,6 +385,8 @@ in
       swaybg
       mission-center
       waybar
+      wlr-which-key
+      wtype
       quickshell
       lua-language-server
       stylua
@@ -433,6 +435,7 @@ in
   fonts.packages = with pkgs; [
     nerd-fonts.adwaita-mono
     nerd-fonts.jetbrains-mono
+    nerd-fonts.iosevka
     noto-fonts
     noto-fonts-cjk-sans
     noto-fonts-color-emoji
@@ -460,42 +463,43 @@ in
     #   enableCalendarEvents = true;       # Calendar integration (khal)
   };
 
-  environment.etc."xdg/nvim/sysinit.vim".text = ''
-    set notermguicolors
-    set nu rnu
-    set wrap
-    set tabstop=2
-    set expandtab
-    set softtabstop=2
-    set shiftwidth=2
-    " Find
-    set findfunc=Find
-    func Find(arg, _)
-      if empty(s:filescache)
-        let s:filescache = globpath('.', '**', 1, 1)
-        call filter(s:filescache, '!isdirectory(v:val)')
-        call map(s:filescache, "fnamemodify(v:val, ':.')")
-      endif
-      return a:arg == '''''' ? s:filescache : matchfuzzy(s:filescache, a:arg)
-    endfunc
-    let s:filescache = []
-    autocmd CmdlineEnter : let s:filescache = []
+  # # Neovim Config File
+  # environment.etc."xdg/nvim/sysinit.vim".text = ''
+  #   set notermguicolors
+  #   set nu rnu
+  #   set wrap
+  #   set tabstop=2
+  #   set expandtab
+  #   set softtabstop=2
+  #   set shiftwidth=2
+  #   " Find
+  #   set findfunc=Find
+  #   func Find(arg, _)
+  #     if empty(s:filescache)
+  #       let s:filescache = globpath('.', '**', 1, 1)
+  #       call filter(s:filescache, '!isdirectory(v:val)')
+  #       call map(s:filescache, "fnamemodify(v:val, ':.')")
+  #     endif
+  #     return a:arg == '''''' ? s:filescache : matchfuzzy(s:filescache, a:arg)
+  #   endfunc
+  #   let s:filescache = []
+  #   autocmd CmdlineEnter : let s:filescache = []
+  #
+  #   nmap <M-o> :find<space>
+  #   nmap <M-s> :grep<space>
+  #   nmap <M-b> :b<space>
+  #   nmap <M-e> :e %:h<Cr>
+  #   tmap <M-;> <C-\><C-n>
+  # '';
 
-    nmap <M-o> :find<space>
-    nmap <M-s> :grep<space>
-    nmap <M-b> :b<space>
-    nmap <M-e> :e %:h<Cr>
-    tmap <M-;> <C-\><C-n>
-  '';
+  # environment.etc."xdg/gtk-2.0/gtkrc".text = ''
+  #   gtk-key-theme-name = "Emacs"
+  # '';
 
-  environment.etc."xdg/gtk-2.0/gtkrc".text = ''
-    gtk-key-theme-name = "Emacs"
-  '';
-
-  environment.etc."xdg/gtk-3.0/settings.ini".text = ''
-    [Settings]
-    gtk-key-theme-name = "Emacs"
-  '';
+  # environment.etc."xdg/gtk-3.0/settings.ini".text = ''
+  #   [Settings]
+  #   gtk-key-theme-name = "Emacs"
+  # '';
 
   programs = {
     # firefox.enable = true;
@@ -528,9 +532,9 @@ in
 
   # Niri
   programs.niri.enable = true;
+  programs.hyprland.enable = true;
   security.polkit.enable = true; # polkit
   security.pam.services.swaylock = { };
-
   # Enables Gnome Keyring to store secrets for applications.
   services.gnome.gnome-keyring.enable = true;
 
