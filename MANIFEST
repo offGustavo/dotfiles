@@ -8,7 +8,7 @@ btop|.config
 fastfetch|.config 
 fish|.config      
 git|.config       
-i3|.config        
+# i3|.config        
 kanata/kanata|.config    
 # kanata/systemd|.config   
 kitty|.config     
@@ -20,8 +20,7 @@ wezterm|.config
 yazi|.config      
 .rgrc
 .tmux.conf
-.doom.d
 .XCompose
 .vimrc
-.emacs.d/init.el
+.emacs
 visrc.lua|.config/vis

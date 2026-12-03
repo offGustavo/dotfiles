@@ -91,10 +91,6 @@
 (global-set-key (kbd "s-x") 'clipboard-kill-region)
 (global-set-key (kbd "s-v") 'clipboard-yank)
 
-;; Basic Keymaps
-(global-set-key (kbd "M-o") 'find-file)
-(global-set-key (kbd "M-b") 'switch-to-buffer)
-
 ;; ESC quits the minibuffer, like it does everywhere else in Vim
 (dolist (map (list minibuffer-local-map
                    minibuffer-local-ns-map
@@ -165,6 +161,10 @@
   ;; Evil binds C-. to `evil-repeat-pop' in normal state, which would
   ;; shadow multiple-cursors' C-. binding. Let the global binding through.
   (define-key evil-normal-state-map (kbd "C-.") nil)
+
+  ;; ;; Basic Keymaps
+  ;; (define-key evil-normal-state-map (kbd "M-o") find-file)
+  ;; (define-key evil-normal-state-map (kbd "M-b") switch-to-buffer)
 
   ;; Ensure SPC isn't hijacked by motion-state's default forward-char binding
   (evil-define-key 'motion 'global (kbd "SPC") nil)
@@ -285,7 +285,7 @@
   ;; Keys that always go to Emacs, even from line-mode X windows.
   ;; Must be set BEFORE `exwm-enable'.
   (setq exwm-input-global-keys
-        `(([?\s-r] . exwm-reset)             ; back to line-mode if stuck
+/        `(([?\s-r] . exwm-reset)             ; back to line-mode if stuck
           ([?\s-w] . exwm-workspace-switch)
           ([?\s-d] . my/exwm-launch)
           ,@(mapcar (lambda (i)
