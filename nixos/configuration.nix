@@ -174,7 +174,7 @@ in
   # };
 
   # # -- Fix gnome and kde
-  # programs.ssh.askPassword = pkgs.lib.mkForce "${pkgs.seahorse.out}/libexec/seahorse/ssh-askpass";
+  programs.ssh.askPassword = pkgs.lib.mkForce "${pkgs.seahorse.out}/libexec/seahorse/ssh-askpass";
 
   services = {
     # Enable the X11 windowing system.
@@ -223,7 +223,7 @@ in
     # # Enable the KDE Plasma Desktop Environment.
     # displayManager.sddm.wayland.enable = true;
     # displayManager.sddm.enable = true;
-    # desktopManager.plasma6.enable = true;
+    desktopManager.plasma6.enable = true;
 
     # Gnome
     # displayManager.gdm.enable = true;
@@ -231,7 +231,7 @@ in
 
     # # Enable the COSMIC login manager
     # displayManager.cosmic-greeter.enable = true;
-    # desktopManager.cosmic.enable = true;
+    desktopManager.cosmic.enable = true;
     # system76-scheduler.enable = true;
 
     # Configure keymap in X11
@@ -240,14 +240,15 @@ in
       variant = "intl";
     };
 
-    flatpak.enable = true;
-    # Enable Flatpak
-    # nix-flatpak.packages = [
-    #   "com.obsproject.Studio"
-    #   "com.mattjakeman.extensionmanager"
-    #   "app.zen_browser.zen"
-    #   "io.github.flattool.warehouse"
-    # ];
+    flatpak = {
+      enable = true;
+      # packages = [
+      #   "com.obsproject.Studio"
+      #   "com.mattjakeman.extensionmanager"
+      #   "app.zen_browser.zen"
+      #   "io.github.flattool.warehouse"
+      # ];
+    };
   };
 
   # specialisation = {
@@ -310,126 +311,54 @@ in
   # services.xserver.libinput.enable = true;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
-  users.users.gustavo = {
-    isNormalUser = true;
-    description = "gustavo";
-    extraGroups = [
-      "networkmanager"
-      "wheel"
-      # "libvirtd"
-      "input"
-      "uinput"
-    ];
-    shell = pkgs.fish;
-    packages = with pkgs; [
-      # claude-code
-      kitty
-      ghostty
-      wezterm
-      vscode
-      zed-editor
-      lazygit
-      gitu
-      # google-chrome
-      vivaldi
-      yazi
-      tmux
-      fastfetch
-      # libsForQt5.qtstyleplugin-kvantum
-      gcc
-      gnumake
-      cmake
-      # emacs
-      emacs-pgtk
-      # texlive
-      kanata
-      hyprlock
-      hyprpicker
-      gsettings-desktop-schemas
-      xdg-desktop-portal-gtk
-      # fuzzel
-      wayscriber
-      # darkman
+  users = {
+    users = {
+      gustavo = {
+        isNormalUser = true;
+        description = "gustavo";
+        extraGroups = [
+          "networkmanager"
+          "wheel"
+          # "libvirtd"
+          "input"
+          "uinput"
+        ];
+        shell = pkgs.fish;
+        # packages = with pkgs; [
+        # ];
+      };
 
-      neovide
-      # vim-full
-      # vim
-      # vis
-      # luakit
-      # vieb
-      qmk
-      # vial
-      keypunch
-      gradia
-      obs-studio
-      # TODO: add android camera plugin
-      pwvucontrol
-      via
-      # Gnome Apps
-      gnome-tweaks
-      gnome-boxes
-      gparted
-      heroic
-      prismlauncher
-      refine # Gnome
-      wget
-      rustc
-      rustup
-      go
-      cargo
-      lua
-      jq
-      tree-sitter
-      luarocks
-      moreutils
-      git
-      swaybg
-      mission-center
-      waybar
-      wlr-which-key
-      wtype
-      quickshell
-      lua-language-server
-      stylua
-      nil
-      bash-language-server
-      nodejs
-      marksman
-      rust-analyzer
-      typescript-language-server
-      pokeget-rs
-      ripgrep
-      bat
-      fd
-      eza
-      zip
-      unzip
-      fzf
-      zoxide
-      xwayland-satellite
-      fuzzel
-      helix
-      lsd
-      btop
-      killall
-      python3
-      universal-ctags
-      bitwarden-desktop
-      appimage-run
-      rofi
-      rofimoji
-      wlsunset
-      playerctl
-      brightnessctl
-      wl-clipboard
-      # mako
-      swaynotificationcenter
-      libnotify
-      adw-bluetooth
-      nmgui
-      mpv
-      mpd
-    ];
+      peixe = {
+        isNormalUser = true;
+        description = "Peixe";
+        extraGroups = [
+          "networkmanager"
+          "wheel"
+          # "libvirtd"
+          "input"
+          "uinput"
+        ];
+        # shell = pkgs.fish;
+        # packages = with pkgs; [
+        # ];
+      };
+
+      pexe = {
+        isNormalUser = true;
+        description = "Pexe";
+        extraGroups = [
+          "networkmanager"
+          "wheel"
+          # "libvirtd"
+          "input"
+          "uinput"
+        ];
+        # shell = pkgs.fish;
+        # packages = with pkgs; [
+        # ];
+      };
+
+    };
   };
 
   # (psygreg)
@@ -556,6 +485,113 @@ in
                               done
       '';
     }))
+    # claude-code
+    kitty
+    ghostty
+    wezterm
+    vscode
+    zed-editor
+    lazygit
+    gitu
+    # google-chrome
+    vivaldi
+    yazi
+    tmux
+    fastfetch
+    # libsForQt5.qtstyleplugin-kvantum
+    gcc
+    gnumake
+    cmake
+    emacs
+    # emacs-pgtk
+    # texlive
+    kanata
+    hyprlock
+    hyprpicker
+    gsettings-desktop-schemas
+    xdg-desktop-portal-gtk
+    # fuzzel
+    wayscriber
+    # darkman
+    neovide
+    vim-full
+    # vim
+    vis
+    # luakit
+    # vieb
+    qmk
+    # vial
+    keypunch
+    gradia
+    obs-studio
+    # TODO: add android camera plugin
+    pwvucontrol
+    via
+    # Gnome Apps
+    gnome-tweaks
+    gnome-boxes
+    gparted
+    heroic
+    prismlauncher
+    refine # Gnome
+    wget
+    rustc
+    rustup
+    go
+    cargo
+    lua
+    jq
+    tree-sitter
+    luarocks
+    moreutils
+    git
+    swaybg
+    mission-center
+    waybar
+    wlr-which-key
+    wtype
+    quickshell
+    lua-language-server
+    stylua
+    nil
+    bash-language-server
+    nodejs
+    marksman
+    rust-analyzer
+    typescript-language-server
+    pokeget-rs
+    ripgrep
+    bat
+    fd
+    eza
+    zip
+    unzip
+    fzf
+    zoxide
+    xwayland-satellite
+    fuzzel
+    helix
+    lsd
+    btop
+    killall
+    python3
+    universal-ctags
+    bitwarden-desktop
+    appimage-run
+    rofi
+    rofimoji
+    wlsunset
+    playerctl
+    brightnessctl
+    wl-clipboard
+    # mako
+    swaynotificationcenter
+    libnotify
+    adw-bluetooth
+    nmgui
+    mpv
+    mpd
+
   ];
 
   virtualisation = {

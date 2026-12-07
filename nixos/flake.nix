@@ -28,8 +28,8 @@
       nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = { inherit inputs; };
-
         modules = [
+          nix-flatpak.nixosModules.nix-flatpak
           ./configuration.nix
           # home-manager.nixosModules.default
           # {
