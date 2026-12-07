@@ -169,6 +169,12 @@ augroup FindFilesCache
   autocmd!                                                             
   autocmd CmdlineEnter : let s:fnames = []                             
 augroup END                                                            
+
+
+augroup FishTerminal
+  autocmd!
+  autocmd TerminalOpen * setlocal nonumber norelativenumber signcolumn=no foldcolumn=0
+augroup END
 " }}}
 
 " {{{ Commands
@@ -245,17 +251,26 @@ nmap <silent> <leader>. :Files<Cr>
 nmap <silent> <leader>,       :Buffers<Cr>
 nmap <silent> <leader>/       :Rg<Cr>
 
+" Git
+nmap <M-G> :Git<Cr>
+
 " Terminal
-tmap <M-;>  <C-\><C-n>
+tnoremap <Esc>       <C-\><C-n>
+tnoremap <C-c><C-c>  <C-c>
+tnoremap <C-c><Esc>  <Esc>
+tnoremap <C-c><C-[>  <Esc>
 
 " Font
-nmap <C-=>  <Cmd>IncreaseFont<CR>
-nmap <C-_>  <Cmd>DecreaseFont<CR>
-nmap <C-0>  <Cmd>ResetFont<CR>
+nmap <C-=>     <Cmd>IncreaseFont<CR>
+nmap <C-->     <Cmd>DecreaseFont<CR>
+nmap <C-0>     <Cmd>ResetFont<CR>
 
 " Toggle Options
 nmap <leader>uw :set wrap!<CR>
 nmap <leader>ul :set cursorline!<CR>
+
+" Duplicate Line
+nmap <silent> <C-,> mz:t.<CR>`zj 
 
 " Neovim
 nmap [q :cprev<CR>

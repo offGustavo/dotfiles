@@ -319,6 +319,9 @@
     (exwm-input--fake-key 'escape))
   (evil-define-key 'normal exwm-mode-map (kbd "g e") #'my/exwm-send-escape))
 
+(use-package ghostel
+  :ensure t)
+
 ;;; ------------------------------------------------------------
 ;;; Leader key (SPC) — which-key is built in since Emacs 30
 ;;; ------------------------------------------------------------
@@ -397,7 +400,10 @@
  '(custom-safe-themes
    '("0e0b303e16fe61116b890d326a30b8152ac67ea928e7d88aece9e58bd3d18a2a"
      default))
- '(package-selected-packages nil)
+ '(package-selected-packages
+   '(evil-collection evil-commentary evil-org evil-surround exwm-evil
+                     general ghostel lua-mode magit marginalia
+                     orderless tokyonight-themes vertico))
  '(package-vc-selected-packages
    '((exwm-evil :url "https://github.com/LemonBreezes/exwm-evil")
      (tokyonight-themes :url
