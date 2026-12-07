@@ -12,7 +12,7 @@ return {
       desc = "Flash",
     },
     {
-      "<M-f>",
+      "<Cr>",
       function()
         require("flash").jump()
       end,

@@ -170,13 +170,13 @@ function M.build_statusline()
     .. "%#Normal#"
     .. "%l:%c %L:%p%% "
     .. lsp_diagnostics()
-    -- .. lsp_info()
+    .. lsp_info()
     .. "%="
     .. show_macro_recording()
     .. git_branch()
     .. git_info()
-    -- .. "%S "
-    -- .. "%r "
+    .. "%S "
+    .. "%r "
     .. filetype()
     .. fileformat()
     .. render_with_mode_color("  ")

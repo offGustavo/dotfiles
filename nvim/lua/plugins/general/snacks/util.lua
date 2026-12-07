@@ -196,7 +196,7 @@ return {
 
     -- Terminal
     {
-      "<M-m><M-m>",
+      "<C-Bs>",
       function()
         Snacks.terminal()
       end,

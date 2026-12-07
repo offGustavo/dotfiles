@@ -1,6 +1,5 @@
 return {
   "juniorsundar/refer.nvim",
-  enabled = false,
   dependencies = {
     -- Optional:
     -- "saghen/blink.cmp",

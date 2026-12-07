@@ -48,7 +48,7 @@ end
 -- TODO: Move this files to
 -- [ ] Setup    -> config.options
 -- [ ] Autocmds -> config.autocmds
--- [ ] Keymaps  -> config. keymaps
+-- [ ] Keymaps  -> config.keymaps
 require "offGustavo.espeto"
 require "offGustavo.Lazygit"
 require "offGustavo.TabTerm"
@@ -64,26 +64,28 @@ require "config.lazy".add({
   -- LazyVim
   -- { "LazyVim/LazyVim", import = "lazyvim.plugins" },
 
-  -- NvChad
-  {
-    "NvChad/NvChad",
-    lazy = false,
-    branch = "v2.5",
-    import = "nvchad.plugins",
-    config = function()
-      vim.g.base46_cache = vim.fn.stdpath "data" .. "/base46/"
-      -- load theme
-      dofile(vim.g.base46_cache .. "defaults")
-      dofile(vim.g.base46_cache .. "statusline")
-      require "nvchad.options"
-      vim.opt.fillchars = {
-        fold = " ",
-      }
-      require "nvchad.mappings"
-      require "nvchad.autocmds"
-    end,
-  },
-  { import = "nvchad.blink.lazyspec" },
+  -- -- NvChad
+  -- {
+  --   "NvChad/NvChad",
+  --   lazy = false,
+  --   branch = "v2.5",
+  --   import = "nvchad.plugins",
+  --   config = function()
+  --     vim.g.base46_cache = vim.fn.stdpath "data" .. "/base46/"
+  --     -- load theme
+  --     dofile(vim.g.base46_cache .. "defaults")
+  --     dofile(vim.g.base46_cache .. "statusline")
+  --     require "nvchad.options"
+  --     vim.opt.fillchars = {
+  --       fold = " ",
+  --     }
+  --     require "config.options"
+  --     require "nvchad.mappings"
+  --     require "nvchad.autocmds"
+  --     -- Re set some options here...
+  --   end,
+  -- },
+  -- { import = "nvchad.blink.lazyspec" },
 
   -- -- AstroNvim
   -- {
@@ -107,7 +109,7 @@ require "config.lazy".add({
   -- Theme
   -- { import = "plugins.themes.omni" },
   -- { import = "plugins.themes.tokyonight" },
-  -- { import = "plugins.themes.nord" },
+  { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
 
@@ -121,9 +123,10 @@ require "config.lazy".add({
   -- Picker
   -- { import = "plugins.editor.picker.fzf-lua" },
   -- { import = "plugins.editor.picker.fzf-vim" },
-  { import = "plugins.editor.picker.telescope" },
+  -- { import = "plugins.editor.picker.telescope" },
   -- { import = "plugins.general.snacks.picker" },
-  -- { import = "plugins.editor.picker.minibuffer" },
+  { import = "plugins.editor.picker.minibuffer" },
+  -- { import = "plugins.editor.picker.refer" },
 
   -- Git
   -- { import = "plugins.editor.fugitive" },
@@ -145,7 +148,7 @@ require "config.lazy".add({
   { import = "plugins.coding.conform" },
 
   -- Completion
-  { import = "plugins.coding.blink" },
+  -- { import = "plugins.coding.blink" },
   -- { import = "plugins.coding.lazydev" },
 
   -- Navigation
@@ -176,7 +179,7 @@ require "config.lazy".add({
   -- { import = "plugins.util.md-agenda" },
 
   -- UI
-  -- { import = "plugins.ui.which-key" },
+  { import = "plugins.ui.which-key" },
   -- { import = "plugins.ui.menu" },
   -- { import =  "plugins.ui.nvim-colorizer" },
   -- { import = "plugins.ui.todo-comments" },

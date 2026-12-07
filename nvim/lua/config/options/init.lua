@@ -6,6 +6,7 @@ local create_autocmd = vim.api.nvim_create_autocmd
 
 -- {{{ Options
 set.mouse = ""
+set.cmdheight = 0
 set.number = true
 set.relativenumber = false
 set.breakindent = true
@@ -226,8 +227,8 @@ set.fillchars = {
   foldinner = " ",
 }
 
--- set.statuscolumn = "%s%l %C "
-setg.statuscolumn = "%!v:lua.require('functions.statuscolumn').build()"
+set.statuscolumn = "%s%l %C "
+-- setg.statuscolumn = "%!v:lua.require('functions.statuscolumn').build()"
 -- }}}
 
 -- {{{ statusline

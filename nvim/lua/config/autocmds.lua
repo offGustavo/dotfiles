@@ -88,7 +88,7 @@ augroup neovim_terminal
     " Enter Terminal-mode (insert) automatically
     autocmd TermOpen * startinsert
     " Disables number lines on terminal buffers
-    autocmd TermOpen * :setlocal nonumber norelativenumber
+    "autocmd TermOpen * :setlocal nonumber norelativenumber
     " allows you to use Ctrl-c on terminal window
     autocmd TermOpen * nnoremap <buffer> <C-c><C-c> i<C-c><C-\><C-n>
 augroup END

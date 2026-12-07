@@ -8,10 +8,11 @@ return {
     --   light = "base16-nord-light"
     -- })
 
-    colorscheme({
-      dark = "base16-tokyo-night-dark",
-      light = "base16-tokyo-night-light",
-    })
-    -- vim.cmd.colorscheme("base16-nord")
+    -- local colorscheme = require("functions").colorscheme
+    -- colorscheme({
+    --   dark = "base16-tokyo-night-dark",
+    --   light = "base16-tokyo-night-light",
+    -- })
+    vim.cmd.colorscheme("base16-nord")
   end,
 }

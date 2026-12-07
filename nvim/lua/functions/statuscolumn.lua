@@ -86,14 +86,18 @@ function M.build()
     end
   end
 
+  local win_rnu, win_nu = vim.wo[win].relativenumber, vim.wo[win].number
   local num
-  if vim.wo[win].relativenumber and vim.v.relnum ~= 0 then
+  if win_rnu and vim.v.relnum ~= 0 then
     num = vim.v.relnum
-  else
+  elseif win_rnu and not win_nu then
+    num = 0
+  elseif win_nu then
     num = lnum
+  else
+    num = ""
   end
-  local lnum_str = "%=" .. num .. " "
-
+  local lnum_str = string.format("%%=%s ", num)
   return left .. lnum_str .. "%@v:lua.require'Fish.statuscolumn'.click_fold@" .. right .. "%T"
 end
 

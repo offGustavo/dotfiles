@@ -2,13 +2,9 @@ local setl = vim.opt_local
 local map = require("functions.map")
 
 map {
-  { "<localleader>s", "<Cmd>source %<Cr>", silent = true, desc = "Source File", buffer = true },
-  { "<localleader>R", ":luafile %<CR>", desc = "Execute File with Neovim", buffer = true },
-  { "<localleader>r", "<Cmd>!%<Cr>", silent = true, desc = "Execute File External", buffer = true },
-  -- vim.keymap.set("n", "<localleader>im", "I-- {{{<Esc>o}}}<Esc>O<Esc>S", { silent = true, desc = "Execute File External", buffer = true })
-  -- https://www.youtube.com/watch?v=UE6XQTAxwE0
-  { "<localleader>l", ":.lua<Cr>", silent = true, desc = "Execute Line in Lua", buffer = true },
-  { "<localleader>l", ":'<,'>lua<Cr>", mode = "x", silent = true, desc = "Execute Selection in Lua", buffer = true },
+   -- 
+false, desc = "Execute Line in Lua", buffer = true },
+  { "<localleader><C-e>", ":'<,'>lua<Cr>", mode = "x", silent = false, desc = "Execute Selection in Lua", buffer = true },
 }
 
 setl.formatprg = "stylua -"

@@ -1,6 +1,6 @@
-local map = require("functions.map")
-
 -- vim: foldmethod=marker
+
+local map = require("functions.map")
 
 -- {{{ Nvim
 

@@ -1,4 +1,7 @@
+# vim: conceallevel=0
 * DONE Make a Dired implementation for neovim
+  + [[https://github.com/offGustavo/dired.lua][offGustavo/dired.lua]]
+  + [[https://github.com/offGustavo/godired][offGustavo/godired]]
 
 * TODO Miniclue
 + [X] =d=, =c= motions and =i= / =a=
@@ -28,3 +31,6 @@
 
 * TODO Move this files to
   + [[file:init.lua::-- TODO: Move this files to]]
+
+* DONE This forces number in all windows, this should see if number is enable for the window too
+    + [[file:./lua/functions/statuscolumn.lua:: -- FIXME: This forces number in all windows, this should see if number is enable for the window too]]
