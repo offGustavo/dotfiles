@@ -22,5 +22,5 @@ yazi|.config
 .tmux.conf
 .XCompose
 .vimrc
-.emacs
+init.el|.emacs.d/
 visrc.lua|.config/vis
