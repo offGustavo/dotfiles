@@ -6,7 +6,7 @@
 {
   imports =
     [ (modulesPath + "/installer/scan/not-detected.nix")
-  ];
+    ];
 
   boot.initrd.availableKernelModules = [ "xhci_pci" "ahci" "nvme" "usbhid" "usb_storage" "sd_mod" ];
   boot.initrd.kernelModules = [ ];
@@ -14,23 +14,20 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/85a3f2e8-75af-4d47-9862-dbffa917fe92";
-    fsType = "ext4";
-  };
+    { device = "/dev/disk/by-uuid/ed4218f7-609e-407e-a294-8783ab244317";
+      fsType = "ext4";
+    };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/62EE-C6B0";
-    fsType = "vfat";
-    options = [ "fmask=0077" "dmask=0077" ];
-  };
+    { device = "/dev/disk/by-uuid/5A95-908A";
+      fsType = "vfat";
+      options = [ "fmask=0077" "dmask=0077" ];
+    };
 
-  fileSystems."/boot/EFI/Microsoft" = {
-    device = "/dev/nvme0n1p1";
-    fsType = "vfat";
-    # options = [ "nofail" "ro" ]; # "ro" mounts it as read-only for safety
-    options = [ "nofail" ]; # "ro" mounts it as read-only for safety
-  };
-
+  fileSystems."/home" =
+    { device = "/dev/disk/by-uuid/fbe337a7-3a77-42f7-9391-658186538e67";
+      fsType = "btrfs";
+    };
 
   swapDevices = [ ];
 
