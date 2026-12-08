@@ -1,8 +1,4 @@
 # vim: conceallevel=0
-* DONE Make a Dired implementation for neovim
-  + [[https://github.com/offGustavo/dired.lua][offGustavo/dired.lua]]
-  + [[https://github.com/offGustavo/godired][offGustavo/godired]]
-
 * TODO Miniclue
 + [X] =d=, =c= motions and =i= / =a=
   examples:
@@ -12,25 +8,28 @@
 ** TODO Fix mini.clue bug, and report this bug                          :bug:
 [[file:./lua/extern/general/mini.lua:: -- local miniclue = require("mini.clue")]]
 
-* TODO Remake the TabTerm Plugin
 * TODO Remove mason/mason-lspconfig and nvim-lspconfig
-
 * DONE Remove mason/mason-lspconfig and nvim-lspconfig
-* TODO Change this keymaps to user <leader>r
+* DONE Change this keymaps to user <leader>r
 + [[file:./lua/config/keymaps.lua::-- -- {{{ Substitute]]
-* TODO statuscolumn should't show number when wrap is on :bug:
-* TODO fix this keymaps later
+* DONE statuscolumn should't show number when wrap is on :bug:statuscolumn:
+* DONE This forces number in all windows, this should see if number is enable for the window too :statuscolumn:
+    + [[file:./lua/functions/statuscolumn.lua:: -- FIXME: This forces number in all windows, this should see if number is enable for the window too]]
+* DONE fix this keymaps later
   + [[file:./lua/config/keymaps.lua:: -- {{{ Obsidian]]
   + [[file:./lua/config/keymaps.lua:: -- TODO: Toggle]]
-* TODO define conceallevel
+* DONE define conceallevel
   + [[file:./lua/config/options.lua:: conceallevel]]
 
-* TODO Make Plugins vim.g.tabterm to config
-  + [[file:./lua/offGustavo/TabTerm/init.lua:: -- TODO: Make TabTerm use vim.g.tabterm to config]]
-  + [[file:./lua/offGustavo/Yazi/init.lua]]
-
-* TODO Move this files to
+* TODO Refactor all intern plugins to use =vim.g.config_var= :intern:plugins:refactor:
   + [[file:init.lua::-- TODO: Move this files to]]
+  + [[file:./lua/offGustavo/TabTerm/init.lua:: -- TODO: Make TabTerm use vim.g.tabterm to config]]
+** TODO Remake the TabTerm Plugin
+  + [[file:./lua/offGustavo/Yazi/init.lua]]
+** DONE Make a Dired implementation for neovim                        :dired:
+  + [[https://github.com/offGustavo/dired.lua][offGustavo/dired.lua]]
+  + [[https://github.com/offGustavo/godired][offGustavo/godired]]
 
-* DONE This forces number in all windows, this should see if number is enable for the window too
-    + [[file:./lua/functions/statuscolumn.lua:: -- FIXME: This forces number in all windows, this should see if number is enable for the window too]]
+* DONE Usar a notação antiga para garantir compatibilidade
+[2026-12-08 Tue]
+[[file:~/dotfiles/nvim/lua/config/options/init.lua::vim.o.findfunc = require("functions.find_files")]]
