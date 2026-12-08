@@ -279,3 +279,12 @@
 
 ;; ;; Start EXWM (`exwm-wm-mode' on exwm >= 0.30, `exwm-enable' before)
 ;; (if (fboundp 'exwm-wm-mode) (exwm-wm-mode 1) (exwm-enable))
+
+;;; ORG ---------------------------------------------------------------
+(after! org
+  (custom-set-faces!
+    '(org-document-title :height 1.8 :weight bold)
+    '(org-level-1 :inherit outline-1 :height 1.5 :weight bold)
+    '(org-level-2 :inherit outline-2 :height 1.3 :weight bold)
+    '(org-level-3 :inherit outline-3 :height 1.15 :weight bold)
+    '(org-level-4 :inherit outline-4 :height 1.05 :weight bold)))
