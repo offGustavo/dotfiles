@@ -163,8 +163,8 @@
   (define-key evil-normal-state-map (kbd "C-.") nil)
 
   ;; ;; Basic Keymaps
-  ;; (define-key evil-normal-state-map (kbd "M-o") find-file)
-  ;; (define-key evil-normal-state-map (kbd "M-b") switch-to-buffer)
+  (define-key evil-normal-state-map (kbd "M-.") 'find-file)
+  (define-key evil-normal-state-map (kbd "M-,") 'switch-to-buffer)
 
   ;; Ensure SPC isn't hijacked by motion-state's default forward-char binding
   (evil-define-key 'motion 'global (kbd "SPC") nil)
@@ -345,7 +345,6 @@
     "SPC" '(execute-extended-command :which-key "M-x")
     ;; "x"   '(ctl-x-map :which-key "C-x")
 
-
     ;; files
     "f"  '(:ignore t :which-key "file")
     "ff" '(find-file :which-key "find file")
@@ -414,3 +413,4 @@
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  )
+(put 'scroll-left 'disabled nil)
