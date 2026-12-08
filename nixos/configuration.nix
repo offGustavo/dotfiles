@@ -1,5 +1,3 @@
-
-
 {
   config,
   pkgs,
@@ -514,9 +512,9 @@ in
     wayscriber
     # darkman
     neovide
-    vim-full
+    # vim-full
     # vim
-    vis
+    # vis
     # luakit
     # vieb
     qmk
