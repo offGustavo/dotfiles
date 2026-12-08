@@ -96,18 +96,19 @@ return {
     })
     icons.mock_nvim_web_devicons()
 
-    -- Git
-    require("mini.git").setup({})
-    vim.keymap.set({ "n", "x" }, "<leader>gs", "<Cmd>lua MiniGit.show_at_cursor()<CR>", { desc = "Show at cursor" })
-    -- Use only HEAD name as summary string
-    local branch_format_summary = function(data)
-      -- Utilize buffer-local table summary
-      local summary = vim.b[data.buf].minigit_summary
-      vim.b[data.buf].minigit_summary_string = summary.head_name or ""
-    end
-    local branch_au_opts = { pattern = "MiniGitUpdated", callback = branch_format_summary }
-    vim.api.nvim_create_autocmd("User", branch_au_opts)
+    --  -- Git
+    --  require("mini.git").setup({})
+    --  vim.keymap.set({ "n", "x" }, "<leader>gs", "<Cmd>lua MiniGit.show_at_cursor()<CR>", { desc = "Show at cursor" })
+    --  -- Use only HEAD name as summary string
+    --  local branch_format_summary = function(data)
+    --    -- Utilize buffer-local table summary
+    --    local summary = vim.b[data.buf].minigit_summary
+    --    vim.b[data.buf].minigit_summary_string = summary.head_name or ""
+    --  end
+    --  local branch_au_opts = { pattern = "MiniGitUpdated", callback = branch_format_summary }
+    --  vim.api.nvim_create_autocmd("User", branch_au_opts)
 
+    -- Diff
     local diff_summary = function(data)
       local summary = vim.b[data.buf].minidiff_summary
       local t = {}
@@ -277,7 +278,7 @@ return {
     -- require("mini.snippets").setup()
 
     -- vim.o.pumheight = 8
-    -- require("mini.completion").setup()
+    require("mini.completion").setup()
     -- require("mini.cmdline").setup()
 
     -- require("mini.files").setup()

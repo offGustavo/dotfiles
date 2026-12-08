@@ -39,19 +39,19 @@ end
 
 local function get_cmd()
   if vim.fn.executable("fd") then
-    return { "fd", "--hidden --type", "f" }
+    return { "fd", "--hidden", "--type", "f" }
   end
   if vim.fn.executable("rg") then
     return { "rg", "--files" }
   end
+  if vim.fn.executable("git") then
+    local inside = vim.fn.system("git rev-parse --is-inside-work-tree")
+    if vim.v.shell_error == 0 and inside:match("true") ~= nil then
+      return { "git", "ls-files" }
+    end
+  end
   if vim.fn.executable("find") then
     return { "find", "-type", "f" }
-  end
-  if vim.fn.executable("git") then
-    if vim.v.shell_error == 0 and vim.fn.system("git rev-parse"):match("true") ~= nil then
-      return
-    end
-    return { "git", "ls-files" }
   end
   return nil
 end
@@ -72,7 +72,7 @@ local function find(cmdarg, cmdcomplete)
   return lua_fallback(cmdarg)
 end
 
-return function(cmdarg, cmdcomplete)
+function M.find_files(cmdarg, cmdcomplete)
   local fnames = find(cmdarg, cmdcomplete)
 
   -- vim.print(vim.inspect(fnames))
@@ -82,3 +82,5 @@ return function(cmdarg, cmdcomplete)
 
   return vim.fn.matchfuzzy(fnames, cmdarg)
 end
+
+return M

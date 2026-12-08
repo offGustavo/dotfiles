@@ -24,7 +24,8 @@ let g:maplocalleader = "\<C-c>"
 -- {{{ Config
 -- WARN: When the SCROLL_MODE env var is set the config stop here
 if os.getenv("SCROLL_MODE") then
-  require "config.kitty"
+  local source = require("functions.source")
+  source "kitty"
   return
 end
 
@@ -56,6 +57,7 @@ require "offGustavo.Yazi"
 require "offGustavo.ui.comment-todo"
 require "offGustavo.ui.highlight_operation"
 require "offGustavo.Compile"
+
 -- }}}
 
 -- {{{ Lazy Plugins
@@ -105,6 +107,7 @@ require "config.lazy".add({
   -- General
   { import = "plugins.general.mini" },
   { import = "plugins.general.snacks.util" },
+  { import = "plugins.general.minibuf" },
 
   -- Theme
   -- { import = "plugins.themes.omni" },
@@ -125,24 +128,24 @@ require "config.lazy".add({
   -- { import = "plugins.editor.picker.fzf-vim" },
   -- { import = "plugins.editor.picker.telescope" },
   -- { import = "plugins.general.snacks.picker" },
-  { import = "plugins.editor.picker.minibuffer" },
+  -- { import = "plugins.editor.picker.minibuffer" },
   -- { import = "plugins.editor.picker.refer" },
 
   -- Git
-  -- { import = "plugins.editor.fugitive" },
-  { import = "plugins.editor.neogit" },
+  { import = "plugins.editor.fugitive" },
+  -- { import = "plugins.editor.neogit" },
 
   -- Quickfix
   { import = "plugins.editor.quicker" },
 
   -- LSP
-  -- { import = "plugins.coding.nvim-lspconfig" },
-  -- { import = "plugins.coding.mason" },
-  -- { import = "plugins.coding.mason-lspconfig" },
+  { import = "plugins.coding.nvim-lspconfig" },
+  { import = "plugins.coding.mason" },
+  { import = "plugins.coding.mason-lspconfig" },
 
   -- Treesitter
   { import = "plugins.coding.nvim-treesitter" },
-  { import = "plugins.coding.nvim-treesitter-textobjects" },
+  -- { import = "plugins.coding.nvim-treesitter-textobjects" },
 
   -- Format
   { import = "plugins.coding.conform" },
@@ -181,7 +184,7 @@ require "config.lazy".add({
   -- UI
   { import = "plugins.ui.which-key" },
   -- { import = "plugins.ui.menu" },
-  -- { import =  "plugins.ui.nvim-colorizer" },
+  -- { import = "plugins.ui.nvim-colorizer" },
   -- { import = "plugins.ui.todo-comments" },
   -- { import = "plugins.ui.baleia" },
   -- { import = "plugins.ui.nvchad-ui" },
@@ -190,9 +193,8 @@ require "config.lazy".add({
   -- { import = "plugins.ui.tabby" },
   -- { "https://github.com/nstefan002/screenkey.nvim" },
 })
-
 -- }}}
---
+
 -- local autocmd = vim.api.nvim_create_autocmd
 --
 -- autocmd("VimEnter", {

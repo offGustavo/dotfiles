@@ -1,5 +1,4 @@
-nmap q <Cmd>qa!<CR>
-xmap q <Cmd>qa!<CR>
+map q <Cmd>qa!<CR>
 
 set notermguicolors
 set clipboard=unnamed,unnamedplus

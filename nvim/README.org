@@ -231,3 +231,27 @@ Not Loaded (4)
   ○ quicker.nvim  qf 
   ○ vim-fugitive  Git  G  <space>ge  <space>gr  <space>gw  <space>gp  <space>gm  <space>gb  <space>go  <space>gps  <space>gpl  <M-G>  <space>gl  <space>ga  <space>gc  <space>gt  <space>gd 
 #+END_EXAMPLE
+
+#+BEGIN_EXAMPLE
+Loaded (11)
+● blink.cmp 9.16ms  CmdlineEnter
+● friendly-snippets 0.23ms  blink.cmp
+● fzf-lua 6.24ms  VeryLazy
+● lazy.nvim 3.84ms  init.lua
+● mason-lspconfig.nvim 16.76ms  VeryLazy
+● mason.nvim 1.29ms  mason-lspconfig.nvim
+● nord.nvim 3.28ms  start
+● nvim-lspconfig 0.21ms  VeryLazy
+● nvim-treesitter 37.94ms  VeryLazy
+● org.nvim 5.47ms  VeryLazy
+● which-key.nvim 0.6ms  VeryLazy
+
+Not Loaded (7)
+○ conform.nvim  BufReadPost  <leader>cf 
+○ dired.lua  DiredJump  Dired  directory  -  <M-e>  <leader>fd 
+○ flash.nvim  ë (x)  ë (o)  <Cr> (x)  <Cr> (o)  ß (x)  ß (o)  <M-s>  <M-s> (x)  <M-s> (o)  R (o)  R (x)  ß  <c-space>  <c-space> (o)  ë  <Cr>  <c-space> (x)  <C-s> (c) 
+○ lazydev.nvim  lua 
+○ quicker.nvim  qf 
+○ tatr.vim  TatrFind  Tatr  TatrTodo 
+○ vim-fugitive  G  Git  <M-G> 
+#+END_EXAMPLE

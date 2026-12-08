@@ -77,6 +77,7 @@ return {
     --   local curwin = (ok and mb.get_active_window()) or tonumber(vim.g.actual_curwin)
     --   return winid == curwin
     -- end
+
     -- local function statusline()
     --   if win_is_active() then
     --     -- Display your active statusline

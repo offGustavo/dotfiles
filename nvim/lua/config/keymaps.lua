@@ -1,5 +1,4 @@
 -- vim: foldmethod=marker
-
 local map = require("functions.map")
 
 -- {{{ Nvim
@@ -54,8 +53,22 @@ map {
     desc = "Edit the init config file",
   },
 
+  {
+    "<leader>.",
+    function()
+      local buf_path = vim.api.nvim_buf_get_name(0)
+      local dir = vim.fn.fnamemodify(buf_path, ":p:h")
+      if dir == "" then
+        dir = "."
+      end
+      local cmd = ":e " .. vim.fn.fnameescape(dir) .. "/"
+      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(cmd, true, false, true), "n", true)
+    end,
+    desc = "Find file",
+  },
+
   -- Clean Highlight
-  { "<Esc>", vim.cmd.nohl },
+  { "<Esc>", vim.cmd.nohl, desc = "Clear search highlight" },
 
   -- NOTE: Use `.` to repeat last action
   -- { "<", "<gv", silent = true, mode = "x", desc = "Better Indent" },
@@ -320,6 +333,7 @@ map {
     {
       "<leader>td",
       "<C-x>",
+      "<M-a>",
     },
     function()
       require("functions.toggle").decrease()

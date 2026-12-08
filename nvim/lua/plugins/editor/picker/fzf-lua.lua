@@ -7,8 +7,8 @@ return {
   opts = {
     {
       -- "ivy",
-      -- "fzf-native",
       "telescope",
+      -- "fzf-native",
       -- "hide",
     },
     -- Window options for Ivy layout

@@ -1,4 +1,5 @@
 local map = require("functions.map")
+
 map {
   {
     { "<C-S-v>", "<S-Insert>", "<leader>p", "<D-v>" },
@@ -11,7 +12,6 @@ map {
   {
     { "<C-S-c><C-S-c>", "<C-Insert><C-Insert>", "<leader>yy", "<D-c><D-c>" },
     '"+yy',
-    mode = { "n", "x" },
     desc = "Copy line system clipboard",
   },
   { { "<C-S-c>", "<C-Insert>", "<leader>y", "<D-c>" }, '"+y', mode = { "n", "x" }, desc = "Copy to system clipboard" },
@@ -19,7 +19,6 @@ map {
   {
     { "<C-S-x><C-S-x>", "<S-Del><S-Del>", "<leader>d<leader>d", "<D-x><D-x>" },
     '"+dd',
-    mode = { "n", "x" },
     desc = "Cut line system clipboard",
   },
   { "<leader>x", '"_d', mode = { "n", "x" }, desc = "Delete to black hole register" },

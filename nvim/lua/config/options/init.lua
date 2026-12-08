@@ -5,10 +5,9 @@ local setg = vim.opt_global
 local create_autocmd = vim.api.nvim_create_autocmd
 
 -- {{{ Options
-set.mouse = ""
-set.cmdheight = 0
+-- set.mouse = ""
 set.number = true
-set.relativenumber = false
+set.relativenumber = true
 set.breakindent = true
 set.termguicolors = true
 set.linebreak = true
@@ -129,8 +128,18 @@ end, { nargs = 1 })
 -- {{{ findfunc
 -- TODO: remove when 0.13 is stable
 if vim.fn.has("nvim-0.13") == 1 then
-  vim.o.findfunc = require("functions.find_files")
+  vim.o.findfunc = require("functions.find_files").find_files
+else
+  vim.cmd([[
+  " Use the 'git ls-files' output
+  func FindGitFiles(cmdarg, cmdcomplete)
+    let fnames = systemlist('git ls-files')
+    return fnames->filter('v:val =~? a:cmdarg')
+  endfunc
+  set findfunc=FindGitFiles
+  ]])
 end
+-- end
 -- }}}
 
 -- {{{ Spell
