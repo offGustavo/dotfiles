@@ -485,10 +485,10 @@ in
     }))
     # claude-code
     kitty
-    # ghostty
-    # wezterm
+    ghostty
+    wezterm
     vscode
-    # zed-editor
+    zed-editor
     lazygit
     gitu
     # google-chrome
@@ -500,7 +500,7 @@ in
     gcc
     gnumake
     cmake
-    # emacs
+    emacs
     # emacs-pgtk
     # texlive
     kanata
@@ -508,14 +508,13 @@ in
     hyprpicker
     gsettings-desktop-schemas
     xdg-desktop-portal-gtk
-    # fuzzel
     wayscriber
     # darkman
     #  TODO: add flavours
-    # neovide
-    # vim-full
+    neovide
+    vim-full
     # vim
-    # vis
+    vis
     # luakit
     # vieb
     qmk
@@ -526,7 +525,6 @@ in
     # TODO: add android camera plugin
     pwvucontrol
     via
-    # Gnome Apps
     gnome-tweaks
     gnome-boxes
     gparted
