@@ -13,6 +13,8 @@ return {
     vim.keymap.set("n", "<leader>,", ":b<Space>", { desc = "Find File" })
     vim.keymap.set("n", "<M-,>", ":b<Space>", { desc = "Find File" })
     vim.keymap.set("n", "<leader>/", ":LiveGrep<Space>", { desc = "Find File" }) -- TODO: Better live grep...
+    vim.keymap.set("n", "<leader>fo", ":browse oldfiles<Cr>", { desc = "Old Files" })
+    vim.keymap.set("n", "<leader>fr", ":browse oldfiles<Cr>", { desc = "Recent" })
     vim.keymap.set("n", "<C-h>", ":help<Space>", { desc = "Help" })
     vim.keymap.set("n", "<M-x>", ":lua<Space>", { desc = "Lua" })
     vim.keymap.set("n", "<leader>.", function()
