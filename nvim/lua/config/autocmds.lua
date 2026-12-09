@@ -118,7 +118,7 @@ augroup END
 --   callback = function()
 --     local cmdline = vim.fn.getcmdline()
 --     local words = vim.split(cmdline, ' ', { trimempty = true })
---     if words[1] == 'Grep' and #words > 1 then
+--     if words[1] == 'LiveGrep' and #words > 1 then
 --       vim.cmd('silent grep! ' .. vim.fn.escape(words[2], ' '))
 --       vim.cmd 'cwindow'
 --       vim.cmd.redraw()
