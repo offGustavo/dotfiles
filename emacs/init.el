@@ -10,6 +10,7 @@
 ;;; ------------------------------------------------------------
 ;;; Package manager
 ;;; ------------------------------------------------------------
+(add-to-list 'custom-theme-load-path (expand-file-name "~/.emacs.d/themes/"))
 (require 'package)
 (add-to-list 'package-archives
              '("melpa" . "https://melpa.org/packages/") t)
@@ -51,8 +52,17 @@
       auto-save-file-name-transforms `((".*" ,temporary-file-directory t)))
 
 ;; Font (applies to every new frame too)
-(add-to-list 'default-frame-alist '(font . "JetBrainsMonoNL NF-12"))
-(set-frame-font "JetBrainsMonoNL NF-12" nil t)
+;; (add-to-list 'default-frame-alist '(font . "JetBrainsMonoNL NF-12"))
+;; (set-frame-font "JetBrainsMonoNL NF-12" nil t)
+;; Set your base monospace font and fixed-pitch face
+(set-face-attribute 'default nil :font "JetBrainsMonoNL NF" :height 120)
+(set-face-attribute 'fixed-pitch nil :inherit 'default)
+
+;; Set your proportional (non-monospaced) font
+(set-face-attribute 'variable-pitch nil :family "Adwaita Sans" :height 130)
+(setq org-hide-emphasis-markers t) 
+;; Enable variable-pitch mode automatically in Org buffers
+(add-hook 'org-mode-hook #'variable-pitch-mode)
 
 ;;; ------------------------------------------------------------
 ;;; Editing defaults (Vim-ish)
@@ -102,29 +112,29 @@
 ;;; ------------------------------------------------------------
 ;;; Theme (follows the OS dark/light setting)
 ;;; ------------------------------------------------------------
-(use-package tokyonight-themes
-  :vc (:url "https://github.com/xuchengpeng/tokyonight-themes")
-  :config
-  (defun my/get-system-color-scheme ()
-    "Return `dark' or `light' based on the OS color-scheme setting."
-    (cond
-     ;; Linux (GNOME via dconf)
-     ((and (eq system-type 'gnu/linux) (executable-find "dconf"))
-      (let ((scheme (string-trim
-                     (shell-command-to-string
-                      "dconf read /org/gnome/desktop/interface/color-scheme"))))
-        (if (string-match-p "light" scheme) 'light 'dark)))
-     ;; Windows (registry: AppsUseLightTheme)
-     ((eq system-type 'windows-nt)
-      (let ((value (string-trim
-                    (shell-command-to-string
-                     "powershell -NoProfile -Command \"(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name AppsUseLightTheme).AppsUseLightTheme\""))))
-        (if (string= value "0") 'dark 'light)))
-     (t 'dark)))
-
-  (pcase (my/get-system-color-scheme)
-    ('dark  (load-theme 'tokyonight-night :no-confirm))
-    ('light (load-theme 'tokyonight-day   :no-confirm))))
+;; (use-package tokyonight-themes
+;;   :vc (:url "https://github.com/xuchengpeng/tokyonight-themes")
+;;   :config
+;;   (defun my/get-system-color-scheme ()
+;;     "Return `dark' or `light' based on the OS color-scheme setting."
+;;     (cond
+;;      ;; Linux (GNOME via dconf)
+;;      ((and (eq system-type 'gnu/linux) (executable-find "dconf"))
+;;       (let ((scheme (string-trim
+;;                      (shell-command-to-string
+;;                       "dconf read /org/gnome/desktop/interface/color-scheme"))))
+;;         (if (string-match-p "light" scheme) 'light 'dark)))
+;;      ;; Windows (registry: AppsUseLightTheme)
+;;      ((eq system-type 'windows-nt)
+;;       (let ((value (string-trim
+;;                     (shell-command-to-string
+;;                      "powershell -NoProfile -Command \"(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name AppsUseLightTheme).AppsUseLightTheme\""))))
+;;         (if (string= value "0") 'dark 'light)))
+;;      (t 'dark)))
+(load-theme 'nord t)
+;;   (pcase (my/get-system-color-scheme)
+;;     ('dark  (load-theme 'tokyonight-night :no-confirm))
+;;     ('light (load-theme 'tokyonight-day   :no-confirm))))
 
 ;;; ------------------------------------------------------------
 ;;; Magit
@@ -346,6 +356,7 @@
     ;; "x"   '(ctl-x-map :which-key "C-x")
 
     ;; files
+    "." '(find-file :which-key "find file")
     "f"  '(:ignore t :which-key "file")
     "ff" '(find-file :which-key "find file")
     "fr" '(recentf-open :which-key "recent files")
@@ -354,6 +365,7 @@
            :which-key "edit init.el")
 
     ;; buffers
+    "," '(switch-to-buffer :which-key "buffer switch")
     "b"  '(:ignore t :which-key "buffer")
     "bb" '(switch-to-buffer :which-key "switch")
     "bd" '(kill-current-buffer :which-key "kill")
