@@ -767,7 +767,7 @@ binds {
   Mod+Shift+F { fullscreen-window; }
   Mod+Ctrl+F  { toggle-windowed-fullscreen;}
 
-  Mod+M       { maximize-column; }
+  Mod+F       { maximize-column; }
   Mod+Shift+M { maximize-window-to-edges; }
   // Expand the focused column to space not taken up by other fully visible columns.
   // Makes the column "fill the rest of the space".
