@@ -8,10 +8,15 @@ return {
       max_height = 5,
       ui_select = true,
     })
-    vim.keymap.set("n", "<leader>ff", ":fin<Space>", { desc = "Find File" })
+    vim.keymap.set("n", "<leader><space>", ":fin<Space>", { desc = "Find File" })
     vim.keymap.set("n", "<M-.>", ":fin<Space>", { desc = "Find File" })
+    vim.keymap.set("n", "<leader>,", ":b<Space>", { desc = "Find File" })
+    vim.keymap.set("n", "<M-,>", ":b<Space>", { desc = "Find File" })
+    vim.keymap.set("n", "<leader>/", ":LiveGrep<Space>", { desc = "Find File" }) -- TODO: Better live grep...
+    vim.keymap.set("n", "<C-h>", ":help<Space>", { desc = "Help" })
     vim.keymap.set("n", "<M-x>", ":lua<Space>", { desc = "Lua" })
     vim.keymap.set("n", "<leader>.", function()
+      -- TODO: W
       local buf_path = vim.api.nvim_buf_get_name(0)
       local dir = vim.fn.fnamemodify(buf_path, ":p:h")
       if dir == "" then
