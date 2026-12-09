@@ -183,14 +183,14 @@ in
         xterm.enable = false;
       };
       windowManager = {
-        # awesome = {
-        #   enable = true;
-        #   luaModules = with pkgs.luaPackages; [
-        #     luarocks # is the package manager for Lua modules
-        #     luadbi-mysql # Database abstraction layer
-        #     awesome-wm-widgets # Community collection of widgets
-        #   ];
-        # };
+        awesome = {
+          enable = true;
+          luaModules = with pkgs.luaPackages; [
+            luarocks # is the package manager for Lua modules
+            luadbi-mysql # Database abstraction layer
+            awesome-wm-widgets # Community collection of widgets
+          ];
+        };
         i3 = {
           enable = true;
           extraPackages = with pkgs; [
@@ -485,10 +485,10 @@ in
     }))
     # claude-code
     kitty
-    ghostty
-    wezterm
+    # ghostty
+    # wezterm
     vscode
-    zed-editor
+    # zed-editor
     lazygit
     gitu
     # google-chrome
@@ -500,7 +500,7 @@ in
     gcc
     gnumake
     cmake
-    emacs
+    # emacs
     # emacs-pgtk
     # texlive
     kanata
@@ -511,7 +511,8 @@ in
     # fuzzel
     wayscriber
     # darkman
-    neovide
+    #  TODO: add flavours
+    # neovide
     # vim-full
     # vim
     # vis
