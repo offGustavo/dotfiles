@@ -8,7 +8,7 @@ btop|.config
 fastfetch|.config 
 fish|.config      
 git|.config       
-# i3|.config        
+i3|.config        
 kanata/kanata|.config    
 # kanata/systemd|.config   
 kitty|.config     
