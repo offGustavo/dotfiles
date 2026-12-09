@@ -1,5 +1,5 @@
-local map = require("functions.map")
-local nvim_on = require("functions").nvim_on
+local neovide_group = vim.api.nvim_create_augroup("Fish.neovide", { clear = false })
+
 -------------
 -- NEOVIDE --
 -------------
@@ -8,19 +8,21 @@ vim.g.neovide_padding_bottom = 0
 vim.g.neovide_padding_right = 8
 vim.g.neovide_padding_left = 8
 
-local neovide_group = vim.api.nvim_create_augroup("Fish.neovide", {
-  clear = false,
+vim.api.nvim_create_autocmd("Colorscheme", {
+  group = neovide_group,
+  callback = function()
+    local hl = vim.api.nvim_get_hl
+    vim.g.neovide_title_background_color = string.format("%x", hl(0, { name = "Normal" }).bg)
+    vim.g.neovide_title_text_color = string.format("%x", hl(0, { name = "Normal" }).fg)
+  end,
 })
 
-nvim_on("Colorscheme", neovide_group, function()
-  local hl = vim.api.nvim_get_hl
-  vim.g.neovide_title_background_color = string.format("%x", hl(0, { name = "Normal" }).bg)
-  vim.g.neovide_title_text_color = string.format("%x", hl(0, { name = "Normal" }).fg)
-end)
-
-nvim_on("UiEnter", neovide_group, function()
-  vim.cmd("cd ~")
-end)
+vim.api.nvim_create_autocmd("UiEnter", {
+  group = neovide_group,
+  callback = function()
+    vim.cmd("cd ~")
+  end,
+})
 
 local font_size = 12
 
@@ -47,32 +49,12 @@ end
 
 set_font_size(0, false)
 
-map {
-  {
-    { "i", "v", "n", "c" },
-    "<C-+>",
-    function()
-      set_font_size(1, true)
-    end,
-    desc = "Increase Font Size in neovide",
-    silent = true,
-  },
-  {
-    { "i", "v", "n", "c" },
-    "<C-_>",
-    function()
-      set_font_size(-1, true)
-    end,
-    desc = "Decrease Font Size in neovide",
-    silent = true,
-  },
-  {
-    { "i", "v", "n", "c" },
-    "<C-S-BS>",
-    function()
-      set_font_size(0, true)
-    end,
-    desc = "Restore Font Size in neovide",
-    silent = true,
-  },
-}
+vim.keymap.set({ "i", "v", "n", "c" }, "<C-+>", function()
+  set_font_size(1, true)
+end, { desc = "Increase Font Size in neovide", silent = true })
+vim.keymap.set({ "i", "v", "n", "c" }, "<C-_>", function()
+  set_font_size(-1, true)
+end, { desc = "Decrease Font Size in neovide", silent = true })
+vim.keymap.set({ "i", "v", "n", "c" }, "<C-S-BS>", function()
+  set_font_size(0, true)
+end, { desc = "Restore Font Size in neovide", silent = true })

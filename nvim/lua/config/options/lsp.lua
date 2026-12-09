@@ -32,8 +32,9 @@ local map = require("functions.map")
 --   end,
 -- })
 
-local nvim_on = require("functions").nvim_on
-nvim_on("LspAttach", Fish.augroup, function(ev)
+vim.api.nvim_create_autocmd("LspAttach",  {
+  group = Fish.augroup,
+  callback = function(ev)
   -- NOTE: Used in our custom statusline
   Fish.did_lsp_setup = true
   vim.diagnostic.config({
@@ -141,4 +142,5 @@ nvim_on("LspAttach", Fish.augroup, function(ev)
     vim.keymap.del("n", "gd", { buf = ev.buf })
     vim.keymap.del("n", "K", { buf = ev.buf })
   end)
-end)
+end
+})
