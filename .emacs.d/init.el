@@ -7,10 +7,18 @@
 (add-hook 'emacs-startup-hook
           (lambda () (setq gc-cons-threshold (* 2 1000 1000))))
 
+
+;; Add To path
+(add-to-list 'load-path (expand-file-name "fih" user-emacs-directory))
+(add-to-list 'custom-theme-load-path (expand-file-name "themes" user-emacs-directory))
+
+;; Custom File
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(load custom-file 'noerror 'nomessage)
+
 ;;; ------------------------------------------------------------
 ;;; Package manager
 ;;; ------------------------------------------------------------
-(add-to-list 'custom-theme-load-path (expand-file-name "~/.emacs.d/themes/"))
 (require 'package)
 (add-to-list 'package-archives
              '("melpa" . "https://melpa.org/packages/") t)
@@ -25,8 +33,6 @@
 (require 'use-package)
 (setq use-package-always-ensure t)
 
-;; (setq custom-file (locate-user-emacs-file ".custom.el"))
-;; (load custom-file 'noerror 'nomessage)
 
 ;;; ------------------------------------------------------------
 ;;; Basic UI
@@ -264,6 +270,44 @@
 (global-set-key (kbd "M-RET") 'recompile)
 
 ;;; ------------------------------------------------------------
+;;; Tree-sitter
+;;; ------------------------------------------------------------
+;; Highlight more detail (default is 3; max is 4)
+(setq treesit-font-lock-level 4)
+
+;; Remaps foo-mode -> foo-ts-mode and offers to download missing grammars
+;; (needs a C compiler, e.g. gcc/cc, on PATH).
+(use-package treesit-auto
+  :custom
+  (treesit-auto-install 'prompt)   ; or t to install without asking
+  :config
+  (treesit-auto-add-to-auto-mode-alist 'all)
+  (global-treesit-auto-mode 1))
+
+;;; ------------------------------------------------------------
+;;; Code folding
+;;; ------------------------------------------------------------
+;; Tree-sitter-aware folding in *-ts-modes
+(use-package treesit-fold
+  :vc (:url "https://github.com/emacs-tree-sitter/treesit-fold"))
+
+;; In tree-sitter buffers use treesit-fold; elsewhere fall back to
+;; hideshow (Evil's za/zo/zc/zR/zM already work with hs-minor-mode).
+(defun my/setup-folding ()
+  (if (and (fboundp 'treesit-parser-list) (treesit-parser-list))
+      (progn
+        (treesit-fold-mode 1)
+        (evil-local-set-key 'normal (kbd "za") #'treesit-fold-toggle)
+        (evil-local-set-key 'normal (kbd "zo") #'treesit-fold-open)
+        (evil-local-set-key 'normal (kbd "zc") #'treesit-fold-close)
+        (evil-local-set-key 'normal (kbd "zR") #'treesit-fold-open-all)
+        (evil-local-set-key 'normal (kbd "zM") #'treesit-fold-close-all))
+    (hs-minor-mode 1)))
+
+
+(add-hook 'prog-mode-hook #'my/setup-folding)
+
+;;; ------------------------------------------------------------
 ;;; EXWM
 ;;; ------------------------------------------------------------
 ;; Only active when Emacs is started as the window manager, e.g. from
@@ -295,7 +339,7 @@
   ;; Keys that always go to Emacs, even from line-mode X windows.
   ;; Must be set BEFORE `exwm-enable'.
   (setq exwm-input-global-keys
-/        `(([?\s-r] . exwm-reset)             ; back to line-mode if stuck
+         `(([?\s-r] . exwm-reset)             ; back to line-mode if stuck
           ([?\s-w] . exwm-workspace-switch)
           ([?\s-d] . my/exwm-launch)
           ,@(mapcar (lambda (i)
@@ -353,10 +397,11 @@
 
   (my/leader
     "SPC" '(execute-extended-command :which-key "M-x")
-    ;; "x"   '(ctl-x-map :which-key "C-x")
+    ":"   '(execute-extended-command :which-key "M-x")
+    "x"   '(ctl-x-map :which-key "C-x")
 
     ;; files
-    "." '(find-file :which-key "find file")
+    "."  '(find-file :which-key "find file")
     "f"  '(:ignore t :which-key "file")
     "ff" '(find-file :which-key "find file")
     "fr" '(recentf-open :which-key "recent files")
@@ -403,26 +448,3 @@
     "hk" '(describe-key :which-key "key")))
 
 ;;; init.el ends here
-(custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(custom-safe-themes
-   '("0e0b303e16fe61116b890d326a30b8152ac67ea928e7d88aece9e58bd3d18a2a"
-     default))
- '(package-selected-packages
-   '(evil-collection evil-commentary evil-org evil-surround exwm-evil
-                     general ghostel lua-mode magit marginalia
-                     orderless tokyonight-themes vertico))
- '(package-vc-selected-packages
-   '((exwm-evil :url "https://github.com/LemonBreezes/exwm-evil")
-     (tokyonight-themes :url
-                        "https://github.com/xuchengpeng/tokyonight-themes"))))
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- )
-(put 'scroll-left 'disabled nil)
