@@ -34,3 +34,5 @@
 [2026-12-08 Tue]
 [[file:~/dotfiles/nvim/lua/config/options/init.lua::vim.o.findfunc = require("functions.find_files")]]
 * DONE Remover todas as compatibilidade 0.13~0.12
+* TODO  Improve and fix this module
++ [[file:~/.config/nvim/lua/offGustavo/ui/highlight_operation.lua:: -- TODO: Improve and fix this module]]
