@@ -3,5 +3,6 @@ vim.filetype.add({
     kbd = "kbd", -- maps *.kbd → filetype=kbd
     teal = "tl",
     log = "log",
+    elisp = "el"
   },
 })
