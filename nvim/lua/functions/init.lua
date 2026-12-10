@@ -12,8 +12,8 @@ end
 ---@usage lua
 --[[
 ```lua
-if is("nvim-0.13") then
-  return "We are in 0.13"
+if is("nvim-0.9") then
+  return "We are in 0.9"
 end
 ```
 --]]

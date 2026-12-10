@@ -1,7 +1,3 @@
-if vim.fn.has("nvim-0.13") ~= 1 then
-  return
-end
-
 -- # Uses cases
 --
 -- 1. Create File   -> !touch

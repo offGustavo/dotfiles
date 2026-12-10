@@ -1,8 +1,3 @@
--- TODO: remover quando 0.13 ser estavel
-if vim.fn.has("nvim-0.13") == 1 then
-  return
-end
-
 --- Alias to vim.keymap.set
 local map = require("functions.map")
 local MultiCursor = require("config.multicursor.api")

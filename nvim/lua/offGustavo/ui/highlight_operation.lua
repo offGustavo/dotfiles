@@ -1,8 +1,3 @@
--- TODO: remove when 0.13 become stable
-if vim.fn.has("nvim-0.13") ~= 1 then
-  return
-end
-
 -- TODO: Improve and fix this module
 vim.api.nvim_create_autocmd({ "UiEnter", "ColorScheme" }, {
   pattern = "*",

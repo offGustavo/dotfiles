@@ -126,20 +126,7 @@ end, { nargs = 1 })
 ---}}}
 
 -- {{{ findfunc
--- TODO: remove when 0.13 is stable
-if vim.fn.has("nvim-0.13") == 1 then
-  vim.o.findfunc = require("functions.find_files").find_files
-else
-  vim.cmd([[
-  " Use the 'git ls-files' output
-  func FindGitFiles(cmdarg, cmdcomplete)
-    let fnames = systemlist('git ls-files')
-    return fnames->filter('v:val =~? a:cmdarg')
-  endfunc
-  set findfunc=FindGitFiles
-  ]])
-end
--- end
+vim.o.findfunc = require("functions.find_files").find_files
 -- }}}
 
 -- {{{ Spell
