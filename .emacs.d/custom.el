@@ -9,12 +9,13 @@
  '(display-line-numbers 'relative)
  '(package-selected-packages
    '(evil-collection evil-commentary evil-org evil-surround exwm-evil
-                     general ghostel lua-mode magit marginalia
-                     orderless treesit-auto treesit-fold vertico))
+                     general ghostel kdl-mode lua-mode magit
+                     marginalia nord-theme orderless treesit-auto
+                     treesit-fold vertico))
  '(package-vc-selected-packages
-   '((treesit-fold :url
+   '((exwm-evil :url "https://github.com/LemonBreezes/exwm-evil")
+     (treesit-fold :url
                    "https://github.com/emacs-tree-sitter/treesit-fold")
-     (exwm-evil :url "https://github.com/LemonBreezes/exwm-evil")
      (tokyonight-themes :url
                         "https://github.com/xuchengpeng/tokyonight-themes"))))
 (custom-set-faces

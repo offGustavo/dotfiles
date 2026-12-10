@@ -33,6 +33,13 @@
 (require 'use-package)
 (setq use-package-always-ensure t)
 
+;;; ------------------------------------------------------------
+;;; General (keybindings)
+;;; ------------------------------------------------------------
+;; Must load before any `general-define-key' call or `:general' keyword.
+(use-package general
+  :demand t)
+
 
 ;;; ------------------------------------------------------------
 ;;; Basic UI
@@ -66,7 +73,7 @@
 
 ;; Set your proportional (non-monospaced) font
 (set-face-attribute 'variable-pitch nil :family "Adwaita Sans" :height 130)
-(setq org-hide-emphasis-markers t) 
+(setq org-hide-emphasis-markers t)
 ;; Enable variable-pitch mode automatically in Org buffers
 (add-hook 'org-mode-hook #'variable-pitch-mode)
 
@@ -94,26 +101,28 @@
 (recentf-mode 1)
 (savehist-mode 1)
 
-;; better completion in cmd line
+;; ;; better completion in cmd line
 ;; (fido-vertical-mode 1)
 
 ;; Separate system clipboard from the kill ring (like Vim's "+ register)
 ;;   "+y / "+p in Evil, or C-S-c / C-S-v anywhere
 (setq select-enable-clipboard nil)
-(global-set-key (kbd "C-S-c") 'clipboard-kill-ring-save)
-(global-set-key (kbd "C-S-x") 'clipboard-kill-region)
-(global-set-key (kbd "C-S-v") 'clipboard-yank)
-(global-set-key (kbd "s-c") 'clipboard-kill-ring-save)
-(global-set-key (kbd "s-x") 'clipboard-kill-region)
-(global-set-key (kbd "s-v") 'clipboard-yank)
+(general-define-key
+ "C-S-c" #'clipboard-kill-ring-save
+ "C-S-x" #'clipboard-kill-region
+ "C-S-v" #'clipboard-yank
+ "s-c"   #'clipboard-kill-ring-save
+ "s-x"   #'clipboard-kill-region
+ "s-v"   #'clipboard-yank)
 
 ;; ESC quits the minibuffer, like it does everywhere else in Vim
-(dolist (map (list minibuffer-local-map
-                   minibuffer-local-ns-map
-                   minibuffer-local-completion-map
-                   minibuffer-local-must-match-map
-                   minibuffer-local-isearch-map))
-  (define-key map [escape] #'minibuffer-keyboard-quit))
+(general-define-key
+ :keymaps '(minibuffer-local-map
+            minibuffer-local-ns-map
+            minibuffer-local-completion-map
+            minibuffer-local-must-match-map
+            minibuffer-local-isearch-map)
+ [escape] #'minibuffer-keyboard-quit)
 
 ;;; ------------------------------------------------------------
 ;;; Theme (follows the OS dark/light setting)
@@ -137,8 +146,12 @@
 ;;                      "powershell -NoProfile -Command \"(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name AppsUseLightTheme).AppsUseLightTheme\""))))
 ;;         (if (string= value "0") 'dark 'light)))
 ;;      (t 'dark)))
-(load-theme 'nord t)
+
 ;;   (pcase (my/get-system-color-scheme)
+(use-package nord-theme
+             :config
+             (load-theme 'nord :no-confirm))
+
 ;;     ('dark  (load-theme 'tokyonight-night :no-confirm))
 ;;     ('light (load-theme 'tokyonight-day   :no-confirm))))
 
@@ -148,10 +161,10 @@
 ;; The Evil leader bindings below (SPC g ...) depend on this.
 (use-package magit
   :commands (magit-status magit-dispatch magit-file-dispatch)
+  :general
+  ("M-G" #'magit-status)
   :custom
-  (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
-  :config
-  (global-set-key (kbd "M-G") 'magit-status))
+  (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1))
 
 ;;; ------------------------------------------------------------
 ;;; Evil (Vim emulation)
@@ -174,20 +187,14 @@
         evil-shift-width 4)
   :config
   (evil-mode 1)
-  ;; Evil binds C-. to `evil-repeat-pop' in normal state, which would
-  ;; shadow multiple-cursors' C-. binding. Let the global binding through.
-  (define-key evil-normal-state-map (kbd "C-.") nil)
-
-  ;; ;; Basic Keymaps
-  (define-key evil-normal-state-map (kbd "M-.") 'find-file)
-  (define-key evil-normal-state-map (kbd "M-,") 'switch-to-buffer)
-
-  ;; Ensure SPC isn't hijacked by motion-state's default forward-char binding
-  (evil-define-key 'motion 'global (kbd "SPC") nil)
-
-  ;; Bind SPC x to the C-x prefix map in normal, visual, and motion states
-  (evil-define-key '(normal visual motion) 'global
-    (kbd "SPC x") (keymap-global-lookup "C-x")))
+  (general-define-key
+   :keymaps 'evil-normal-state-map
+   ;; Evil binds C-. to `evil-repeat-pop', which would shadow
+   ;; multiple-cursors' C-. binding. Let the global binding through.
+   "C-." nil
+   "M-." #'find-file
+   "M-," #'switch-to-buffer
+   "<escape>" #'evil-ex-nohighlight))
 
 ;; Evil keybindings for Magit, Dired, help buffers, Vertico, etc.
 (use-package evil-collection
@@ -210,9 +217,10 @@
 (use-package vertico
   :init
   (vertico-mode 1)
-  :bind (:map vertico-map
-              ("C-n" . vertico-next)
-              ("C-p" . vertico-previous)))
+  :general
+  (:keymaps 'vertico-map
+            "C-n" #'vertico-next
+            "C-p" #'vertico-previous))
 
 (use-package orderless
   :custom
@@ -228,23 +236,22 @@
 ;; ;;; ------------------------------------------------------------
 ;; ;; note: from rexim/tsoding
 ;; (use-package multiple-cursors
-;;   :config
-;;   (global-set-key (kbd "C-;")     'mc/edit-lines)
-;;   (global-set-key (kbd "C-.")     'mc/mark-next-like-this)
-;;   (global-set-key (kbd "C-,")     'mc/mark-previous-like-this)
-;;   (global-set-key (kbd "C-x C-<") 'mc/mark-all-like-this)
-;;   (global-set-key (kbd "M-n")     'mc/skip-to-next-like-this)
-;;   (global-set-key (kbd "M-p")     'mc/skip-to-previous-like-this))
+;;   :general
+;;   ("C-;"     #'mc/edit-lines
+;;    "C-."     #'mc/mark-next-like-this
+;;    "C-,"     #'mc/mark-previous-like-this
+;;    "C-x C-<" #'mc/mark-all-like-this
+;;    "M-n"     #'mc/skip-to-next-like-this
+;;    "M-p"     #'mc/skip-to-previous-like-this))
 
 ;; (use-package move-text
-;;   :config
-;;   (global-set-key (kbd "M-K") 'move-text-up)
-;;   (global-set-key (kbd "M-J") 'move-text-down)
+;;   :general
+;;   ("M-K" #'move-text-up
+;;    "M-J" #'move-text-down)
 ;;   ;; Visual mode: J / K move the selection (note: overrides Vim's J = join)
-;;   (with-eval-after-load 'evil
-;;     (evil-define-key 'visual 'global
-;;       (kbd "J") 'move-text-down
-;;       (kbd "K") 'move-text-up)))
+;;   (:states 'visual
+;;    "J" #'move-text-down
+;;    "K" #'move-text-up))
 
 ;;; ------------------------------------------------------------
 ;;; Org
@@ -258,6 +265,7 @@
 
 (use-package evil-org
   :after org
+
   :hook (org-mode . evil-org-mode)
   :config
   (require 'evil-org-agenda)
@@ -266,8 +274,9 @@
 ;;; ------------------------------------------------------------
 ;;; Compile
 ;;; ------------------------------------------------------------
-(global-set-key (kbd "M-C")   'compile)
-(global-set-key (kbd "M-RET") 'recompile)
+(general-define-key
+ "M-C"   #'compile
+ "M-RET" #'recompile)
 
 ;;; ------------------------------------------------------------
 ;;; Tree-sitter
@@ -297,11 +306,14 @@
   (if (and (fboundp 'treesit-parser-list) (treesit-parser-list))
       (progn
         (treesit-fold-mode 1)
-        (evil-local-set-key 'normal (kbd "za") #'treesit-fold-toggle)
-        (evil-local-set-key 'normal (kbd "zo") #'treesit-fold-open)
-        (evil-local-set-key 'normal (kbd "zc") #'treesit-fold-close)
-        (evil-local-set-key 'normal (kbd "zR") #'treesit-fold-open-all)
-        (evil-local-set-key 'normal (kbd "zM") #'treesit-fold-close-all))
+        (general-define-key
+         :states 'normal
+         :keymaps 'local
+         "za" #'treesit-fold-toggle
+         "zo" #'treesit-fold-open
+         "zc" #'treesit-fold-close
+         "zR" #'treesit-fold-open-all
+         "zM" #'treesit-fold-close-all))
     (hs-minor-mode 1)))
 
 
@@ -337,9 +349,10 @@
                        (truncate-string-to-width (or exwm-title "") 40 nil nil "…")))))
 
   ;; Keys that always go to Emacs, even from line-mode X windows.
-  ;; Must be set BEFORE `exwm-enable'.
+  ;; These are X key grabs, not Emacs keymap entries, so general.el
+  ;; can't define them. Must be set BEFORE `exwm-enable'.
   (setq exwm-input-global-keys
-         `(([?\s-r] . exwm-reset)             ; back to line-mode if stuck
+        `(([?\s-r] . exwm-reset)             ; back to line-mode if stuck
           ([?\s-w] . exwm-workspace-switch)
           ([?\s-d] . my/exwm-launch)
           ,@(mapcar (lambda (i)
@@ -364,18 +377,26 @@
   ;; ESC must reach Emacs so it can leave insert state. That means ESC no
   ;; longer reaches the app; use `my/exwm-send-escape' (g e in normal state).
   (add-to-list 'exwm-input-prefix-keys 'escape)
-  ;; C-c is left to the app in insert state
-  (define-key exwm-mode-map (kbd "C-c") nil)
 
   (defun my/exwm-send-escape ()
     "Send a real Escape key to the focused X window."
     (interactive)
     (exwm-input--fake-key 'escape))
-  (evil-define-key 'normal exwm-mode-map (kbd "g e") #'my/exwm-send-escape))
+
+  ;; C-c is left to the app in insert state
+  (general-define-key
+   :keymaps 'exwm-mode-map
+   "C-c" nil)
+  (general-define-key
+   :states 'normal
+   :keymaps 'exwm-mode-map
+   "g e" #'my/exwm-send-escape))
 
 (use-package ghostel
-  :ensure t)
-
+  :ensure t
+  :general
+  ("M-m" nil
+   "M-m M-n" #'ghostel-new))
 ;;; ------------------------------------------------------------
 ;;; Leader key (SPC) — which-key is built in since Emacs 30
 ;;; ------------------------------------------------------------
@@ -383,68 +404,64 @@
     (which-key-mode 1)
   (use-package which-key :config (which-key-mode 1)))
 
-(use-package general
-  :after evil
-  :config
-  ;; No `emacs' state here: EXWM windows start in it, and SPC as a prefix
-  ;; would swallow every space typed into X apps. M-SPC covers insert/emacs.
-  (general-create-definer my/leader
-    :states '(normal visual motion)
-    :keymaps 'override
-    :prefix "SPC"
-    :global-prefix "M-SPC")
+;; SPC in normal/visual/motion, M-SPC everywhere (including insert and
+;; emacs states, where a plain SPC must still type a space).
+(general-create-definer my/leader
+  :states '(normal visual motion insert emacs)
+  :keymaps 'override
+  :prefix "SPC"
+  :global-prefix "M-SPC")
 
+(my/leader
+  "SPC" '(execute-extended-command :which-key "M-x")
+  ":"   '(execute-extended-command :which-key "M-x")
+  "x"   '(Control-X-prefix :which-key "C-x")
 
-  (my/leader
-    "SPC" '(execute-extended-command :which-key "M-x")
-    ":"   '(execute-extended-command :which-key "M-x")
-    "x"   '(ctl-x-map :which-key "C-x")
+  ;; files
+  "."  '(find-file :which-key "find file")
+  "f"  '(:ignore t :which-key "file")
+  "ff" '(find-file :which-key "find file")
+  "fr" '(recentf-open :which-key "recent files")
+  "fs" '(save-buffer :which-key "save")
+  "fe" `(,(lambda () (interactive) (find-file user-init-file))
+         :which-key "edit init.el")
 
-    ;; files
-    "."  '(find-file :which-key "find file")
-    "f"  '(:ignore t :which-key "file")
-    "ff" '(find-file :which-key "find file")
-    "fr" '(recentf-open :which-key "recent files")
-    "fs" '(save-buffer :which-key "save")
-    "fe" `(,(lambda () (interactive) (find-file user-init-file))
-           :which-key "edit init.el")
+  ;; buffers
+  "," '(switch-to-buffer :which-key "buffer switch")
+  "b"  '(:ignore t :which-key "buffer")
+  "bb" '(switch-to-buffer :which-key "switch")
+  "bd" '(kill-current-buffer :which-key "kill")
+  "bn" '(next-buffer :which-key "next")
+  "bp" '(previous-buffer :which-key "previous")
 
-    ;; buffers
-    "," '(switch-to-buffer :which-key "buffer switch")
-    "b"  '(:ignore t :which-key "buffer")
-    "bb" '(switch-to-buffer :which-key "switch")
-    "bd" '(kill-current-buffer :which-key "kill")
-    "bn" '(next-buffer :which-key "next")
-    "bp" '(previous-buffer :which-key "previous")
+  ;; windows (C-w also works natively through Evil)
+  "w"  '(:ignore t :which-key "window")
+  "ws" '(evil-window-split :which-key "split below")
+  "wv" '(evil-window-vsplit :which-key "split right")
+  "wd" '(evil-window-delete :which-key "delete")
+  "wo" '(delete-other-windows :which-key "only this")
 
-    ;; windows (C-w also works natively through Evil)
-    "w"  '(:ignore t :which-key "window")
-    "ws" '(evil-window-split :which-key "split below")
-    "wv" '(evil-window-vsplit :which-key "split right")
-    "wd" '(evil-window-delete :which-key "delete")
-    "wo" '(delete-other-windows :which-key "only this")
+  ;; git
+  "g"  '(:ignore t :which-key "git")
+  "gg" '(magit-status :which-key "status")
+  "gl" '(magit-log-current :which-key "log")
+  "gb" '(magit-blame :which-key "blame")
+  "gf" '(magit-file-dispatch :which-key "file actions")
 
-    ;; git
-    "g"  '(:ignore t :which-key "git")
-    "gg" '(magit-status :which-key "status")
-    "gl" '(magit-log-current :which-key "log")
-    "gb" '(magit-blame :which-key "blame")
-    "gf" '(magit-file-dispatch :which-key "file actions")
+  ;; code
+  "c"  '(:ignore t :which-key "compile")
+  "cc" '(compile :which-key "compile")
+  "cr" '(recompile :which-key "recompile")
 
-    ;; code
-    "c"  '(:ignore t :which-key "compile")
-    "cc" '(compile :which-key "compile")
-    "cr" '(recompile :which-key "recompile")
+  ;; org
+  "o"  '(:ignore t :which-key "org")
+  "oa" '(org-agenda :which-key "agenda")
+  "oc" '(org-capture :which-key "capture")
 
-    ;; org
-    "o"  '(:ignore t :which-key "org")
-    "oa" '(org-agenda :which-key "agenda")
-    "oc" '(org-capture :which-key "capture")
-
-    ;; help
-    "h"  '(:ignore t :which-key "help")
-    "hf" '(describe-function :which-key "function")
-    "hv" '(describe-variable :which-key "variable")
-    "hk" '(describe-key :which-key "key")))
+  ;; help
+  "h"  '(:ignore t :which-key "help")
+  "hf" '(describe-function :which-key "function")
+  "hv" '(describe-variable :which-key "variable")
+  "hk" '(describe-key :which-key "key"))
 
 ;;; init.el ends here
