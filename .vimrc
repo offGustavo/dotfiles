@@ -173,7 +173,11 @@ augroup END
 
 augroup FishTerminal
   autocmd!
-  autocmd TerminalOpen * setlocal nonumber norelativenumber signcolumn=no foldcolumn=0
+  if has("nvim")
+    autocmd TermOpen * setlocal nonumber norelativenumber signcolumn=no foldcolumn=0
+  else
+    autocmd TerminalOpen * setlocal nonumber norelativenumber signcolumn=no foldcolumn=0
+  endif
 augroup END
 " }}}
 
@@ -199,10 +203,12 @@ Plug 'junegunn/fzf.vim'
 Plug 'tpope/vim-fugitive'
 Plug 'chriskempson/base16-vim'
 "Plug 'ghifarit53/tokyonight-vim'
+Plug 'offGustavo/dired.lua'
+Plug 'offGustavo/minibuf.nvim'
 call plug#end()
 
 
-color catppuccin
+color base16-nord
 
 let g:cuik = {
       \ 'default_cmd': 'rg ',
@@ -250,6 +256,8 @@ nmap <silent> <M-/>  :Rg<Cr>
 nmap <silent> <leader>. :Files<Cr>
 nmap <silent> <leader>,       :Buffers<Cr>
 nmap <silent> <leader>/       :Rg<Cr>
+
+autocmd FileType fzf nmap <nowait> <Esc> <Esc>
 
 " Git
 nmap <M-G> :Git<Cr>
