@@ -1,4 +1,3 @@
--- vim: foldmethod=marker
 local set = vim.opt
 local setl = vim.opt_local
 local setg = vim.opt_global
@@ -89,7 +88,7 @@ vim.o.title = true
 function Fish.cwd_title()
   -- vim.fs.normalize() converts the path, then ~ contract for readability
   local cwd = vim.fn.fnamemodify(vim.fn.getcwd(), ":~")
-  cwd = vim.fs.basename(cwd)
+  -- cwd = vim.fs.basename(cwd)
   if vim.g.neovide then
     return "neovide <" .. cwd .. ">"
   end
@@ -126,7 +125,7 @@ end, { nargs = 1 })
 ---}}}
 
 -- {{{ findfunc
-vim.o.findfunc = require("functions.find_files").find_files
+vim.o.findfunc = "v:lua.require'functions.find_files'.find_files"
 -- }}}
 
 -- {{{ Spell
@@ -228,27 +227,28 @@ set.statuscolumn = "%s%l %C "
 -- }}}
 
 -- {{{ statusline
-set.laststatus = 3
+-- set.laststatus = 3
 set.showmode = true
---
--- -- set.fillchars:append({
--- --   stl = "-",
--- --   stlnc = "-"
--- -- })
---
+
 -- set.fillchars:append({
---   vert = '┃',
---   horiz = '━',
---   horizup = '┻',
---   horizdown = '┳'
+--   stl = "-",
+--   stlnc = "-"
 -- })
---
--- -- set.fillchars:append({
--- -- vert = ' ',
--- -- horiz = ' ',
--- -- horizup = ' ',
--- -- horizdown = ' '
--- -- })
+
+-- Vim Like
+set.fillchars:append({
+  vert = "|",
+  horiz = "−",
+  horizup = "+",
+  horizdown = "+",
+})
+
+-- set.fillchars:append({
+--   vert = " ",
+--   horiz = " ",
+--   horizup = " ",
+--   horizdown = " ",
+-- })
 
 -- From mini.statusline
 -- Set statusline globally and dynamically decide which content to use
@@ -258,75 +258,6 @@ set.showmode = true
 -- {{{ tabline
 set.showtabline = 0
 set.tabline = "%!v:lua.require('functions.tabline').build_tabline()"
--- Update when windows or tabs change
-create_autocmd({ "VimEnter", "UiEnter", "WinNew", "WinClosed", "TabNew", "TabClosed" }, {
-  callback = function()
-    local ignore_ft = {
-      "neo-tree",
-      "NvimTree",
-      "nvimtree",
-      "toggleterm",
-      "terminal",
-      "lazy",
-      "mason",
-      "trouble",
-      "qf",
-      "help",
-      "nofile",
-      "TelescopePrompt",
-      "telescope",
-      "notify",
-      "noice",
-      "aerial",
-      "outline",
-      "dap-repl",
-      "dapui_watches",
-      "dapui_stacks",
-      "dapui_breakpoints",
-      "dapui_scopes",
-      "dapui_console",
-      "undotree",
-      "diff",
-      "packer",
-      "lspinfo",
-      "lsp-installer",
-      "startify",
-      "alpha",
-      "dashboard",
-    }
-
-    local ignore_ft_set = {}
-    for _, ft in ipairs(ignore_ft) do
-      ignore_ft_set[ft] = true
-    end
-
-    -- Defer so WinClosed fires after the window is actually gone
-    vim.schedule(function()
-      local tabcount = #vim.api.nvim_list_tabpages()
-      local windowcount = 0
-
-      for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-        local buf = vim.api.nvim_win_get_buf(win)
-        local ft = vim.bo[buf].filetype
-        local bt = vim.bo[buf].buftype
-        local cfg = vim.api.nvim_win_get_config(win)
-
-        -- Skip floating windows and UI filetypes/buftypes
-        if cfg.relative == "" then
-          if not ignore_ft_set[ft] and not ignore_ft_set[bt] then
-            windowcount = windowcount + 1
-          end
-        end
-      end
-
-      if tabcount > 1 or windowcount > 1 then
-        vim.o.showtabline = 2
-      else
-        vim.o.showtabline = 0
-      end
-    end)
-  end,
-})
 -- }}}
 
 -- {{{ quickfix
