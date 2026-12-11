@@ -1,5 +1,8 @@
 --vim: foldmethod=marker
 
+-- WARN: Before this, some settings are set by sysinit.vim
+-- file:/etc/xdg/nvim/sysinit.vim
+
 vim.o.modeline = true
 vim.o.exrc = false
 
