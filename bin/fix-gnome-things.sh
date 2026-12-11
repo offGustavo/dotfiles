@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-
-gsettings reset org.gnome.desktop.interface icon-theme 
-gsettings set org.gnome.desktop.wm.preferences button-layout :close
