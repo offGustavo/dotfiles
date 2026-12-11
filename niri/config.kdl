@@ -450,7 +450,7 @@ screenshot-path "~/Pictures/Screenshots/niri_screenshot_%Y-%m-%d %H-%M-%S.png"
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Animations
 animations {
   // Uncomment to turn off all animations.
-  // off
+  off
 
   // Slow down all animations by this factor. Values below 1 speed them up instead.
   slowdown 1.0
@@ -544,12 +544,14 @@ layer-rule {
   // block-out-from "screencast"
 }
 
-// Example: enable rounded corners for all windows.
-// (This example rule is commented out with a "/-" in front.)
-window-rule {
-  geometry-corner-radius 12
-  clip-to-geometry true
-}
+
+// // Example: enable rounded corners for all windows.
+// // (This example rule is commented out with a "/-" in front.)
+// window-rule {
+//   geometry-corner-radius 12
+//   clip-to-geometry true
+// }
+
 
 
 // Make the wallpaper stationary, rather than moving with workspaces.
@@ -598,8 +600,8 @@ binds {
   // Open Terminal and GUI Editor
   Mod+Return hotkey-overlay-title="Open Terminal"      { spawn-sh "kitty"; }
   Mod+Ctrl+Return hotkey-overlay-title="Open Terminal" { spawn-sh "kitten quick-access-terminal"; }
-  Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "kitty -e nvim"; }
-  // Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "emacs"; }
+  // Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "kitty -e nvim"; }
+  Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "emacs"; }
 
   // Mod+C repeat=false { spawn-sh "wtype -P XF86Cut"; }
   // Mod+X repeat=false { spawn-sh "wtype -P XF86Copy "; }
