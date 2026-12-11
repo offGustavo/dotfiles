@@ -7,6 +7,17 @@
 
     niri.url = "github:sodiboo/niri-flake";
     # no niri.inputs.nixpkgs.follows
+
+    # no nixpkgs.follows here, so the kernel matches the binary cache
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.1.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    nixos-eac.url = "github:jaxxen-dev/nixos-eac";
+
     # home-manager = {
     #   url = "github:nix-community/home-manager/release-26.05";
     #   inputs.nixpkgs.follows = "nixpkgs";
@@ -30,14 +41,17 @@
         specialArgs = { inherit inputs; };
         modules = [
           nix-flatpak.nixosModules.nix-flatpak
+          inputs.lanzaboote.nixosModules.lanzaboote
+          inputs.nixos-eac.nixosModules.default
           ./configuration.nix
+          ./boot.nix
           # home-manager.nixosModules.default
           # {
           #   home-manager = {
           #     useGlobalPkgs = true;
           #     useUserPackages = true;
-          #     extraSpecialArgs = { inherit inputs; }; # If you want access to inputs in your home.nix
-          #     users.gustavo = ./home.nix; # replace <USERNAME> with your actual username
+          #     extraSpecialArgs = { inherit inputs; };
+          #     users.gustavo = ./home.nix;
           #   };
           # }
         ];

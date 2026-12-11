@@ -435,8 +435,8 @@ in
     neovim = {
       enable = true;
       defaultEditor = true;
-      viAlias = true;
-      vimAlias = true;
+      viAlias = false;
+      vimAlias = false;
     };
 
     fish.enable = true;
