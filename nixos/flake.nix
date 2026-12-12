@@ -5,6 +5,9 @@
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
     wayscriber.url = "github:devmobasa/wayscriber";
 
+    # no nixpkgs.follows, so the build matches the binary cache
+    neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
+
     niri.url = "github:sodiboo/niri-flake";
     # no niri.inputs.nixpkgs.follows
 

@@ -1,7 +1,7 @@
 {
   config,
   pkgs,
-  # neovim-src,
+  inputs,
   lib,
   ...
 }:
@@ -445,6 +445,7 @@ in
 
     neovim = {
       enable = true;
+      package = inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default;
       defaultEditor = true;
       viAlias = true;
       vimAlias = true;
@@ -469,7 +470,7 @@ in
     kdeconnect.enable = true;
   };
 
-# programs.hyprland.enable = true;
+  # programs.hyprland.enable = true;
   # Niri
   programs.niri.enable = true;
   security.polkit.enable = true; # polkit
@@ -587,7 +588,7 @@ in
     bitwarden-desktop
     appimage-run
     # rofi
-    rofimoji 
+    rofimoji
     wlsunset
     playerctl
     brightnessctl
