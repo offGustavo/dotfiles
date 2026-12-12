@@ -137,6 +137,11 @@ require "config.lazy".add({
   -- Git
   -- { import = "plugins.editor.fugitive" },
   { import = "plugins.editor.neogit" },
+  {
+    dir = "~/Projects/magit.nvim/",
+    lazy = false,
+    opts = {},
+  },
 
   -- Quickfix
   { import = "plugins.editor.quicker" },
