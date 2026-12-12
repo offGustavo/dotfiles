@@ -191,19 +191,19 @@ in
             awesome-wm-widgets # Community collection of widgets
           ];
         };
-        i3 = {
-          enable = true;
-          extraPackages = with pkgs; [
-            i3status
-            dmenu
-            arandr
-            xwallpaper
-            flameshot
-            xclip
-            rofi
-            kitty
-          ];
-        };
+        # i3 = {
+        #   enable = true;
+        #   extraPackages = with pkgs; [
+        #     i3status
+        #     dmenu
+        #     arandr
+        #     xwallpaper
+        #     flameshot
+        #     xclip
+        #     rofi
+        #     kitty
+        #   ];
+        # };
         # Emacs Window Manager
         # exwm = {
         #   enable = true;
@@ -221,7 +221,7 @@ in
     # # Enable the KDE Plasma Desktop Environment.
     # displayManager.sddm.wayland.enable = true;
     # displayManager.sddm.enable = true;
-    desktopManager.plasma6.enable = true;
+    # desktopManager.plasma6.enable = true;
 
     # Gnome
     # displayManager.gdm.enable = true;
@@ -229,7 +229,7 @@ in
 
     # # Enable the COSMIC login manager
     # displayManager.cosmic-greeter.enable = true;
-    desktopManager.cosmic.enable = true;
+    # desktopManager.cosmic.enable = true;
     # system76-scheduler.enable = true;
 
     # Configure keymap in X11
@@ -391,43 +391,40 @@ in
     #   enableCalendarEvents = true;       # Calendar integration (khal)
   };
 
-  # Neovim Config File
-  environment.etc."xdg/nvim/sysinit.vim".text = ''
-    set nu rnu nowrap
-    set tabstop=2 expandtab
-    set softtabstop=2 shiftwidth=2
-    set splitright splitbelow
-    set foldmethod=indent
-    set termguicolors bg=dark
-    silent color catppuccin
-    set findfunc=Find
-    func Find(arg, _)
-      if empty(s:filescache)
-        let s:filescache = globpath('.', '**', 1, 1)
-        call filter(s:filescache, '!isdirectory(v:val)')
-       call map(s:filescache, "fnamemodify(v:val, ':.')")
-      endif
-      return a:arg == '''''' ? s:filescache : matchfuzzy(s:filescache, a:arg)
-    endfunc
-    let s:filescache = []
-    autocmd CmdlineEnter : let s:filescache = []
-
-    nmap <M-.> :find<space>
-    nmap <M-o> :e <C-r>=expand('%:p:h')<Cr>/
-    nmap <M-/> :grep<space>
-    nmap <M-,> :b<space>
-    nmap <M-e> :e %:h<Cr>
-    tmap <M-;> <C-\><C-n>
-
-    " Kitty
-    let &t_ti = &t_ti . "\033]1337;SetUserVar=in_editor=MQ==\007"
-    let &t_te = &t_te . "\033]1337;SetUserVar=in_editor\007"
-
-    map  <D-v> :put +<CR>
-    map  <D-c> :yank +<CR>
-    map  <D-x> :delete +<CR>
-    imap <D-v> :put +<CR>
-  '';
+  # # Neovim Config File
+  # environment.etc."xdg/nvim/sysinit.vim".text = ''
+  #   set nu rnu nowrap
+  #   set tabstop=2 expandtab
+  #   set softtabstop=2 shiftwidth=2
+  #   set splitright splitbelow
+  #   set foldmethod=indent
+  #   set termguicolors bg=dark
+  #   silent color catppuccin
+  #   set findfunc=Find
+  #   func Find(arg, _)
+  #     if empty(s:filescache)
+  #       let s:filescache = globpath('.', '**', 1, 1)
+  #       call filter(s:filescache, '!isdirectory(v:val)')
+  #      call map(s:filescache, "fnamemodify(v:val, ':.')")
+  #     endif
+  #     return a:arg == '''''' ? s:filescache : matchfuzzy(s:filescache, a:arg)
+  #   endfunc
+  #   let s:filescache = []
+  #   autocmd CmdlineEnter : let s:filescache = []
+  #   nmap <M-.> :find<space>
+  #   nmap <M-o> :e <C-r>=expand('%:p:h')<Cr>/
+  #   nmap <M-/> :grep<space>
+  #   nmap <M-,> :b<space>
+  #   nmap <M-e> :e %:h<Cr>
+  #   tmap <M-;> <C-\><C-n>
+  #   " Kitty
+  #   let &t_ti = &t_ti . "\033]1337;SetUserVar=in_editor=MQ==\007"
+  #   let &t_te = &t_te . "\033]1337;SetUserVar=in_editor\007"
+  #   map  <D-v> :put +<CR>
+  #   map  <D-c> :yank +<CR>
+  #   map  <D-x> :delete +<CR>
+  #   imap <D-v> :put +<CR>
+  # '';
 
   # environment.etc."xdg/gtk-2.0/gtkrc".text = ''
   #   gtk-key-theme-name = "Emacs"
@@ -441,11 +438,16 @@ in
   programs = {
     # firefox.enable = true;
 
+    # vim = {
+    #   enable = true;
+    #   defaultEditor = true;
+    # };
+
     neovim = {
       enable = true;
       defaultEditor = true;
-      viAlias = false;
-      vimAlias = false;
+      viAlias = true;
+      vimAlias = true;
     };
 
     fish.enable = true;
@@ -467,9 +469,9 @@ in
     kdeconnect.enable = true;
   };
 
+# programs.hyprland.enable = true;
   # Niri
   programs.niri.enable = true;
-  programs.hyprland.enable = true;
   security.polkit.enable = true; # polkit
   security.pam.services.swaylock = { };
   # Enables Gnome Keyring to store secrets for applications.
@@ -494,11 +496,11 @@ in
     }))
     # claude-code
     kitty
-    ghostty
-    wezterm
-    vscode
-    zed-editor
-    lazygit
+    # ghostty
+    # wezterm
+    # vscode
+    # zed-editor
+    # lazygit
     gitu
     # google-chrome
     vivaldi
@@ -509,7 +511,7 @@ in
     gcc
     gnumake
     cmake
-    emacs
+    # emacs
     # emacs-pgtk
     # texlive
     kanata
@@ -521,9 +523,9 @@ in
     # darkman
     #  TODO: add flavours
     neovide
-    vim-full
+    # vim-full
     # vim
-    vis
+    # vis
     # luakit
     # vieb
     qmk
@@ -584,8 +586,8 @@ in
     universal-ctags
     bitwarden-desktop
     appimage-run
-    rofi
-    rofimoji
+    # rofi
+    rofimoji 
     wlsunset
     playerctl
     brightnessctl
@@ -597,7 +599,6 @@ in
     nmgui
     mpv
     mpd
-
   ];
 
   virtualisation = {
@@ -655,7 +656,7 @@ in
     # XDG_CONFIG_HOME = "$HOME/.config";
     # ZDOTDIR = "$XDG_CONFIG_HOME/zsh";
     # HISTFILE = "$XDG_CONFIG_HOME/zsh/.zsh_history";
-    EDITOR = "nvim";
+    # EDITOR = "nvim";
   };
 
   # # Some programs need SUID wrappers, can be configured further or are
