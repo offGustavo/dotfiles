@@ -450,7 +450,7 @@ screenshot-path "~/Pictures/Screenshots/niri_screenshot_%Y-%m-%d %H-%M-%S.png"
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Animations
 animations {
   // Uncomment to turn off all animations.
-  off
+  // off
 
   // Slow down all animations by this factor. Values below 1 speed them up instead.
   slowdown 1.0
@@ -545,12 +545,12 @@ layer-rule {
 }
 
 
-// // Example: enable rounded corners for all windows.
-// // (This example rule is commented out with a "/-" in front.)
-// window-rule {
-//   geometry-corner-radius 12
-//   clip-to-geometry true
-// }
+// Example: enable rounded corners for all windows.
+// (This example rule is commented out with a "/-" in front.)
+window-rule {
+  geometry-corner-radius 12
+  clip-to-geometry true
+}
 
 
 
@@ -600,6 +600,7 @@ binds {
   // Open Terminal and GUI Editor
   Mod+Return hotkey-overlay-title="Open Terminal"      { spawn-sh "kitty"; }
   Mod+Ctrl+Return hotkey-overlay-title="Open Terminal" { spawn-sh "kitten quick-access-terminal"; }
+  // Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "neovide"; }
   // Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "kitty -e nvim"; }
   Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "emacs"; }
 
@@ -607,9 +608,9 @@ binds {
   // Mod+X repeat=false { spawn-sh "wtype -P XF86Copy "; }
   // Mod+V repeat=false { spawn-sh "wtype -P XF86Paste  "; }
 
-  Mod+D  hotkey-overlay-title="Lancher: Run bin"    { spawn-sh "rofi -show run"; }
-  Mod+Slash hotkey-overlay-title="Lancher: Run apps" { spawn-sh "rofi -show drun"; }
-  Alt+Space { spawn-sh "kitty --title 'float-term' -e fzf-run.sh"; }
+  Mod+D  hotkey-overlay-title="Lancher: Run bin"    { spawn-sh "fuzzel"; }
+  Mod+Slash hotkey-overlay-title="Lancher: Run apps" { spawn-sh "fuzzel"; }
+
 
   // Super+Escape hotkey-overlay-title="Lock the Screen And Suspend" { spawn-sh "$HOME/.config/niri/scripts/lock.sh"; }
   Mod+Ctrl+Escape hotkey-overlay-title="Lock Screen" { spawn-sh "hyprlock"; }
@@ -652,7 +653,7 @@ binds {
   // Alt+Shift+Tab repeat=true { spawn "sh" "-c" "~/.config/niri/scripts/alt_tab.sh prev"; }
 
   // Windows
-  Mod+q  { close-window; }
+  Mod+Shift+C  { close-window; }
   Alt+F4 { close-window; }
 
   Mod+I { focus-window-up; }
@@ -777,7 +778,7 @@ binds {
 
   Mod+Ctrl+C  { center-column; }
   // Center all fully visible columns on screen.
-  Mod+Shift+C { center-visible-columns; }
+  Mod+Ctrl+Shift+C { center-visible-columns; }
 
   // Rezise Windows
   Mod+R { switch-preset-column-width; }
