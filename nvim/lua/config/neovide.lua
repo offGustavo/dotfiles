@@ -1,5 +1,27 @@
 local neovide_group = vim.api.nvim_create_augroup("Fish.neovide", { clear = false })
 
+local font_size = 12
+---@param amount integer
+---@param log boolean
+local function set_font_size(amount, log)
+  if amount == 0 then
+    font_size = 12
+  else
+    font_size = font_size + amount
+  end
+  if vim.uv.os_uname().sysname == "Windows_NT" then
+    vim.o.guifont = "JetbrainsMonoNL Nerd Font Propo:h" .. font_size
+    if log then
+      print("Font Size: " .. font_size)
+    end
+  else
+    vim.o.guifont = "JetbrainsmonoNL NF:h" .. font_size
+    if log then
+      print("Font Size: " .. font_size)
+    end
+  end
+end
+
 -------------
 -- NEOVIDE --
 -------------
@@ -24,31 +46,6 @@ vim.api.nvim_create_autocmd("UiEnter", {
   end,
 })
 
-local font_size = 12
-
----@param amount integer
----@param log boolean
-local function set_font_size(amount, log)
-  if amount == 0 then
-    font_size = 12
-  else
-    font_size = font_size + amount
-  end
-  if vim.uv.os_uname().sysname == "Windows_NT" then
-    vim.o.guifont = "JetbrainsMonoNL Nerd Font Propo:h" .. font_size
-    if log then
-      print("Font Size: " .. font_size)
-    end
-  else
-    vim.o.guifont = "JetbrainsmonoNL NF:h" .. font_size
-    if log then
-      print("Font Size: " .. font_size)
-    end
-  end
-end
-
-set_font_size(0, false)
-
 vim.keymap.set({ "i", "v", "n", "c" }, "<C-+>", function()
   set_font_size(1, true)
 end, { desc = "Increase Font Size in neovide", silent = true })
@@ -58,3 +55,5 @@ end, { desc = "Decrease Font Size in neovide", silent = true })
 vim.keymap.set({ "i", "v", "n", "c" }, "<C-S-BS>", function()
   set_font_size(0, true)
 end, { desc = "Restore Font Size in neovide", silent = true })
+
+set_font_size(0, false)

@@ -36,3 +36,5 @@
 * DONE Remover todas as compatibilidade 0.13~0.12
 * TODO  Improve and fix this module
 + [[file:~/.config/nvim/lua/offGustavo/ui/highlight_operation.lua:: -- TODO: Improve and fix this module]]
+* DONE Add bigfile module
+* DONE Add Dashboard module
