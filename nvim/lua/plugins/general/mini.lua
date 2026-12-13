@@ -1,3 +1,7 @@
+-- vim: foldmethod=marker
+
+---{{{ MiniClue Setup
+---@diagnostic disable-next-line: unused-function
 local function mini_clue_setup()
   local miniclue = require("mini.clue")
   miniclue.setup({
@@ -76,16 +80,19 @@ local function mini_clue_setup()
     },
   })
 end
+--- }}}
 
 return {
   "https://github.com/nvim-mini/mini.nvim",
   lazy = true,
   event = "VeryLazy",
   config = function()
+    --- {{{ UI
     -- require("mini.statusline").setup()
     -- require("mini.tabline").setup()
     -- require("mini.statuscolumn").setup()
 
+    -- }}}
     -- mini_clue_setup()
 
     require("mini.extra").setup()
@@ -96,7 +103,7 @@ return {
     })
     icons.mock_nvim_web_devicons()
 
-    --  -- Git
+    --  -- {{{ Git
     --  require("mini.git").setup({})
     --  vim.keymap.set({ "n", "x" }, "<leader>gs", "<Cmd>lua MiniGit.show_at_cursor()<CR>", { desc = "Show at cursor" })
     --  -- Use only HEAD name as summary string
@@ -107,8 +114,9 @@ return {
     --  end
     --  local branch_au_opts = { pattern = "MiniGitUpdated", callback = branch_format_summary }
     --  vim.api.nvim_create_autocmd("User", branch_au_opts)
+    -- }}}
 
-    -- Diff
+    -- {{{ Diff
     local diff_summary = function(data)
       local summary = vim.b[data.buf].minidiff_summary
       local t = {}
@@ -141,7 +149,9 @@ return {
     })
 
     vim.cmd("command MiniDiffOverlay lua MiniDiff.toggle_overlay()<Cr>")
+    -- }}}
 
+    --- {{{ Ai
     local spec_treesitter = require("mini.ai").gen_spec.treesitter
     require("mini.ai").setup({
       -- Custom textobjects to be used on top of builtin ones.
@@ -198,8 +208,11 @@ return {
       silent = false,
     })
 
+    -- }}}
+
     -- require("mini.sessions").setup({})
 
+    -- {{{ Surround
     require("mini.surround").setup({
       mappings = {
         add = "ys",
@@ -221,7 +234,9 @@ return {
     vim.keymap.set("x", "S", [[:<C-u>lua MiniSurround.add('visual')<CR>]], { silent = true })
     -- Make special mapping for "add surrounding for line"
     vim.keymap.set("n", "yss", "ysl", { remap = true })
+    -- }}}
 
+    ---{{{ Move
     require("mini.move").setup({
       mappings = {
         -- Move visual selection in Visual mode. Defaults are Alt (Meta) + hjkl.
@@ -236,7 +251,8 @@ return {
         reindent_linewise = true,
       },
     })
-
+    --- }}}
+    --- {{{ Hipatterns
     local hipatterns = require("mini.hipatterns")
     hipatterns.setup({
       highlighters = {
@@ -248,7 +264,9 @@ return {
         hex_color = hipatterns.gen_highlighter.hex_color(),
       },
     })
+    --- }}}
 
+    --- {{{ Pick
     -- if vim.fn.executable("fzf") ~= 1 then
     --   -- -- Centered on screen
     --   -- local win_config = function()
@@ -274,7 +292,7 @@ return {
     --     nmap <leader>bs :Pick buf_lines<Cr>
     --   ]])
     -- end
-
+    --- }}}
     -- require("mini.snippets").setup()
 
     -- vim.o.pumheight = 8
@@ -286,6 +304,7 @@ return {
     -- require("mini.files").open()
     -- end)
 
+    --- {{{ Align
     require("mini.align").setup({
       -- Module mappings. Use `''` (empty string) to disable one.
       mappings = {
@@ -338,9 +357,9 @@ return {
       -- idle time if user input is required.
       silent = false,
     })
+    --- }}}
 
     -- require("mini.notify").setup()
-
     -- require("mini.jump").setup()
     -- require("mini.jump2d").setup()
   end,
