@@ -315,88 +315,19 @@
          "zR" #'treesit-fold-open-all
          "zM" #'treesit-fold-close-all))
     (hs-minor-mode 1)))
-
-
 (add-hook 'prog-mode-hook #'my/setup-folding)
 
 ;;; ------------------------------------------------------------
-;;; EXWM
+;;; Ghostel
 ;;; ------------------------------------------------------------
-;; Only active when Emacs is started as the window manager, e.g. from
-;; ~/.xinitrc:  exec emacs --exwm
-;; A normal `emacs' (or Emacs on Windows) skips this whole section.
-(defvar my/exwm-session (and (member "--exwm" command-line-args) t)
-  "Non-nil when Emacs was started with --exwm.")
-(add-to-list 'command-switch-alist '("--exwm" . ignore))
-
-(defun my/exwm-launch (command)
-  "Run shell COMMAND asynchronously (app launcher, bound to s-d)."
-  (interactive (list (read-shell-command "$ ")))
-  (start-process-shell-command command nil command))
-
-(use-package exwm
-  :if (and my/exwm-session (eq window-system 'x))
-  :config
-  (setq exwm-workspace-number 4)
-
-  ;; Name buffers after the X window class / title
-  (add-hook 'exwm-update-class-hook
-            (lambda () (exwm-workspace-rename-buffer exwm-class-name)))
-  (add-hook 'exwm-update-title-hook
-            (lambda ()
-              (exwm-workspace-rename-buffer
-               (format "%s: %s" exwm-class-name
-                       (truncate-string-to-width (or exwm-title "") 40 nil nil "…")))))
-
-  ;; Keys that always go to Emacs, even from line-mode X windows.
-  ;; These are X key grabs, not Emacs keymap entries, so general.el
-  ;; can't define them. Must be set BEFORE `exwm-enable'.
-  (setq exwm-input-global-keys
-        `(([?\s-r] . exwm-reset)             ; back to line-mode if stuck
-          ([?\s-w] . exwm-workspace-switch)
-          ([?\s-d] . my/exwm-launch)
-          ,@(mapcar (lambda (i)
-                      `(,(kbd (format "s-%d" i)) .
-                        (lambda ()
-                          (interactive)
-                          (exwm-workspace-switch-create ,i))))
-                    (number-sequence 0 9))))
-
-  ;; X windows should receive keys, not Evil's normal state
-  (with-eval-after-load 'evil
-    (evil-set-initial-state 'exwm-mode 'emacs))
-
-  (exwm-enable))
-
-;; app; in normal state they stay in Emacs. See the LemonBreezes/exwm-evil README.
-(use-package exwm-evil
-  :after exwm
-  :vc (:url "https://github.com/LemonBreezes/exwm-evil")
-  :config
-  (add-hook 'exwm-manage-finish-hook #'enable-exwm-evil-mode)
-  ;; ESC must reach Emacs so it can leave insert state. That means ESC no
-  ;; longer reaches the app; use `my/exwm-send-escape' (g e in normal state).
-  (add-to-list 'exwm-input-prefix-keys 'escape)
-
-  (defun my/exwm-send-escape ()
-    "Send a real Escape key to the focused X window."
-    (interactive)
-    (exwm-input--fake-key 'escape))
-
-  ;; C-c is left to the app in insert state
-  (general-define-key
-   :keymaps 'exwm-mode-map
-   "C-c" nil)
-  (general-define-key
-   :states 'normal
-   :keymaps 'exwm-mode-map
-   "g e" #'my/exwm-send-escape))
-
 (use-package ghostel
   :ensure t
   :general
   ("M-m" nil
-   "M-m M-n" #'ghostel-new))
+   "M-m M-n" #'ghostel-new
+   "M-m M-c" #'ghostel-compile
+   "M-m M-r" #'ghostel-recompile))
+
 ;;; ------------------------------------------------------------
 ;;; Leader key (SPC) — which-key is built in since Emacs 30
 ;;; ------------------------------------------------------------
