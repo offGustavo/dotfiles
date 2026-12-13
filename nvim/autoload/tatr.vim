@@ -1,7 +1,7 @@
-"if exists('g:loaded_tatr_vim')
-"  finish
-"endif
-"let g:loaded_tatr_vim = 1
+if exists('g:loaded_tatr_vim')
+  finish
+endif
+let g:loaded_tatr_vim = 1
 
 function! tatr#Tatr(args) abort
   call setqflist([], ' ', {

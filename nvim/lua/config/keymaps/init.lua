@@ -30,12 +30,17 @@ vim.keymap.set("x", { "<c-/>", "<c-_>" }, ":norm gcc<Cr>", { remap = true })
 -- Marks
 vim.keymap.set("n", "dm", "<Cmd>exe 'delmarks ' . getcharstr()<Enter>", { desc = "Del mark <char>" })
 
+-- Edit
+vim.keymap.set("n", { "-", "<M-e>" }, ":e %:h<Cr>")
+vim.keymap.set("n", "<leader>fd", ":e.<Cr>")
+
 -- Edit init.lua/init.vim/vimrc
 vim.keymap.set("n", "<leader>fC", ":e $MYVIMRC<Cr>", {
   silent = false,
   desc = "Edit the init config file",
 })
 
+-- Find
 vim.keymap.set("n", "<leader>.", function()
   local buf_path = vim.api.nvim_buf_get_name(0)
   local dir = vim.fn.fnamemodify(buf_path, ":p:h")
@@ -44,12 +49,29 @@ vim.keymap.set("n", "<leader>.", function()
   end
   local cmd = ":e " .. vim.fn.fnameescape(dir) .. "/"
   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(cmd, true, false, true), "n", true)
-end, {
-  desc = "Find file",
-})
+end, { desc = "Find File Like Emacs" })
+vim.keymap.set("n", { "<leader><space>", "<M-o>" }, ":fin<Space>", { desc = "Find File" })
+vim.keymap.set("n", { "<leader>fo", "<leader>fr" }, ":browse oldfiles<Cr>", { desc = "Old Files" })
+vim.keymap.set("n", "<leader>fc", ":e <C-r>=stdpath('config')<Cr>/", { desc = "Config Files" })
+-- vim.keymap.set("n", { "<leader>/", "<M-s>" }, ":LiveGrep<Space>", { desc = "Find File" }) -- TODO: Better live grep...
+vim.keymap.set("n", "<C-h>h", ":help<Space>", { desc = "Help" })
+vim.keymap.set("n", { "<leader>,", "<M-b>" }, ":b<Space>", { desc = "Find File" })
+vim.keymap.set("n", "<M-x>", ":lua<Space>", { desc = "Lua" })
+
+-- vim.keymap.set("n", "<leader>.", function()
+--   local buf_path = vim.api.nvim_buf_get_name(0)
+--   local dir = vim.fn.fnamemodify(buf_path, ":p:h")
+--   if dir == "" then
+--     dir = "."
+--   end
+--   local cmd = ":e " .. vim.fn.fnameescape(dir) .. "/"
+--   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(cmd, true, false, true), "n", true)
+-- end, {
+--   desc = "Find file",
+-- })
 
 -- HACK: Delete last `/`, `/path/to/folder/` => /path/to/
-vim.keymap.set("c", "<C-Bs>", function()
+vim.keymap.set("c", { "<M-Bs>", "<C-Bs>" }, function()
   local line, pos = vim.fn.getcmdline(), vim.fn.getcmdpos()
   local before, after = line:sub(1, pos - 1), line:sub(pos)
   -- Hide escaped spaces ("\ ") so they stay part of the name (same byte length)
@@ -236,16 +258,65 @@ map {
   -- }}}
 
   ---}}}
+}
 
-  -- -- {{{ Fold
-  -- vim.keymap.set("n", "<leader>im", "O-- {{{<Esc>", { desc = "Insert fold open marker" })
-  -- vim.keymap.set("n", "<leader>iM", "o-- }}}<Esc>", { desc = "Insert fold close marker" })
-  -- vim.keymap.set("x", "<leader>im", function()
-  --   vim.cmd("'<normal O-- {{{")
-  --   vim.cmd("'>normal o-- }}}")
-  -- end, { desc = "Insert fold markers around selection" })
-  -- }}}
+-- {{{ Fold
+-- vim.keymap.set("n", "<leader>im", "O-- {{{<Esc>", { desc = "Insert fold open marker" })
+-- vim.keymap.set("n", "<leader>iM", "o-- }}}<Esc>", { desc = "Insert fold close marker" })
+-- vim.keymap.set("x", "<leader>im", function()
+--   vim.cmd("'<normal O-- {{{")
+--   vim.cmd("'>normal o-- }}}")
+-- end, { desc = "Insert fold markers around selection" })
+local function fold_marker()
+  local open, close = unpack(vim.split(vim.wo.foldmarker, ",", { plain = true }))
+  local prefix = "--- "
 
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  local fold_end = vim.fn.foldclosedend(row)
+  if fold_end ~= -1 then
+    row = fold_end
+  end -- don't insert inside a closed fold
+
+  -- Find the folds that are still open anywhere in the buffer
+  local stack = {}
+  for lnum, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
+    local s, e = line:find(open, 1, true)
+    if s and not line:find("^%d", e + 1) then -- numbered markers need no closing
+      table.insert(stack, lnum)
+    elseif line:find(close, 1, true) then
+      table.remove(stack)
+    end
+  end
+
+  -- Nearest unclosed fold at or above the cursor
+  local open_row
+  for i = #stack, 1, -1 do
+    if stack[i] <= row then
+      open_row = stack[i]
+      break
+    end
+  end
+
+  local current = vim.fn.getline(row)
+  local indent = vim.fn.getline(open_row or row):match("^%s*")
+  local text = indent .. prefix .. (open_row and close or (open .. " "))
+
+  -- Reuse the current line if it's blank, otherwise insert below
+  local start = current:match("^%s*$") and row - 1 or row
+  vim.api.nvim_buf_set_lines(0, start, row, false, { text })
+  vim.api.nvim_win_set_cursor(0, { start + 1, 0 })
+  vim.cmd("normal! zv")
+
+  if not open_row then
+    vim.cmd("startinsert!") -- insert mode at end of line
+  end
+end
+
+vim.keymap.set("n", "<M-i>f", fold_marker, { desc = "Open/close fold marker" })
+
+-- }}}
+
+map {
   -- {{{ Zoom
   {
     {

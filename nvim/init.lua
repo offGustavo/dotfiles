@@ -50,50 +50,34 @@ end
 -- [ ] Setup    -> config.options
 -- [ ] Autocmds -> config.autocmds
 -- [ ] Keymaps  -> config.keymaps
-require "offGustavo.espeto"
-require "offGustavo.Lazygit"
-require "offGustavo.TabTerm"
-require "offGustavo.Yazi"
-require "offGustavo.ui.comment-todo"
-require "offGustavo.ui.highlight_operation"
-require "offGustavo.Compile"
-vim.g.cuik = {
-  short_cmds = true,
-}
+vim.schedule(function()
+  require "offGustavo.espeto"
+  require "offGustavo.Lazygit"
+  require "offGustavo.TabTerm"
+  require "offGustavo.Yazi"
+  require "offGustavo.sneak".setup()
+  require "magit".setup()
+  require "offGustavo.Compile"
+end)
+require "offGustavo.dashboard".setup()
+vim.api.nvim_create_autocmd("BufEnter", {
+  callback = function()
+    require "offGustavo.ui.comment-todo"
+    require "offGustavo.ui.highlight_operation"
+  end,
+})
+
+vim.g.cuik = { short_cmds = true }
 
 vim.g.loaded_netrw = true
 vim.g.loaded_nvim_dir_plugin = true
 require("dired").setup()
-vim.keymap.set("n", "<M-e>", ":DiredJump<Cr>")
-vim.keymap.set("n", "-", ":DiredJump<Cr>")
-vim.keymap.set("n", "<leader>fd", ":Dired<Cr>")
-
-require("minibuf").setup({
-  style = "ivy",
-  max_height = 5,
-  ui_select = true,
-})
-
--- Find
-vim.keymap.set("n", "<leader>.", function()
-  local buf_path = vim.api.nvim_buf_get_name(0)
-  local dir = vim.fn.fnamemodify(buf_path, ":p:h")
-  if dir == "" then
-    dir = "."
-  end
-  local cmd = ":e " .. vim.fn.fnameescape(dir) .. "/"
-  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(cmd, true, false, true), "n", true)
-end, { desc = "Find File Like Emacs" })
-vim.keymap.set("n", { "<leader><space>", "<M-o>" }, ":fin<Space>", { desc = "Find File" })
-vim.keymap.set("n", { "<leader>fo", "<leader>fr" }, ":browse oldfiles<Cr>", { desc = "Old Files" })
-vim.keymap.set("n", "<leader>fc", ":e <C-r>=stdpath('config')<Cr>/", { desc = "Config Files" })
-vim.keymap.set("n", { "<leader>/", "<M-s>" }, ":LiveGrep<Space>", { desc = "Find File" }) -- TODO: Better live grep...
-vim.keymap.set("n", "<C-h>h", ":help<Space>", { desc = "Help" })
-vim.keymap.set("n", { "<leader>,", "<M-b>" }, ":b<Space>", { desc = "Find File" })
-vim.keymap.set("n", "<M-x>", ":lua<Space>", { desc = "Lua" })
-
-require("magit").setup()
+require("minibuf").setup({ style = "ivy", max_height = 5, ui_select = true })
 require("kitty-remote").setup()
+
+require("offGustavo.bigfile").setup()
+
+vim.cmd.colorscheme("nord")
 
 if os.getenv("SCROLL_MODE") then
   local source = require("functions.source")
@@ -110,8 +94,9 @@ if os.getenv("SCROLL_MODE") then
   })
   return
 end
-
 -- }}}
+
+-- require"pack"
 
 -- {{{ Lazy Plugins
 require "config.lazy".add({
@@ -160,12 +145,12 @@ require "config.lazy".add({
   -- General
   { import = "plugins.general.mini" },
   -- { import = "plugins.general.snacks.util" },
-  -- { import = "plugins.general.minibuf" },
+  { import = "plugins.general.minibuf" },
 
   -- Theme
   -- { import = "plugins.themes.omni" },
   -- { import = "plugins.themes.tokyonight" },
-  { import = "plugins.themes.nord" },
+  -- { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
 
@@ -177,7 +162,7 @@ require "config.lazy".add({
   -- { import = "plugins.editor.explorer.dired" },
 
   -- Picker
-  { import = "plugins.editor.picker.fzf-lua" },
+  -- { import = "plugins.editor.picker.fzf-lua" },
   -- { import = "plugins.editor.picker.fzf-vim" },
   -- { import = "plugins.editor.picker.telescope" },
   -- { import = "plugins.general.snacks.picker" },
@@ -208,12 +193,14 @@ require "config.lazy".add({
   { import = "plugins.coding.conform" },
 
   -- Completion
-  -- { import = "plugins.coding.blink" },
+  { import = "plugins.coding.blink" },
   -- { import = "plugins.coding.lazydev" },
 
-  -- Navigation
+  -- Movement
   -- { import = "plugins.editor.flash" },
-  { import = "plugins.editor.sneak" },
+  -- { import = "plugins.editor.sneak" },
+
+  -- Marks
   -- { import = "plugins.editor.harpoon" },
 
   -- System
@@ -251,13 +238,3 @@ require "config.lazy".add({
   -- { "https://github.com/nstefan002/screenkey.nvim" },
 })
 -- }}}
-
--- local autocmd = vim.api.nvim_create_autocmd
---
--- autocmd("VimEnter", {
---   command = ":silent !kitty @ set-spacing padding=0 margin=0",
--- })
---
--- autocmd("VimLeavePre", {
---   command = ":silent !kitty @ set-spacing padding=20 margin=10",
--- })
