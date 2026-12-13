@@ -445,7 +445,7 @@ in
 
     neovim = {
       enable = true;
-      package = inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      # package = inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default;
       defaultEditor = true;
       viAlias = true;
       vimAlias = true;
@@ -471,6 +471,7 @@ in
   };
 
   # programs.hyprland.enable = true;
+  # programs.mango.enable = true;
   # Niri
   programs.niri.enable = true;
   security.polkit.enable = true; # polkit
@@ -497,17 +498,18 @@ in
     }))
     # claude-code
     kitty
+    # alacritty
     # ghostty
     # wezterm
     # vscode
     # zed-editor
     # lazygit
-    gitu
+    # gitu
+    # tmux
+    # yazi
     # google-chrome
     vivaldi
-    yazi
-    tmux
-    fastfetch
+    # fastfetch
     # libsForQt5.qtstyleplugin-kvantum
     gcc
     gnumake
