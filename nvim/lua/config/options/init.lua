@@ -217,7 +217,7 @@ set.fillchars:append({
 -- }}}
 
 -- {{{ tabline
-set.showtabline = 0
+-- set.showtabline = 0
 set.tabline = "%!v:lua.require('functions.tabline').build_tabline()"
 -- }}}
 
