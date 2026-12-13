@@ -22,120 +22,110 @@ local map = require("functions.map")
 -- nmap <nowait> K K
 -- ]])
 
--- TODO: remove this and use map  to set this option
--- comment line/selection
-vim.cmd [[
-  nmap <c-/> gcc
-  imap <c-/> <c-o>gcc
-  xmap <c-/> :norm gcc<cr>gv
+-- Comment Line/Selection
+vim.keymap.set("n", { "<c-/>", "<c-_>" }, "gcc", { remap = true })
+vim.keymap.set("i", { "<c-/>", "<c-_>" }, "<c-o>gcc", { remap = true })
+vim.keymap.set("x", { "<c-/>", "<c-_>" }, ":norm gcc<Cr>", { remap = true })
 
-  nmap <c-_> gcc
-  imap <c-_> <c-o>gcc
-  xmap <c-_> :norm gcc<cr>gv
-]]
+-- Marks
+vim.keymap.set("n", "dm", "<Cmd>exe 'delmarks ' . getcharstr()<Enter>", { desc = "Del mark <char>" })
 
--- vim.keymap.set("n", "<c-/>",  "gcc", { remap = true} )
--- vim.keymap.set("i", "<c-/>",  "<c-o>gcc", { remap = true} )
--- vim.keymap.set("x", "<c-/>",  ":norm gcc<cr>gv", { remap = true} )
--- vim.keymap.set("n", "<c-_>",  "gcc", { remap = true} )
--- vim.keymap.set("i", "<c-_>",  "<c-o>gcc", { remap = true} c)
--- vim.keymap.set("x", "<c-_>",  ":norm gcc<cr>gv", { remap = true} )
+-- Edit init.lua/init.vim/vimrc
+vim.keymap.set("n", "<leader>fC", ":e $MYVIMRC<Cr>", {
+  silent = false,
+  desc = "Edit the init config file",
+})
+
+vim.keymap.set("n", "<leader>.", function()
+  local buf_path = vim.api.nvim_buf_get_name(0)
+  local dir = vim.fn.fnamemodify(buf_path, ":p:h")
+  if dir == "" then
+    dir = "."
+  end
+  local cmd = ":e " .. vim.fn.fnameescape(dir) .. "/"
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(cmd, true, false, true), "n", true)
+end, {
+  desc = "Find file",
+})
+
+-- HACK: Delete last `/`, `/path/to/folder/` => /path/to/
+vim.keymap.set("c", "<C-Bs>", function()
+  local line, pos = vim.fn.getcmdline(), vim.fn.getcmdpos()
+  local before, after = line:sub(1, pos - 1), line:sub(pos)
+  -- Hide escaped spaces ("\ ") so they stay part of the name (same byte length)
+  local start = before:gsub("\\ ", "__"):find("[^/%s]*/?%s*$")
+  -- :help setcmdline() takes the new line and a 1-based byte position
+  vim.fn.setcmdline(before:sub(1, start - 1) .. after, start)
+end, {
+  desc = "Delete path component backward",
+})
+
+-- Clean Highlight
+vim.keymap.set("n", "<Esc>", vim.cmd.nohl, { desc = "Clear search highlight" })
+
+-- NOTE: Use `.` to repeat last action
+-- { "<", "<gv", silent = true, mode = "x", desc = "Better Indent" },
+-- { ">", ">gv", silent = true, mode = "x", desc = "Better Indent" },
+
+-- --- Better Go to file
+-- { "gf", ":e <cfile><Cr>", silent = true, desc = "Better gf" },
+
+-- -- Better gX(go to file externally)
+-- {
+--   "gX",
+--   function()
+--     local file = vim.fn.expand("%:p")
+--     if file ~= "" then
+--       vim.ui.open(file)
+--     else
+--       vim.notify("no file to open", vim.log.levels.WARN)
+--     end
+--   end,
+--   silent = true,
+--   desc = "Open current file",
+-- },
+
+-- {{{ Better walking between wrap lines
+-- Use <Down> and <Up> to get the default behavior
+-- vim.keymap.set("n", "j", "gj", { silent = true })
+-- vim.keymap.set("n", "k", "gk", { silent = true })
+--- }}}
+
+--- Scroll
+vim.keymap.set({ "n", "x" }, "<S-ScrollWheelUp>", "zh")
+vim.keymap.set({ "n", "x" }, "<S-ScrollWheelDown>", "zl")
+vim.keymap.set("i", "<S-ScrollWheelUp>", "<C-o>zh")
+vim.keymap.set("i", "<S-ScrollWheelDown>", "<C-o>zl")
+
+-- Normal mode in command line
+-- vim.keymap.set("n", "<leader>;", ":<c-f>", { silent = true, desc = "Vi Command Mode" })
+
+-- Restart neovim without a sesions
+vim.keymap.set("n", "Zr", function()
+  vim.cmd("restart!")
+end, {
+  desc = "Restart Without Session",
+  silent = true,
+})
+
+-- New File
+vim.keymap.set("n", "<leader>fn", ":enew<Cr>", {
+  silent = true,
+  desc = "New File",
+})
+
+-- Undotree
+vim.keymap.set("n", "<leader>U", function()
+  packadd "nvim.undotree"
+  require("undotree").open()
+end, {
+  silent = true,
+  desc = "Undo Tree",
+})
+
+--- }}}
 
 map {
-  -- Marks
-  { "dm", "<Cmd>exe 'delmarks ' . getcharstr()<Enter>", desc = "Del mark <char>" },
-
-  -- Edit init.lua/init.vim/vimrc
-  {
-    "<leader>fC",
-    ":e $MYVIMRC<Cr>",
-    silent = true,
-    desc = "Edit the init config file",
-  },
-
-  {
-    "<leader>.",
-    function()
-      local buf_path = vim.api.nvim_buf_get_name(0)
-      local dir = vim.fn.fnamemodify(buf_path, ":p:h")
-      if dir == "" then
-        dir = "."
-      end
-      local cmd = ":e " .. vim.fn.fnameescape(dir) .. "/"
-      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(cmd, true, false, true), "n", true)
-    end,
-    desc = "Find file",
-  },
-
-  -- Clean Highlight
-  { "<Esc>", vim.cmd.nohl, desc = "Clear search highlight" },
-
-  -- NOTE: Use `.` to repeat last action
-  -- { "<", "<gv", silent = true, mode = "x", desc = "Better Indent" },
-  -- { ">", ">gv", silent = true, mode = "x", desc = "Better Indent" },
-
-  -- --- Better Go to file
-  -- { "gf", ":e <cfile><Cr>", silent = true, desc = "Better gf" },
-
-  -- -- Better gX(go to file externally)
-  -- {
-  --   "gX",
-  --   function()
-  --     local file = vim.fn.expand("%:p")
-  --     if file ~= "" then
-  --       vim.ui.open(file)
-  --     else
-  --       vim.notify("no file to open", vim.log.levels.WARN)
-  --     end
-  --   end,
-  --   silent = true,
-  --   desc = "Open current file",
-  -- },
-
-  -- {{{ Better walking between wrap lines
-  -- Use <Down> and <Up> to get the default behavior
-  -- { "j", "gj", silent = true },
-  -- { "k", "gk", silent = true },
-  --- }}}
-
-  --- Scroll
-  { "<S-ScrollWheelUp>", "zh" },
-  { "<S-ScrollWheelDown>", "zl" },
-
-  -- Normal mode in command line
-  -- vim.keymap.set("n", "<leader>;", ":<c-f>", { silent = true, desc = "Vi Command Mode" })
-
-  -- Restart neovim without a sesions
-  {
-    "Zr",
-    function()
-      vim.cmd("restart!")
-    end,
-    desc = "Restart Without Session",
-    silent = true,
-  },
-
-  -- New File
-  {
-    "<leader>fn",
-    ":enew<Cr>",
-    silent = true,
-    desc = "New File",
-  },
-
-  -- Undotree
-  {
-    "<leader>U",
-    function()
-      packadd "nvim.undotree"
-      require("undotree").open()
-    end,
-    silent = true,
-    desc = "Undo Tree",
-  },
-
-  --- }}}
-
   -- {{{ Buffer
   { "<leader>ba", ":b #<Cr>", desc = "Alternative Buffer" },
   { "<leader>bd", ":bd<Cr>", desc = "Delete Buffer" },
@@ -162,7 +152,7 @@ map {
 
   -- {{{ Copy/Move
   {
-    "<C-,>",
+    { "<C-,>", "<M-d>" },
     ":t.<cr>",
     silent = true,
     desc = "Duplicate line",
@@ -182,14 +172,16 @@ map {
   {
     "<M-j>",
     ":m '>+1<CR>gv=gv",
+    mode = "x",
     silent = true,
-    desc = "Move line down",
+    desc = "Move down",
   },
   {
     "<M-k>",
     ":m '<-2<CR>gv=gv",
+    mode = "x",
     silent = true,
-    desc = "Move line up",
+    desc = "Move up",
   },
   -- }}}
 

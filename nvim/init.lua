@@ -26,21 +26,18 @@ let g:maplocalleader = "\<C-c>"
 
 -- {{{ Config
 -- WARN: When the SCROLL_MODE env var is set the config stop here
-if os.getenv("SCROLL_MODE") then
-  local source = require("functions.source")
-  source "kitty"
-  return
-end
 
 require "config.options"
 require "config.options.ui2"
+require "config.options.fold"
 require "config.options.lsp"
 require "config.autocmds"
 require "config.commands"
 require "config.keymaps"
+require "config.keymaps.multicursor"
+require "config.keymaps.emacs"
 require "config.clipboard"
 require "config.windows"
-require "config.emacs"
 
 if vim.g.neovide then
   require "config.neovide"
@@ -60,6 +57,59 @@ require "offGustavo.Yazi"
 require "offGustavo.ui.comment-todo"
 require "offGustavo.ui.highlight_operation"
 require "offGustavo.Compile"
+vim.g.cuik = {
+  short_cmds = true,
+}
+
+vim.g.loaded_netrw = true
+vim.g.loaded_nvim_dir_plugin = true
+require("dired").setup()
+vim.keymap.set("n", "<M-e>", ":DiredJump<Cr>")
+vim.keymap.set("n", "-", ":DiredJump<Cr>")
+vim.keymap.set("n", "<leader>fd", ":Dired<Cr>")
+
+require("minibuf").setup({
+  style = "ivy",
+  max_height = 5,
+  ui_select = true,
+})
+
+-- Find
+vim.keymap.set("n", "<leader>.", function()
+  local buf_path = vim.api.nvim_buf_get_name(0)
+  local dir = vim.fn.fnamemodify(buf_path, ":p:h")
+  if dir == "" then
+    dir = "."
+  end
+  local cmd = ":e " .. vim.fn.fnameescape(dir) .. "/"
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(cmd, true, false, true), "n", true)
+end, { desc = "Find File Like Emacs" })
+vim.keymap.set("n", { "<leader><space>", "<M-o>" }, ":fin<Space>", { desc = "Find File" })
+vim.keymap.set("n", { "<leader>fo", "<leader>fr" }, ":browse oldfiles<Cr>", { desc = "Old Files" })
+vim.keymap.set("n", "<leader>fc", ":e <C-r>=stdpath('config')<Cr>/", { desc = "Config Files" })
+vim.keymap.set("n", { "<leader>/", "<M-s>" }, ":LiveGrep<Space>", { desc = "Find File" }) -- TODO: Better live grep...
+vim.keymap.set("n", "<C-h>h", ":help<Space>", { desc = "Help" })
+vim.keymap.set("n", { "<leader>,", "<M-b>" }, ":b<Space>", { desc = "Find File" })
+vim.keymap.set("n", "<M-x>", ":lua<Space>", { desc = "Lua" })
+
+require("magit").setup()
+require("kitty-remote").setup()
+
+if os.getenv("SCROLL_MODE") then
+  local source = require("functions.source")
+  source "kitty"
+  vim.api.nvim_create_autocmd("VimEnter", {
+    once = true,
+    callback = function()
+      vim.o.scrollback = 100000
+      vim.api.nvim_open_term(0, {})
+      vim.cmd("normal! G")
+
+      vim.keymap.set("n", "q", "<cmd>qa!<cr>", { buffer = 0 })
+    end,
+  })
+  return
+end
 
 -- }}}
 
@@ -109,8 +159,8 @@ require "config.lazy".add({
 
   -- General
   { import = "plugins.general.mini" },
-  { import = "plugins.general.snacks.util" },
-  { import = "plugins.general.minibuf" },
+  -- { import = "plugins.general.snacks.util" },
+  -- { import = "plugins.general.minibuf" },
 
   -- Theme
   -- { import = "plugins.themes.omni" },
@@ -124,10 +174,10 @@ require "config.lazy".add({
   -- { import = "plugins.editor.explorer.oil" },
   -- { import = "plugins.editor.explorer.yazi" },
   -- { import = "plugins.editor.explorer.vim-dirvish" },
-  { import = "plugins.editor.explorer.dired" },
+  -- { import = "plugins.editor.explorer.dired" },
 
   -- Picker
-  -- { import = "plugins.editor.picker.fzf-lua" },
+  { import = "plugins.editor.picker.fzf-lua" },
   -- { import = "plugins.editor.picker.fzf-vim" },
   -- { import = "plugins.editor.picker.telescope" },
   -- { import = "plugins.general.snacks.picker" },
@@ -136,20 +186,19 @@ require "config.lazy".add({
 
   -- Git
   -- { import = "plugins.editor.fugitive" },
-  { import = "plugins.editor.neogit" },
-  {
-    dir = "~/Projects/magit.nvim/",
-    lazy = false,
-    opts = {},
-  },
+  -- { import = "plugins.editor.neogit" },
+  -- { import = "plugins.editor.magit" },
 
   -- Quickfix
   { import = "plugins.editor.quicker" },
+  -- { import = "plugins.editor.quilt" },
+  -- { import = "plugins.util.compile-mode" },
+  -- { import = "plugins.util.cuik" },
 
-  -- LSP
-  { import = "plugins.coding.nvim-lspconfig" },
-  { import = "plugins.coding.mason" },
-  { import = "plugins.coding.mason-lspconfig" },
+  -- -- LSP
+  -- { import = "plugins.coding.nvim-lspconfig" },
+  -- { import = "plugins.coding.mason" },
+  -- { import = "plugins.coding.mason-lspconfig" },
 
   -- Treesitter
   { import = "plugins.coding.nvim-treesitter" },
@@ -163,15 +212,14 @@ require "config.lazy".add({
   -- { import = "plugins.coding.lazydev" },
 
   -- Navigation
-  { import = "plugins.editor.flash" },
+  -- { import = "plugins.editor.flash" },
+  { import = "plugins.editor.sneak" },
   -- { import = "plugins.editor.harpoon" },
 
   -- System
   -- { "https://github.com/tpope/vim-eunuch", lazy = true, event = "CmdLineEnter" },
-  { import = "plugins.util.kitty-scrollback" },
-  -- { import = "plugins.util.compile-mode" },
-  -- { import = "plugins.util.cuik" },
-  { import = "plugins.util.tatr" },
+  -- { import = "plugins.util.kitty-scrollback" },
+  -- { import = "plugins.util.tatr" },
 
   -- Typing
   -- { import = "plugins.util.typr" },
@@ -190,7 +238,7 @@ require "config.lazy".add({
   -- { import = "plugins.util.md-agenda" },
 
   -- UI
-  { import = "plugins.ui.which-key" },
+  -- { import = "plugins.ui.which-key" },
   -- { import = "plugins.ui.menu" },
   -- { import = "plugins.ui.nvim-colorizer" },
   -- { import = "plugins.ui.todo-comments" },
@@ -199,6 +247,7 @@ require "config.lazy".add({
   -- { import = "plugins.ui.noice" },
   -- { import = "plugins.ui.lualine" },
   -- { import = "plugins.ui.tabby" },
+  -- { import = "plugins.ui.foldtext" },
   -- { "https://github.com/nstefan002/screenkey.nvim" },
 })
 -- }}}

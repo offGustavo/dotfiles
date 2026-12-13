@@ -19,7 +19,6 @@ if !hasmapto('<Plug>Titlecase', 'n') && maparg('gz', 'n') ==# ''
 endif
 if !hasmapto('<Plug>Titlecase', 'x') && maparg('gz', 'x') ==# ''
   xmap gz <Plug>Titlecase
-  xmap Z <Plug>Titlecase
 endif
 if !hasmapto('<Plug>TitlecaseLine', 'n') && maparg('gzz', 'n') ==# ''
   nmap gzz <Plug>TitlecaseLine

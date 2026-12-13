@@ -1,3 +1,5 @@
+local enable_syntax = Fish.highlight_state
+
 return {
   "https://github.com/stevearc/quicker.nvim",
   lazy = true,
@@ -39,11 +41,11 @@ return {
       constrain_cursor = true,
       highlight = {
         -- Use treesitter highlighting
-        treesitter = false,
+        treesitter = enable_syntax,
         -- Use LSP semantic token highlighting
-        lsp = false,
+        lsp = enable_syntax,
         -- Load the referenced buffers to apply more accurate highlights (may be slow)
-        load_buffers = false,
+        load_buffers = enable_syntax,
       },
       follow = {
         -- When quickfix window is open, scroll to closest item to the cursor

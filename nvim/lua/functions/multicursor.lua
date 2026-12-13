@@ -159,6 +159,15 @@ local set_search = function(pattern, hlsearch)
   vim.v.hlsearch = hlsearch or 0
 end
 
+---Literal ("very nomagic") pattern for a list of lines
+---@param lines string[]
+local literal = function(lines)
+  local escaped = vim.tbl_map(function(line)
+    return vim.fn.escape(line, [[\/]])
+  end, lines)
+  return [[\V]] .. table.concat(escaped, [[\n]])
+end
+
 ---@param force boolean
 local expand_search = function(force)
   local reg = vim.fn.getreg("/")
@@ -171,20 +180,20 @@ local expand_search = function(force)
   end
   local vis = get_visual()
   if vis then
-    return vis[1]
+    return literal(vis)
   end
   local cpos = vim.fn.getpos(".")
   local char = vim.fn.getregion(cpos, cpos)[1]
   if vim.fn.matchstr(char, [[\k]]) ~= "" then
     return [[\<]] .. vim.fn.expand("<cword>") .. [[\>]]
   end
-  return [[\V]] .. char
+  return literal({ char })
 end
 
 ---@param force boolean
 local search_cursor = function(force, hlsearch)
   local vis = get_visual()
-  local pattern = vis and vis[1] or expand_search(force)
+  local pattern = vis and literal(vis) or expand_search(force)
   local cursor_match = matchpos_current(pattern)
   if not cursor_match then
     return nil, {}, {}
@@ -320,6 +329,15 @@ MultiCursor.actions.search = function(pattern, range, _cursor)
   end
 end
 
+MultiCursor.actions.expand_all = function()
+  local in_visual = get_visual() ~= nil
+  local pattern = expand_search(true) -- read before leaving visual mode
+  if in_visual then
+    vim.cmd("norm! " .. vim.keycode("<Esc>"))
+  end
+  vim.cmd("norm! zq/" .. pattern .. "\r")
+end
+
 -- NOTE: Range search: `<key>ip` creates cursors at pattern matches in the paragraph
 MultiCursor.actions.search_operator = function()
   local cursor = vim.pos.cursor()
@@ -375,4 +393,4 @@ MultiCursor.actions.split_visual = function()
   -- How?
 end
 
-return M
+return MultiCursor

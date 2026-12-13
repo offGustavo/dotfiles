@@ -5,6 +5,10 @@ set clipboard=unnamed,unnamedplus
 set readonly
 set laststatus=0
 set nonumber
+set norelativenumber
+set signcolumn=no
+set foldcolumn=0
+set statuscolumn=
 set nowrap
 set norelativenumber
 set signcolumn=no

@@ -1,10 +1,9 @@
 return {
   "folke/flash.nvim",
-  ---@type Flash.Config
   opts = {},
   keys = {
     {
-      "ë",
+      "s",
       function()
         require("flash").jump()
       end,
@@ -12,23 +11,7 @@ return {
       desc = "Flash",
     },
     {
-      "<Cr>",
-      function()
-        require("flash").jump()
-      end,
-      mode = { "n", "x", "o" },
-      desc = "Flash",
-    },
-    {
-      "ß",
-      mode = { "n", "x", "o" },
-      function()
-        require("flash").treesitter()
-      end,
-      desc = "Flash Treesitter",
-    },
-    {
-      "<M-s>",
+      "S",
       function()
         require("flash").treesitter()
       end,
@@ -36,20 +19,27 @@ return {
       desc = "Flash Treesitter",
     },
     {
-      "R",
-      mode = { "o", "x" },
+      "r",
       function()
         require("flash").remote()
       end,
+      mode = "o",
       desc = "Remote Flash",
     },
-    -- { "<leader>T", function() require("flash").treesitter_search() end, mode = { "o", "x" }, desc = "Treesitter Search", },
     {
-      "<C-s>",
-      mode = { "c" },
+      "R",
+      function()
+        require("flash").treesitter_search()
+      end,
+      mode = { "o", "x" },
+      desc = "Treesitter Search",
+    },
+    {
+      "<c-s>",
       function()
         require("flash").toggle()
       end,
+      mode = { "c" },
       desc = "Toggle Flash Search",
     },
     {

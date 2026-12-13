@@ -209,7 +209,7 @@ return {
       function()
         Snacks.terminal("godired")
       end,
-      desc = "Gitu",
+      desc = "Go Dired",
     },
 
     {

@@ -5,38 +5,48 @@ local create_autocmd = vim.api.nvim_create_autocmd
 
 -- {{{ Options
 -- set.mouse = ""
+set.termguicolors = true
+
 set.number = true
 set.relativenumber = true
-set.breakindent = true
-set.termguicolors = true
-set.linebreak = true
+
+set.cursorlineopt = "screenline,number" -- Show cursor line per screen line
+set.cursorline = false
+-- Keeps default block for normal/command, vertical bar for insert, and sets 20% underline for visual
+set.guicursor = "n-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,v:hor20"
+
+-- set.breakindent = true
+-- set.linebreak = true
+set.wrap = false
+set.showbreak = "↪"
+
 set.undofile = true
 set.swapfile = false
+
 set.updatetime = 100
 set.timeoutlen = 400
+
 set.splitright = true
 set.splitbelow = true
+
 set.inccommand = "split"
-set.cursorline = false
+
 set.confirm = true
-set.wrap = false
+
 set.tabstop = 2 -- A TAB character looks like 4 spaces
 set.expandtab = true -- Pressing the TAB key will insert spaces instead of a TAB character
 set.softtabstop = 2 -- Number of spaces inserted instead of a TAB character
 set.shiftwidth = 2 -- Number of spaces inserted when indenting
-set.list = false
-set.showbreak = "↪"
 
+set.list = false
 set.listchars = {
   space = "·",
   tab = "› ",
-  -- tab = "^I",
 }
 -- Mini Max
 set.iskeyword = "@,48-57,192-255" -- -,_ work like separate words
 set.shortmess = "ICFOSWaco" -- Disable some built-in completion messages
 set.virtualedit = "block" -- Allow going past end of line in blockwise mode
-set.cursorlineopt = "screenline,number" -- Show cursor line per screen line
 set.keymodel = "startsel,stopsel"
 set.conceallevel = 0
 
@@ -97,15 +107,15 @@ end
 vim.o.titlestring = "%{v:lua.Fish.cwd_title()}"
 -- }}}
 
--- {{{ Autocomplete
--- -- [neovim native, built-in, lsp autocomplete · tomas vik](https://blog.viktomas.com/graph/neovim-native-built-in-lsp-autocomplete/)
+--- {{{ Autocomplete
+-- [neovim native, built-in, lsp autocomplete · tomas vik](https://blog.viktomas.com/graph/neovim-native-built-in-lsp-autocomplete/)
 -- prevent the built-in vim.lsp.completion autotrigger from selecting the first item
--- vim.o.autocomplete = false
--- set.completeopt = { "menuone", "popup" }
--- vim.o.complete = "o,.,b,spell"
--- set.wildmode= { "lastused", "full" }
--- vim.o.wildoptions="pum"
--- }}}
+vim.o.autocomplete = false
+set.completeopt = { "menuone", "popup" }
+vim.o.complete = "o,.,b,spell"
+set.wildmode= { "lastused", "full" }
+vim.o.wildoptions="pum"
+--- }}}
 
 -- {{{ grepprg
 -- better grep and find with ripgrep
@@ -160,55 +170,6 @@ end)
 -- end)
 -- }}}
 
--- {{{ foldtext
--- vim.o.foldmethod = "indent"
-
-vim.api.nvim_create_autocmd("FileType", {
-  callback = function(args)
-    -- NOTE: If the current foldmethod is not the default(which is 'manual'), then we overwrite the option
-    -- In this case when a plugin like fugitive do `set foldmethod=syntax`, it wont be overwrite by our autocmd
-    if vim.wo[0].foldmethod ~= "manual" then
-      return
-    end
-
-    -- pcall returns: success (boolean), parser (parser object or nil)
-    local ok, parser = pcall(vim.treesitter.get_parser, args.buf)
-
-    -- Check if pcall succeeded AND a valid parser was actually returned
-    if ok and parser then
-      -- Use treesitter folding
-      setl.foldmethod = "expr"
-      setl.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-    else
-      -- Fallback to indent-based folding
-      setl.foldmethod = "indent"
-      setl.foldexpr = "" -- clear foldexpr so it doesn't leak from previous buffers
-    end
-  end,
-})
-
-set.foldlevel = 99
--- set.foldtext = ""
-set.foldtext = "v:lua.require('Fish.foldtext').build_fold_text()"
-
--- vim.api.nvim_create_autocmd({ "UiEnter", "ColorScheme" }, { callback = function()Z
---     vim.api.nvim_set_hl(0, "Folded", { bg = vim.api.nvim_get_hl(0, { name = "Normal" }).bg })
---   end,
--- })
-
-local function set_hl_folded()
-  vim.api.nvim_set_hl(0, "Folded", { bg = "NONE" })
-end
-
-vim.api.nvim_create_autocmd({ "ColorScheme" }, {
-  callback = function()
-    set_hl_folded()
-  end,
-})
-
-set_hl_folded()
-
---- }}}
 
 -- {{{ statuscolumn
 set.foldcolumn = "1"
