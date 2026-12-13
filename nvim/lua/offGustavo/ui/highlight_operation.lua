@@ -1,53 +1,67 @@
--- TODO: Improve and fix this module
-vim.api.nvim_create_autocmd({ "UiEnter", "ColorScheme" }, {
-  pattern = "*",
-  callback = function()
-    vim.api.nvim_set_hl(0, "HighlightYank", { bg = vim.api.nvim_get_hl(0, { name = "DiffText" }).bg })
-    vim.api.nvim_set_hl(0, "HighlightYankSystem", { bg = vim.api.nvim_get_hl(0, { name = "DiffAdd" }).bg })
-    vim.api.nvim_set_hl(0, "HighlightCut", { bg = vim.api.nvim_get_hl(0, { name = "DiffDelete" }).bg })
-  end,
-})
+local group = vim.api.nvim_create_augroup("highlight_operation", { clear = true })
+local ns = vim.api.nvim_create_namespace("highlight_operation.pre_delete")
 
-vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
-  desc = "Highlight yanked or pasted text with different colors based on register",
-  group = Fish.augroup, -- TODO: change this to "highlight_operation"
-  callback = function()
-    local hl = vim.v.event.regname == "+" and "HighlightYankSystem" or "HighlightYank"
-    vim.hl.hl_op({ higroup = hl, timeout = 200 })
-  end,
-})
+local TIMEOUT = 200     -- yank/put highlight (ms)
+local DELETE_DELAY = 67 -- blocking pause before delete/change (ms)
 
-local ns = vim.api.nvim_create_namespace("pre_delete_hl")
-
-local function multicursor_active(buf)
-  -- The namespace may not exist until multicursor is first used,
-  -- so look it up on every call instead of caching it.
-  local mc_ns = vim.api.nvim_get_namespaces()["nvim.multicursor"]
-  if not mc_ns then
-    return false
+local function set_highlights()
+  local links = {
+    HighlightYank = "DiffText",
+    HighlightYankSystem = "DiffAdd",
+    HighlightCut = "DiffDelete",
+  }
+  for name, source in pairs(links) do
+    -- link = false resolves linked groups, otherwise bg can be nil
+    local bg = vim.api.nvim_get_hl(0, { name = source, link = false }).bg
+    vim.api.nvim_set_hl(0, name, { bg = bg })
   end
-  return #vim.api.nvim_buf_get_extmarks(buf, mc_ns, 0, -1, { limit = 1 }) > 0
 end
 
-vim.api.nvim_create_autocmd("TextYankPost", {
-  desc = "Highlight text about to be deleted",
-  group = vim.api.nvim_create_augroup("PreDeleteHighlight", { clear = true }),
+set_highlights() -- in case this module loads after UIEnter
+vim.api.nvim_create_autocmd({ "UIEnter", "ColorScheme" }, {
+  group = group,
+  callback = set_highlights,
+})
+
+local function multicursor_active(buf)
+  -- The namespace may not exist until multicursor is first used
+  local mc_ns = vim.api.nvim_get_namespaces()["nvim.multicursor"]
+  return mc_ns ~= nil
+    and #vim.api.nvim_buf_get_extmarks(buf, mc_ns, 0, -1, { limit = 1 }) > 0
+end
+
+local function flash_before_delete(buf, ev, higroup)
+  -- Don't slow down macros
+  if vim.fn.reg_executing() ~= "" or multicursor_active(buf) then
+    return
+  end
+
+  vim.hl.range(buf, ns, higroup, "'[", "']", {
+    regtype = ev.regtype,
+    inclusive = true,
+  })
+  vim.cmd.redraw()
+  -- Not vim.wait(): it processes scheduled callbacks while textlock is active
+  vim.uv.sleep(DELETE_DELAY)
+  vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
+end
+
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
+  group = group,
+  desc = "Highlight yanked, pasted or deleted text",
   callback = function(args)
     local ev = vim.v.event
-    if ev.operator ~= "d" and ev.operator ~= "c" then
-      return
-    end
-    if multicursor_active(args.buf) then
-      return
-    end
+    local system = ev.regname == "+"
+    local removing = args.event == "TextYankPost"
+      and (ev.operator == "d" or ev.operator == "c")
 
-    local hl = ev.regname == "+" and "HighlightYankSystem" or "HighlightCut"
-    vim.hl.range(0, ns, hl, "'[", "']", {
-      regtype = ev.regtype:sub(1, 1),
-      inclusive = true,
-    })
-    vim.cmd.redraw()
-    vim.wait(67)
-    vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+    if removing then
+      flash_before_delete(args.buf, ev, system and "HighlightYankSystem" or "HighlightCut")
+    else
+      vim.hl.hl_op({
+        higroup = system and "HighlightYankSystem" or "HighlightYank",
+        timeout = TIMEOUT,
+      })
+    end
   end,
 })

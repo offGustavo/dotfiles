@@ -8,7 +8,20 @@
 ** TODO Fix mini.clue bug, and report this bug                          :bug:
 [[file:./lua/extern/general/mini.lua:: -- local miniclue = require("mini.clue")]]
 
-* TODO Remove mason/mason-lspconfig and nvim-lspconfig
+* TODO Refactor all intern plugins to use =vim.g.config_var= :intern:plugins:refactor:
+  + [[file:init.lua::-- TODO: Move this files to]]
+  + [[file:./lua/offGustavo/TabTerm/init.lua:: -- TODO: Make TabTerm use vim.g.tabterm to config]]
+** TODO Remake the TabTerm Plugin
+  + [[file:./lua/offGustavo/Yazi/init.lua]]
+** DONE Make a Dired implementation for neovim                        :dired:
+  + [[https://github.com/offGustavo/dired.lua][offGustavo/dired.lua]]
+  + [[https://github.com/offGustavo/godired][offGustavo/godired]]
+
+
+
+
+
+* DONE Remove mason/mason-lspconfig and nvim-lspconfig
 * DONE Remove mason/mason-lspconfig and nvim-lspconfig
 * DONE Change this keymaps to user <leader>r
 + [[file:./lua/config/keymaps.lua::-- -- {{{ Substitute]]
@@ -21,20 +34,21 @@
 * DONE define conceallevel
   + [[file:./lua/config/options.lua:: conceallevel]]
 
-* TODO Refactor all intern plugins to use =vim.g.config_var= :intern:plugins:refactor:
-  + [[file:init.lua::-- TODO: Move this files to]]
-  + [[file:./lua/offGustavo/TabTerm/init.lua:: -- TODO: Make TabTerm use vim.g.tabterm to config]]
-** TODO Remake the TabTerm Plugin
-  + [[file:./lua/offGustavo/Yazi/init.lua]]
-** DONE Make a Dired implementation for neovim                        :dired:
-  + [[https://github.com/offGustavo/dired.lua][offGustavo/dired.lua]]
-  + [[https://github.com/offGustavo/godired][offGustavo/godired]]
-
 * DONE Usar a notação antiga para garantir compatibilidade
 [2026-12-08 Tue]
 [[file:~/dotfiles/nvim/lua/config/options/init.lua::vim.o.findfunc = require("functions.find_files")]]
 * DONE Remover todas as compatibilidade 0.13~0.12
-* TODO  Improve and fix this module
-+ [[file:~/.config/nvim/lua/offGustavo/ui/highlight_operation.lua:: -- TODO: Improve and fix this module]]
+* DONE Improve and fix this module
+  Sometimes this errors occur when you make a operation
+    #+BEGIN_SRC log
+      Error in TextYankPost Autocommands for "*":
+      vim.schedule callback: ...0.13.0/share/nvim/runtime/lua/vim/_core/ui2/messages.lua:100: E565: Not allowed to change text or change window
+      stack traceback:
+        [C]: in function 'nvim_buf_set_text' ...0.13.0/share/nvim/runtime/lua/vim/_core/ui2/messages.lua:100: in function 'fn'
+        [string "vim/_core/editor"]:655: in function <[string "vim/_core/editor"]:650>
+        [C]: in function 'loop_poll'
+        [string "vim/_core/editor"]:178: in function 'wait'
+        ...o/.config/nvim/lua/offGustavo/ui/highlight_operation.lua:55: in function <...o/.config/nvim/lua/offGustavo/ui/highlight_operation.lua:40>
+    #+END_SRC
 * DONE Add bigfile module
 * DONE Add Dashboard module
