@@ -39,7 +39,8 @@ M.config = {
 	show_hidden = true,
 	group_dirs = true,
 	sort = "name", -- "name" | "time"
-	hijack_netrw = true, -- `nvim some/dir` and `:e some/dir` open Dired
+-- TASK(20261214-003612): Make this hijack nvim_dir
+	hijack_netrw = true, -- `nvim some/dir` and `:e some/dir` open Dired 
 	keys = {
 		["<CR>"] = "visit",
 		f = "visit",
@@ -865,21 +866,8 @@ A.yank_path = function(buf)
 	yank(buf, true)
 end
 
--- FIXME: When the dired buffer is the last window it wont close
 A.quit = function(buf)
-	if #api.nvim_tabpage_list_wins(0) > 1 then
-		api.nvim_win_close(0, false)
-	else
-		local alt = fn.bufnr("#")
-		if alt > 0 and alt ~= buf and api.nvim_buf_is_valid(alt) then
-			api.nvim_set_current_buf(alt)
-		else
-			vim.cmd("enew")
-		end
-	end
-	if api.nvim_buf_is_valid(buf) and fn.bufwinid(buf) == -1 then
-		pcall(api.nvim_buf_delete, buf, { force = true })
-	end
+	api.nvim_buf_delete(buf or 0, { force = true })
 end
 
 ---------------------------------------------------------------------------
@@ -1049,6 +1037,7 @@ local function new_buffer(dir, name)
 	bo.bufhidden = "hide"
 	bo.filetype = "dired"
 	bo.modifiable = false
+	bo.foldmethod = "syntax" -- HACK: Disable foldmethod for dired buffers
 
 	map_normal(buf)
 
@@ -1118,72 +1107,6 @@ function M.jump()
 	end
 	M.open(fs.dirname(file), fs.basename(file))
 end
-
--- local keys = {
--- 	vi = {
--- 		["<CR>"] = "visit",
--- 		f = "visit",
--- 		o = "visit_other",
--- 		["^"] = "up",
--- 		["-"] = "up",
--- 		gr = "revert",
--- 		s = "sort",
--- 		gh = "hidden",
--- 		m = "mark",
--- 		u = "unmark",
--- 		U = "unmark_all",
--- 		t = "toggle_marks",
--- 		d = "flag",
--- 		x = "execute",
--- 		["%m"] = "mark_regex",
--- 		["%d"] = "flag_regex",
--- 		D = "delete",
--- 		R = "move",
--- 		C = "copy",
--- 		["+"] = "mkdir",
--- 		N = "touch",
--- 		["="] = "chmod",
--- 		["!"] = "shell",
--- 		X = "open_external",
--- 		yy = "yank_name",
--- 		Y = "yank_path",
--- 		q = "quit",
--- 		["<C-x><C-q>"] = "wdired",
--- 		gW = "wdired",
--- 		i = "wdired",
--- 	},
--- 	default = {
--- 		["<CR>"] = "visit",
--- 		f = "visit",
--- 		o = "visit_other",
--- 		["^"] = "up",
--- 		["-"] = "up",
--- 		gr = "revert",
--- 		s = "sort",
--- 		gh = "hidden",
--- 		m = "mark",
--- 		u = "unmark",
--- 		U = "unmark_all",
--- 		t = "toggle_marks",
--- 		d = "flag",
--- 		x = "execute",
--- 		["%m"] = "mark_regex",
--- 		["%d"] = "flag_regex",
--- 		D = "delete",
--- 		R = "move",
--- 		C = "copy",
--- 		["+"] = "mkdir",
--- 		N = "touch",
--- 		["="] = "chmod",
--- 		M = "chmod",
--- 		["!"] = "shell",
--- 		X = "open_external",
--- 		yy = "yank_name",
--- 		Y = "yank_path",
--- 		q = "quit",
--- 		["<C-x><C-q>"] = "wdired",
--- 	},
--- }
 
 -- TASK(20261116-220152): Move this to plugin/
 function M.setup(opts)
