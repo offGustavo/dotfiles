@@ -514,7 +514,7 @@ in
     gcc
     gnumake
     cmake
-    # emacs
+    emacs
     # emacs-pgtk
     # texlive
     kanata
