@@ -39,8 +39,8 @@ M.config = {
 	show_hidden = true,
 	group_dirs = true,
 	sort = "name", -- "name" | "time"
--- TASK(20261214-003612): Make this hijack nvim_dir
-	hijack_netrw = true, -- `nvim some/dir` and `:e some/dir` open Dired 
+	-- TASK(20261214-003612): Make this hijack nvim_dir
+	hijack_netrw = true, -- `nvim some/dir` and `:e some/dir` open Dired
 	keys = {
 		["<CR>"] = "visit",
 		f = "visit",
@@ -1037,7 +1037,6 @@ local function new_buffer(dir, name)
 	bo.bufhidden = "hide"
 	bo.filetype = "dired"
 	bo.modifiable = false
-	bo.foldmethod = "syntax" -- HACK: Disable foldmethod for dired buffers
 
 	map_normal(buf)
 
@@ -1049,7 +1048,8 @@ local function new_buffer(dir, name)
 			if not states[buf].wdired then
 				render(buf)
 			end -- auto-revert when re-entering
-			vim.wo.cursorline, vim.wo.wrap = true, false
+			vim.wo.cursorline = true
+			vim.wo.wrap = false
 		end,
 	})
 	api.nvim_create_autocmd("BufWriteCmd", {
@@ -1087,6 +1087,11 @@ function M.open(dir, name)
 	local buf = find_buf(bname) or new_buffer(dir, bname)
 	local was_current = api.nvim_get_current_buf() == buf
 	api.nvim_set_current_buf(buf) -- BufEnter renders
+
+	-- HACK: Disable foldmethod for dired buffers
+	local win = api.nvim_get_current_win()
+	vim.wo[win].foldmethod = "syntax"
+
 	if was_current then
 		render(buf)
 	end
