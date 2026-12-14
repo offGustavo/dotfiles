@@ -21,12 +21,12 @@ local config = {
   max_line_len = 1000, -- only the start of huge (minified) lines is scanned
   max_parse_bytes = 1024 * 1024, -- don't start a treesitter parse above this
   styles = {
-    fix = { text_hl = "TodoFix", sign_hl = "TodoSignFix", ref = "DiagnosticError", icon = "" },
-    hack = { text_hl = "TodoHack", sign_hl = "TodoSignHack", ref = "DiagnosticWarn", icon = "" },
-    note = { text_hl = "TodoNote", sign_hl = "TodoSignNote", ref = "DiagnosticHint", icon = "" },
-    perf = { text_hl = "TodoPerf", sign_hl = "TodoSignPerf", ref = "DiagnosticOk", icon = "" },
-    todo = { text_hl = "TodoTodo", sign_hl = "TodoSignTodo", ref = "DiagnosticInfo", icon = "" },
-    task = { text_hl = "TodoTask", sign_hl = "TodoSignTask", ref = "Boolean", icon = "" },
+    fix = { text_hl = "TodoFix", sign_hl = "TodoSignFix", ref = "DiagnosticError", icon = "" },
+    hack = { text_hl = "TodoHack", sign_hl = "TodoSignHack", ref = "DiagnosticWarn", icon = "" },
+    note = { text_hl = "TodoNote", sign_hl = "TodoSignNote", ref = "DiagnosticHint", icon = "" },
+    perf = { text_hl = "TodoPerf", sign_hl = "TodoSignPerf", ref = "DiagnosticOk", icon = "" },
+    todo = { text_hl = "TodoTodo", sign_hl = "TodoSignTodo", ref = "DiagnosticInfo", icon = "" },
+    task = { text_hl = "TodoTask", sign_hl = "TodoSignTask", ref = "Boolean", icon = "" },
   },
   -- keywords must be uppercase letters only, at least 3 of them
   keywords = {
