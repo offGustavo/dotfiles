@@ -400,6 +400,39 @@ clientkeys = gears.table.join(
 	end, { description = "(un)maximize horizontally", group = "client" })
 )
 
+clientkeys = gears.table.join(
+	awful.key({ modkey, "Shift" }, "s", function()
+		awful.spawn("flameshot gui")
+	end, { description = "Screenshot", group = "screenshot" }),
+	-- Volume control with wpctl (PipeWire)
+	awful.key({}, "XF86AudioRaiseVolume", function()
+		awful.spawn("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+")
+	end, { description = "increase volume", group = "audio" }),
+
+	awful.key({}, "XF86AudioLowerVolume", function()
+		awful.spawn("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")
+	end, { description = "decrease volume", group = "audio" }),
+
+	awful.key({}, "XF86AudioMute", function()
+		awful.spawn("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
+	end, { description = "toggle mute", group = "audio" }),
+
+	awful.key({}, "XF86AudioMicMute", function()
+		awful.spawn("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")
+	end, { description = "toggle mic mute", group = "audio" }),
+
+	awful.key({}, "XF86AudioNext", function()
+		awful.spawn("playerctl next")
+	end, { description = "player next", group = "audio" }),
+
+	awful.key({}, "XF86AudioPrev", function()
+		awful.spawn("playerctl previous")
+	end, { description = "player previous", group = "audio" }),
+	awful.key({}, "XF87AudioPlay", function()
+		awful.spawn("playerctl play-pause")
+	end, { description = "player play-pause", group = "audio" })
+)
+
 -- Bind all key numbers to tags.
 -- Be careful: we use keycodes to make it work on any keyboard layout.
 -- This should map on the top row of your keyboard, usually 1 to 9.
