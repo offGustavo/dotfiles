@@ -24,7 +24,7 @@
 ---   X       open with system app        yy  yank name         Y  yank full path
 ---   <C-x><C-q> / gW   wdired: edit names like text, :w or <C-c><C-c> applies,
 ---                     <C-c><C-k> aborts. Names may contain "/" to move files.
----   q       quit
+---   gq      quit
 --- Marks/flags apply to the visual selection too. R/C/D act on '*' marks if any,
 --- otherwise on the file under the cursor (or the visual range).
 
