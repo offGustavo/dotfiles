@@ -1,7 +1,7 @@
 return {
   "https://github.com/stevearc/conform.nvim",
   lazy = true,
-  event = "BufReadPost",
+  -- event = "BufReadPost",
   opts = {
     -- Define your formatters
     formatters_by_ft = {
