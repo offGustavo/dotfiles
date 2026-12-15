@@ -55,8 +55,7 @@ vim.schedule(function()
   require "offGustavo.Lazygit"
   require "offGustavo.TabTerm"
   require "offGustavo.Yazi"
-  require "offGustavo.sneak".setup()
-  require "magit".setup()
+  -- require "offGustavo.sneak".setup()
   require "offGustavo.Compile"
 end)
 require "offGustavo.dashboard".setup()
@@ -67,11 +66,6 @@ vim.api.nvim_create_autocmd("BufEnter", {
   end,
 })
 
-require("offGustavo.cuik")
-vim.g.loaded_netrw = true
-vim.g.loaded_nvim_dir_plugin = true
-require("dired").setup()
-require("minibuf").setup({ style = "ivy", max_height = 5, ui_select = true })
 require("kitty-remote").setup()
 vim.cmd.colorscheme("nord")
 
@@ -155,7 +149,7 @@ require "config.lazy".add({
   -- { import = "plugins.editor.explorer.oil" },
   -- { import = "plugins.editor.explorer.yazi" },
   -- { import = "plugins.editor.explorer.vim-dirvish" },
-  -- { import = "plugins.editor.explorer.dired" },
+  { import = "plugins.editor.explorer.dired" },
 
   -- Picker
   -- { import = "plugins.editor.picker.fzf-lua" },
@@ -166,15 +160,16 @@ require "config.lazy".add({
   -- { import = "plugins.editor.picker.refer" },
 
   -- Git
-  -- { import = "plugins.editor.fugitive" },
+  { import = "plugins.editor.fugitive" },
   -- { import = "plugins.editor.neogit" },
-  -- { import = "plugins.editor.magit" },
+  { import = "plugins.editor.magit" },
 
   -- Quickfix
   { import = "plugins.editor.quicker" },
   -- { import = "plugins.editor.quilt" },
   -- { import = "plugins.util.compile-mode" },
-  -- { import = "plugins.util.cuik" },
+  { import = "plugins.util.cuik" },
+  -- { "https://github.com/tpope/vim-dispatch", lazy = false },
 
   -- -- LSP
   -- { import = "plugins.coding.nvim-lspconfig" },

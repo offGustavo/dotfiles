@@ -1,6 +1,6 @@
 return {
-  -- "offGustavo/cuik.vim",
-  dir = "~/Projects/cuik.vim/",
+  "offGustavo/cuik.vim",
+  dev = true,
   -- enabled = vim.fn.has('win32') ~= 1,
   lazy = true,
   cmd = "CuikCompile",

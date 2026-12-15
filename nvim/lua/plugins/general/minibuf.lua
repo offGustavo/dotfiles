@@ -1,10 +1,12 @@
 return {
-  dir = "~/Projects/minibuf.lua/",
-  lazy = false,
+  "offGustavo/minibuf.lua/",
+  dev = true,
+  lazy = true,
+  event = { "VeryLazy", "CmdlineEnter" },
   config = function()
     -- vim.o.cmdheight = 0
     require("minibuf").setup({
-      style = "ivy",
+      style = "vertico",
       max_height = 5,
       ui_select = true,
     })

@@ -1,17 +1,18 @@
-if vim.fn.has("win32") == 1 then
-  vim.cmd [[
-  packadd netrw
-  nmap <M-e> :Ex<CR>
-  nmap - :Ex<CR>
-  nmap <leader>fd :.<CR>
-  ]]
-  return {}
-  -- }}}
-end
+-- if vim.fn.has("win32") == 1 then
+--   vim.cmd [[
+--   packadd netrw
+--   nmap <M-e> :Ex<CR>
+--   nmap - :Ex<CR>
+--   nmap <leader>fd :.<CR>
+--   ]]
+--   return {}
+--   -- }}}
+-- end
 
 return {
-  -- "https://github.com/offGustavo/dired.lua",
-  dir = "~/Projects/dired.lua/",
+  -- dir = "~/Projects/dired.lua/",
+  "https://github.com/offGustavo/dired.lua",
+  dev = true,
   lazy = true,
   ft = "directory",
   cmd = { "Dired", "DiredJump" },

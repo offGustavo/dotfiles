@@ -1,5 +1,7 @@
 return {
-  dir = "~/Projects/magit.nvim/",
-  lazy = false,
+  "offGustavo/magit.nvim",
+  dev = true,
+  lazy = true,
+  cmd = "Magit",
   opts = {},
 }
