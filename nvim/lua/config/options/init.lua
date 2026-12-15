@@ -183,8 +183,22 @@ set.fillchars = {
   foldinner = " ",
 }
 
-set.statuscolumn = "%s%l %C "
--- setg.statuscolumn = "%!v:lua.require('functions.statuscolumn').build()"
+-- setg.statuscolumn = "%s%l %C "
+setg.statuscolumn = "%!v:lua.require('functions.statuscolumn').build()"
+vim.cmd[[
+		" Line number with bar separator and click handlers:
+		"set statuscolumn=%@SignCb@%s%=%T%@NumCb@%l│%T
+
+		" Line numbers in hexadecimal for non wrapped part of lines:
+		"let &stc='%=%{v:virtnum>0?"":printf("%x",v:lnum)} '
+
+		" Human readable line numbers with thousands separator:
+		"let &stc='%{substitute(v:lnum,"\\d\\zs\\ze\\' . '%(\\d\\d\\d\\)\\+$",",","g")}'
+
+		" Both relative and absolute line numbers with different
+		" highlighting for odd and even relative numbers:
+		"let &stc='%#NonText#%{&nu?v:lnum:""}'.'%=%{&rnu&&(v:lnum%2)?"\ ".v:relnum:""}' . '%#LineNr#%{&rnu&&!(v:lnum%2)?"\ ".v:relnum:""}'
+]]
 -- }}}
 
 -- {{{ statusline
