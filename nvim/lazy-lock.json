@@ -8,7 +8,6 @@
   "mini.nvim": { "branch": "main", "commit": "5de9ae29a88d8ef668b70752aefa31af37dbc281" },
   "neogit": { "branch": "master", "commit": "d2e984a303db33cf8575201b6a96e29bf757bbcf" },
   "nvim-treesitter": { "branch": "main", "commit": "194492ac65136f5ad94e1815624cc8c2c59851c1" },
-  "oil.nvim": { "branch": "master", "commit": "4111fbea7a68b1f64527f3e531f78be895b286ee" },
   "org.nvim": { "branch": "main", "commit": "fe91adbe8e06f689d94e7d2a4fac05c1ef691d16" },
   "plenary.nvim": { "branch": "master", "commit": "74b06c6c75e4eeb3108ec01852001636d85a932b" },
   "quicker.nvim": { "branch": "master", "commit": "1f2d24cba52d2cd6ab48a99a8a62df7e67a9cb69" }

@@ -1,5 +1,5 @@
 return {
-  "offGustavo/minibuf.lua/",
+  "offGustavo/minibuf.lua",
   dev = true,
   lazy = true,
   event = { "VeryLazy", "CmdlineEnter" },
