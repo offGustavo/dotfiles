@@ -61,7 +61,7 @@ end)
 require "offGustavo.dashboard".setup()
 vim.api.nvim_create_autocmd("BufEnter", {
   callback = function()
-    require "offGustavo.ui.comment-todo"
+    -- require "offGustavo.ui.comment-todo"
     require "offGustavo.ui.highlight_operation"
   end,
 })
@@ -133,9 +133,9 @@ require "config.lazy".add({
   -- { import = "astronvim.community" },
 
   -- General
-  { import = "plugins.general.mini" },
-  -- { import = "plugins.general.snacks.util" },
-  { import = "plugins.general.minibuf" },
+  { import = "plugins.mini.init" },
+  -- { import = "plugins.snacks.init" },
+  { import = "plugins.minibuf" },
 
   -- Theme
   -- { import = "plugins.themes.omni" },
@@ -150,19 +150,22 @@ require "config.lazy".add({
   -- { import = "plugins.editor.explorer.yazi" },
   -- { import = "plugins.editor.explorer.vim-dirvish" },
   { import = "plugins.editor.explorer.dired" },
+  -- { import = "plugins.mini.files" },
 
   -- Picker
   -- { import = "plugins.editor.picker.fzf-lua" },
   -- { import = "plugins.editor.picker.fzf-vim" },
   -- { import = "plugins.editor.picker.telescope" },
-  -- { import = "plugins.general.snacks.picker" },
+  -- { import = "plugins.snacks.picker" },
   -- { import = "plugins.editor.picker.minibuffer" },
   -- { import = "plugins.editor.picker.refer" },
 
   -- Git
-  { import = "plugins.editor.fugitive" },
-  -- { import = "plugins.editor.neogit" },
-  { import = "plugins.editor.magit" },
+  -- { import = "plugins.editor.fugitive" },
+  { import = "plugins.editor.neogit" },
+  -- { import = "plugins.editor.magit" },
+  { import = "plugins.mini.git" },
+  { import = "plugins.mini.diff" },
 
   -- Quickfix
   { import = "plugins.editor.quicker" },
@@ -182,6 +185,7 @@ require "config.lazy".add({
 
   -- Format
   { import = "plugins.coding.conform" },
+  { import = "plugins.mini.align" },
 
   -- Completion
   { import = "plugins.coding.blink" },
@@ -200,6 +204,7 @@ require "config.lazy".add({
   -- { import = "plugins.util.tatr" },
 
   -- Typing
+  -- { import = "plugins.mini.surround" },
   -- { import = "plugins.util.typr" },
 
   -- Sessions
@@ -215,10 +220,15 @@ require "config.lazy".add({
   -- { import = "plugins.ui.helpview" },
   -- { import = "plugins.util.md-agenda" },
 
-  -- UI
+  -- Which key
   -- { import = "plugins.ui.which-key" },
-  -- { import = "plugins.ui.menu" },
+  -- { import = "plugins.mini.clue" },
+
   -- { import = "plugins.ui.nvim-colorizer" },
+  { import = "plugins.mini.hipatterns" },
+
+  -- UI
+  -- { import = "plugins.ui.menu" },
   -- { import = "plugins.ui.todo-comments" },
   -- { import = "plugins.ui.baleia" },
   -- { import = "plugins.ui.nvchad-ui" },
