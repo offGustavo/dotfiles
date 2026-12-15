@@ -3,9 +3,10 @@
   "conform.nvim": { "branch": "master", "commit": "d016443b1275c990cb7b278777e1129ee403191f" },
   "friendly-snippets": { "branch": "main", "commit": "7a1c9f7897a4eb078b157a04c7af81e5869215b1" },
   "lazy.nvim": { "branch": "main", "commit": "306a05526ada86a7b30af95c5cc81ffba93fef97" },
-  "mini.nvim": { "branch": "main", "commit": "074335cd1d1877d67b4458c3b6a149bb606bfe75" },
+  "mini.nvim": { "branch": "main", "commit": "5de9ae29a88d8ef668b70752aefa31af37dbc281" },
   "nvim-treesitter": { "branch": "main", "commit": "194492ac65136f5ad94e1815624cc8c2c59851c1" },
-  "org.nvim": { "branch": "main", "commit": "5e5fbe15dc4924b1f0b407f79d8598bab2d3ce70" },
+  "org.nvim": { "branch": "main", "commit": "fe91adbe8e06f689d94e7d2a4fac05c1ef691d16" },
   "quicker.nvim": { "branch": "master", "commit": "1f2d24cba52d2cd6ab48a99a8a62df7e67a9cb69" },
-  "snacks.nvim": { "branch": "main", "commit": "c3c86b1f7bd0b5da81f04d6a36b137ae50f2f44e" }
+  "snacks.nvim": { "branch": "main", "commit": "c3c86b1f7bd0b5da81f04d6a36b137ae50f2f44e" },
+  "vim-fugitive": { "branch": "master", "commit": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0" }
 }
