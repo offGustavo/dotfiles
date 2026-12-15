@@ -73,7 +73,6 @@ vim.g.loaded_nvim_dir_plugin = true
 require("dired").setup()
 require("minibuf").setup({ style = "ivy", max_height = 5, ui_select = true })
 require("kitty-remote").setup()
-require("offGustavo.bigfile").setup()
 vim.cmd.colorscheme("nord")
 
 if os.getenv("SCROLL_MODE") then
