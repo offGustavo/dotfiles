@@ -98,7 +98,7 @@ function M.build()
     num = ""
   end
   local lnum_str = string.format("%%=%s ", num)
-  return left .. lnum_str .. "%@v:lua.require'Fish.statuscolumn'.click_fold@" .. right .. "%T"
+  return left .. lnum_str .. "%@v:lua.require'functions.statuscolumn'.click_fold@" .. right .. "%T"
 end
 
 return M
