@@ -16,7 +16,7 @@ return {
   lazy = true,
   ft = "directory",
   cmd = { "Dired", "DiredJump" },
-  enabled = vim.fn.has("win32") ~= 1,
+  -- enabled = vim.fn.has("win32") ~= 1,
   opts = {},
   init = function()
     vim.g.loaded_netrw = true
