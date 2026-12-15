@@ -143,7 +143,7 @@ if !has('nvim')
 endif
 set mouse=a keymodel=startsel,stopsel
 set laststatus=2 
-set shiftwidth=2 softtabstop=2 expandtab
+set tabstop=2 shiftwidth=2 softtabstop=2 expandtab
 set signcolumn=yes foldcolumn=1 
 set foldlevel=99
 if has('nvim')
