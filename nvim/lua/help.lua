@@ -59,8 +59,14 @@ local function inspect_key()
   if leader and leader ~= "" then
     local leader_not = vim.fn.keytrans(leader)
     if vim.startswith(notation, leader_not) then
-      table.insert(lines, "  (Hint: matches mapleader -> " .. notation:gsub("^" .. vim.pesc(leader_not), "<leader>") .. ")")
-      table.insert(lines, "  (Hint: matches mapleader -> " .. notation:gsub("^" .. vim.pesc(leader_not), "<Leader>") .. ")")
+      table.insert(
+        lines,
+        "  (Hint: matches mapleader -> " .. notation:gsub("^" .. vim.pesc(leader_not), "<leader>") .. ")"
+      )
+      table.insert(
+        lines,
+        "  (Hint: matches mapleader -> " .. notation:gsub("^" .. vim.pesc(leader_not), "<Leader>") .. ")"
+      )
     end
   end
 

@@ -57,6 +57,8 @@ vim.keymap.set("n", "<leader>fc", ":e <C-r>=stdpath('config')<Cr>/", { desc = "C
 vim.keymap.set("n", "<C-h>h", ":help<Space>", { desc = "Help" })
 vim.keymap.set("n", { "<leader>,", "<M-b>" }, ":b<Space>", { desc = "Find File" })
 vim.keymap.set("n", "<M-x>", ":lua<Space>", { desc = "Lua" })
+vim.keymap.set("n", "<leader>uC", ":colorscheme<Space>", { desc = "Colors" })
+
 
 -- vim.keymap.set("n", "<leader>.", function()
 --   local buf_path = vim.api.nvim_buf_get_name(0)
@@ -147,6 +149,12 @@ end, {
 
 --- }}}
 
+
+vim.keymap.set("n", "<C-j>", vim.cmd.cnext)
+vim.keymap.set("n", "<C-k>", vim.cmd.cprevious)
+vim.keymap.set("n", "<M-j>", vim.cmd.lnext)
+vim.keymap.set("n", "<M-k>", vim.cmd.lprevious)
+
 map {
   -- {{{ Buffer
   { "<leader>ba", ":b #<Cr>", desc = "Alternative Buffer" },
@@ -180,26 +188,26 @@ map {
     desc = "Duplicate line",
   },
   {
-    "<M-j>",
+    "<M-S-N>",
     ":m +1<CR>==",
     silent = true,
     desc = "Move line down",
   },
   {
-    "<M-k>",
+    "<M-S-P>",
     ":m -2<CR>==",
     silent = true,
     desc = "Move line up",
   },
   {
-    "<M-j>",
+    "<M-S-N>",
     ":m '>+1<CR>gv=gv",
     mode = "x",
     silent = true,
     desc = "Move down",
   },
   {
-    "<M-k>",
+    "<M-S-P>",
     ":m '<-2<CR>gv=gv",
     mode = "x",
     silent = true,

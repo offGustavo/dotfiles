@@ -76,7 +76,7 @@ amenu PopUp.Exit <Cmd>qa!<CR>
 --- -- Fallback to classic Vim syntax only
 --- Fish.highlight_state = false
 --- ```
-Fish.highlight_state = true
+Fish.highlight_state = false
 require "config.syntax_highlight"
 
 -- {{{ Windows

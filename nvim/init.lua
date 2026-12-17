@@ -6,7 +6,7 @@
 vim.o.modeline = true
 vim.o.exrc = false
 
--- {{{ Global Things
+-- Global Things
 -- PERF:
 vim.loader.enable()
 
@@ -22,11 +22,7 @@ let g:maplocalleader = "\<C-c>"
 ]]
 -- }}}
 
--- }}}
-
 -- {{{ Config
--- WARN: When the SCROLL_MODE env var is set the config stop here
-
 require "config.options"
 require "config.options.ui2"
 require "config.options.fold"
@@ -39,36 +35,7 @@ require "config.keymaps.emacs"
 require "config.clipboard"
 require "config.windows"
 
-if vim.g.neovide then
-  require "config.neovide"
-end
-
--- }}}
-
--- {{{ Local Plugins
--- TODO: Move this files to
--- [ ] Setup    -> config.options
--- [ ] Autocmds -> config.autocmds
--- [ ] Keymaps  -> config.keymaps
-vim.schedule(function()
-  require "offGustavo.espeto"
-  require "offGustavo.Lazygit"
-  require "offGustavo.TabTerm"
-  require "offGustavo.Yazi"
-  -- require "offGustavo.sneak".setup()
-  require "offGustavo.Compile"
-end)
-require "offGustavo.dashboard".setup()
-vim.api.nvim_create_autocmd("BufEnter", {
-  callback = function()
-    require "offGustavo.ui.comment-todo"
-    require "offGustavo.ui.highlight_operation"
-  end,
-})
-
-require("kitty-remote").setup()
-vim.cmd.colorscheme("nord")
-
+-- WARN: When the SCROLL_MODE env var is set the config stop here
 if os.getenv("SCROLL_MODE") then
   local source = require("functions.source")
   source "kitty"
@@ -84,6 +51,37 @@ if os.getenv("SCROLL_MODE") then
   })
   return
 end
+
+if vim.g.neovide then
+  require "config.neovide"
+end
+
+-- }}}
+
+-- {{{ Local Plugins
+-- TODO: Move this files to
+-- [ ] Setup    -> config.options
+-- [ ] Autocmds -> config.autocmds
+-- [ ] Keymaps  -> config.keymaps
+vim.schedule(function()
+  require "offGustavo.espeto"
+  require "offGustavo.TabTerm"
+  require "compile".setup({ commands = true })
+  -- require "offGustavo.sneak".setup()
+  -- require "offGustavo.Lazygit"
+  -- require "offGustavo.Yazi"
+end)
+require "offGustavo.dashboard".setup()
+vim.api.nvim_create_autocmd("BufEnter", {
+  callback = function()
+    require "offGustavo.ui.comment-todo"
+    require "offGustavo.ui.highlight_operation"
+  end,
+})
+
+require("kitty-remote").setup()
+-- vim.cmd.colorscheme("nord-vim")
+
 -- }}}
 
 -- require"pack"
@@ -139,7 +137,7 @@ require "config.lazy".add({
 
   -- Theme
   -- { import = "plugins.themes.omni" },
-  -- { import = "plugins.themes.tokyonight" },
+  { import = "plugins.themes.tokyonight" },
   -- { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
@@ -161,11 +159,11 @@ require "config.lazy".add({
   -- { import = "plugins.editor.picker.refer" },
 
   -- Git
-  -- { import = "plugins.editor.fugitive" },
-  { import = "plugins.editor.neogit" },
+  { import = "plugins.editor.fugitive" },
+  -- { import = "plugins.editor.neogit" },
   -- { import = "plugins.editor.magit" },
-  { import = "plugins.mini.git" },
-  { import = "plugins.mini.diff" },
+  -- { import = "plugins.mini.git" },
+  -- { import = "plugins.mini.diff" },
 
   -- Quickfix
   { import = "plugins.editor.quicker" },
@@ -174,7 +172,7 @@ require "config.lazy".add({
   { import = "plugins.util.cuik" },
   -- { "https://github.com/tpope/vim-dispatch", lazy = false },
 
-  -- -- LSP
+  -- LSP
   -- { import = "plugins.coding.nvim-lspconfig" },
   -- { import = "plugins.coding.mason" },
   -- { import = "plugins.coding.mason-lspconfig" },
@@ -184,7 +182,7 @@ require "config.lazy".add({
   -- { import = "plugins.coding.nvim-treesitter-textobjects" },
 
   -- Format
-  { import = "plugins.coding.conform" },
+  -- { import = "plugins.coding.conform" },
   { import = "plugins.mini.align" },
 
   -- Completion
@@ -221,7 +219,7 @@ require "config.lazy".add({
   -- { import = "plugins.util.md-agenda" },
 
   -- Which key
-  -- { import = "plugins.ui.which-key" },
+  { import = "plugins.ui.which-key" },
   -- { import = "plugins.mini.clue" },
 
   -- { import = "plugins.ui.nvim-colorizer" },

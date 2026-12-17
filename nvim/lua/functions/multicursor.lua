@@ -329,15 +329,6 @@ MultiCursor.actions.search = function(pattern, range, _cursor)
   end
 end
 
-MultiCursor.actions.expand_all = function()
-  local in_visual = get_visual() ~= nil
-  local pattern = expand_search(true) -- read before leaving visual mode
-  if in_visual then
-    vim.cmd("norm! " .. vim.keycode("<Esc>"))
-  end
-  vim.cmd("norm! zq/" .. pattern .. "\r")
-end
-
 -- NOTE: Range search: `<key>ip` creates cursors at pattern matches in the paragraph
 MultiCursor.actions.search_operator = function()
   local cursor = vim.pos.cursor()

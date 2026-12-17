@@ -1,5 +1,6 @@
 return {
   "nvim-mini/mini.nvim",
+  lazy = false,
   event = "VeryLazy",
 
   -- Declare only here: these lists are appended, not merged by index
@@ -24,12 +25,12 @@ return {
     local reserved = { init_hooks = true, config_hooks = true }
     for name, module_opts in pairs(opts) do
       if not reserved[name] and module_opts ~= false then
-        vim.api.nvim_create_autocmd("User", {
-          pattern = "VeryLazy",
-          callback = function ()
-        require("mini." .. name).setup(module_opts)
-      end
-      })
+        -- vim.api.nvim_create_autocmd("User", {
+        --   pattern = "VeryLazy",
+        --   callback = function()
+            require("mini." .. name).setup(module_opts)
+        --   end,
+        -- })
       end
     end
   end,

@@ -5,10 +5,10 @@ return {
     move = {
       mappings = {
         -- Move visual selection in Visual mode. Defaults are Alt (Meta) + hjkl.
-        left = "<M-h>",
-        right = "<M-l>",
-        down = "<M-j>",
-        up = "<M-k>",
+        left = "",
+        right = "",
+        down = "<M-S-N>",
+        up = "<M-S-P>",
       },
       -- Options which control moving behavior
       options = {
