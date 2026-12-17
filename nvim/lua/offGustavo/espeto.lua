@@ -1,12 +1,10 @@
-local espeto = require("offGustavo.espeto.api")
+local espeto = require("espeto")
 local map = vim.keymap.set
 
 espeto.setup()
 
 map("n", "<leader>ha", espeto.add, { desc = "Add File" })
-map("n", "<leader>hd", function()
-  espeto.remove()
-end, { desc = "Remove Current File" })
+map("n", "<leader>hd", espeto.remove, { desc = "Remove Current File" })
 map("n", "<leader>he", espeto.menu, { desc = "Quick Menu" })
 map("n", "<leader>hn", espeto.next, { desc = "Next File" })
 map("n", "<leader>hp", espeto.prev, { desc = "Previous File" })

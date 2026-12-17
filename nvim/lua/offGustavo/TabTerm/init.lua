@@ -5,16 +5,16 @@ vim.schedule(function()
 
   api.setup({
     -- Winbar Config
-    separator_right = "",
-    separator_left = "",
-    separator_first = "",
-    center = true,
+    separator_right   = "",
+    separator_left    = "",
+    separator_first   = "",
+    center            = true,
     default_highlight = "%#Normal#",
-    tab_highlight = "%#TablineSel#",
+    tab_highlight     = "%#TablineSel#",
     -- Window Config
-    vertical_size = 20,
-    float = false,
-    default_maps = true,
+    vertical_size     = 20,
+    float             = false,
+    default_maps      = true,
   })
 
   vim.keymap.set({ "n", "i", "x", "t" }, PREFIX .. "<M-n>", function()
