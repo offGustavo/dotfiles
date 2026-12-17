@@ -17,11 +17,7 @@
   + [[https://github.com/offGustavo/dired.lua][offGustavo/dired.lua]]
   + [[https://github.com/offGustavo/godired][offGustavo/godired]]
 
-
-
-
-
-* DONE Remove mason/mason-lspconfig and nvim-lspconfig
+* DONE Remove conform.nvim
 * DONE Remove mason/mason-lspconfig and nvim-lspconfig
 * DONE Change this keymaps to user <leader>r
 + [[file:./lua/config/keymaps.lua::-- -- {{{ Substitute]]
