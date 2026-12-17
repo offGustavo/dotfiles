@@ -1,6 +1,6 @@
 " vim: foldmethod=marker
 
-" Minimal Vim Config
+" 'Minimal' Vim Config
 
 " {{{ Kitty
 let &t_ti = &t_ti . "\033]1337;SetUserVar=in_editor=MQ==\007"
@@ -208,7 +208,8 @@ Plug 'offGustavo/minibuf.nvim'
 call plug#end()
 
 
-color base16-nord
+" color base16-nord
+color tokyo
 
 let g:cuik = {
       \ 'default_cmd': 'rg ',
@@ -242,20 +243,27 @@ imap <S-C-V>  <C-r>+
 
 " File
 nmap <M-e>      :Ex<Cr>
-nmap <leader>e  :Ex<Cr>
+nmap <leader>fc :e $MYVIMDIR<CR>
 nmap <leader>fC :e $MYVIMRC<CR>
 
 " Compile
 nmap <M-C>  <Cmd>CuikCompile<CR>
 nmap <M-CR> <Cmd>CuikRecompile<CR>
 
+" Picker
+nmap <leader><space> :find<space>
+nmap <leader>.       :e <C-r>=expand('%:h')<Cr>/
+nmap <leader>,       :b<space>
+nmap <leader>/       :grep<space> " TODO: make LiveGrep
+
 " Fzf
-nmap <silent> <M-.>  :Files<Cr>
-nmap <silent> <M-,>  :Buffers<Cr>
-nmap <silent> <M-/>  :Rg<Cr>
-nmap <silent> <leader>. :Files<Cr>
-nmap <silent> <leader>,       :Buffers<Cr>
-nmap <silent> <leader>/       :Rg<Cr>
+nmap <M-.>  :Files<Cr>
+nmap <M-,>  :Buffers<Cr>
+nmap <M-/>  :Rg<Cr>
+nmap <leader><space> :find<space>
+nmap <leader>.       :e <C-r>=expand('%:h')<Cr>/
+nmap <leader>,       :b<space>
+nmap <leader>/       :grep<space> " TODO: make LiveGrep
 
 autocmd FileType fzf nmap <nowait> <Esc> <Esc>
 
@@ -263,10 +271,10 @@ autocmd FileType fzf nmap <nowait> <Esc> <Esc>
 nmap <M-G> :Git<Cr>
 
 " Terminal
-tnoremap <Esc>       <C-\><C-n>
-tnoremap <C-c><C-c>  <C-c>
-tnoremap <C-c><Esc>  <Esc>
-tnoremap <C-c><C-[>  <Esc>
+tmap <Esc>       <C-\><C-n>
+tmap <C-c><C-c>  <C-c>
+tmap <C-c><Esc>  <Esc>
+tmap <C-c><C-[>  <Esc>
 
 " Font
 nmap <C-=>     <Cmd>IncreaseFont<CR>
@@ -280,7 +288,8 @@ nmap <leader>ul :set cursorline!<CR>
 " Duplicate Line
 nmap <silent> <C-,> mz:t.<CR>`zj 
 
-" Neovim
+" Neovim Default's
+nmap Y y$
 nmap [q :cprev<CR>
 nmap ]q :cnext<CR>
 nmap [b :bprevious<CR>
