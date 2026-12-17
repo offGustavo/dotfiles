@@ -12,3 +12,12 @@ vim.keymap.set(
   'oif err != nil {<CR>}<Esc>O.logger.Error("error", "error", err)<Esc>F.;i',
   { buf = 0 }
 )
+
+require("format").attach({
+  function(file)
+    return { "goimports", "-srcdir", vim.fs.dirname(file) }
+  end,
+  function()
+    return { "gofmt" }
+  end,
+})
