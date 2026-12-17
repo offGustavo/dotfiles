@@ -150,10 +150,10 @@ end, {
 --- }}}
 
 
-vim.keymap.set("n", "<C-j>", vim.cmd.cnext)
-vim.keymap.set("n", "<C-k>", vim.cmd.cprevious)
-vim.keymap.set("n", "<M-j>", vim.cmd.lnext)
-vim.keymap.set("n", "<M-k>", vim.cmd.lprevious)
+vim.keymap.set("n", "<M-j>", vim.cmd.cnext)
+vim.keymap.set("n", "<M-k>", vim.cmd.cprevious)
+vim.keymap.set("n", "<M-l>", vim.cmd.lnext)
+vim.keymap.set("n", "<M-h>", vim.cmd.lprevious)
 
 map {
   -- {{{ Buffer
@@ -188,26 +188,26 @@ map {
     desc = "Duplicate line",
   },
   {
-    "<M-S-N>",
+    "<C-j>",
     ":m +1<CR>==",
     silent = true,
     desc = "Move line down",
   },
   {
-    "<M-S-P>",
+    "<C-k>",
     ":m -2<CR>==",
     silent = true,
     desc = "Move line up",
   },
   {
-    "<M-S-N>",
+    "<C-j>",
     ":m '>+1<CR>gv=gv",
     mode = "x",
     silent = true,
     desc = "Move down",
   },
   {
-    "<M-S-P>",
+    "<C-k>",
     ":m '<-2<CR>gv=gv",
     mode = "x",
     silent = true,
