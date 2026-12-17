@@ -191,19 +191,20 @@ in
             awesome-wm-widgets # Community collection of widgets
           ];
         };
-        # i3 = {
-        #   enable = true;
-        #   extraPackages = with pkgs; [
-        #     i3status
-        #     dmenu
-        #     arandr
-        #     xwallpaper
-        #     flameshot
-        #     xclip
-        #     rofi
-        #     kitty
-        #   ];
-        # };
+        # HACK: awesome não tem `extraPackages`
+        i3 = {
+          enable = true;
+          extraPackages = with pkgs; [
+            i3status
+            dmenu
+            arandr
+            xwallpaper
+            flameshot
+            xclip
+            rofi
+            kitty
+          ];
+        };
         # Emacs Window Manager
         # exwm = {
         #   enable = true;
@@ -448,7 +449,7 @@ in
       # package = inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default;
       defaultEditor = true;
       viAlias = true;
-      vimAlias = true;
+      vimAlias = false;
     };
 
     fish.enable = true;
@@ -505,7 +506,7 @@ in
     # zed-editor
     # lazygit
     # gitu
-    # tmux
+    tmux
     # yazi
     # google-chrome
     vivaldi
@@ -526,7 +527,7 @@ in
     # darkman
     #  TODO: add flavours
     neovide
-    # vim-full
+    vim-full
     # vim
     # vis
     # luakit

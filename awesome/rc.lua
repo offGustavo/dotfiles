@@ -355,10 +355,8 @@ globalkeys = gears.table.join(
 	-- Menubar
 	awful.key({ modkey }, "p", function()
 		menubar.show()
-	end, { description = "show the menubar", group = "launcher" })
-)
+	end, { description = "show the menubar", group = "launcher" }),
 
-clientkeys = gears.table.join(
 	awful.key({ modkey }, "f", function(c)
 		c.fullscreen = not c.fullscreen
 		c:raise()
@@ -397,10 +395,8 @@ clientkeys = gears.table.join(
 	awful.key({ modkey, "Shift" }, "m", function(c)
 		c.maximized_horizontal = not c.maximized_horizontal
 		c:raise()
-	end, { description = "(un)maximize horizontally", group = "client" })
-)
+	end, { description = "(un)maximize horizontally", group = "client" }),
 
-clientkeys = gears.table.join(
 	awful.key({ modkey, "Shift" }, "s", function()
 		awful.spawn("flameshot gui")
 	end, { description = "Screenshot", group = "screenshot" }),
