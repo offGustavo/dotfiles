@@ -84,7 +84,12 @@ require("kitty-remote").setup()
 
 -- }}}
 
--- require"pack"
+-- {{{ Vim Pack
+-- require "pack.vim-fugitive"
+-- require "pack.nvim-treesitter"
+-- require "pack.blink"
+-- require "pack.tokyonight"
+-- }}}
 
 -- {{{ Lazy Plugins
 require "config.lazy".add({
