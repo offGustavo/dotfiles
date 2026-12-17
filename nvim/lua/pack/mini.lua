@@ -1,8 +1,6 @@
 -- vim: foldmethod=marker
 vim.schedule(function()
-  vim.pack.add {
-    "https://github.com/nvim-mini/mini.nvim",
-  }
+    vim.cmd.packadd("mini.nvim")
 
   ---{{{ MiniClue Setup
   ---@diagnostic disable-next-line: unused-function
@@ -239,10 +237,10 @@ vim.schedule(function()
   require("mini.move").setup({
     mappings = {
       -- Move visual selection in Visual mode. Defaults are Alt (Meta) + hjkl.
-      left = "<M-h>",
-      right = "<M-l>",
-      down = "<M-j>",
-      up = "<M-k>",
+      left = "",
+      right = "",
+      down = "<C-j>",
+      up = "<C-k>",
     },
     -- Options which control moving behavior
     options = {

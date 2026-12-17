@@ -1,12 +1,33 @@
 {
   "plugins": {
+    "blink.cmp": {
+      "rev": "78336bc89ee5365633bcf754d93df01678b5c08f",
+      "src": "https://github.com/Saghen/blink.cmp",
+      "version": "1.0.0 - 2.0.0"
+    },
+    "friendly-snippets": {
+      "rev": "7a1c9f7897a4eb078b157a04c7af81e5869215b1",
+      "src": "https://github.com/rafamadriz/friendly-snippets"
+    },
     "mini.nvim": {
-      "rev": "074335cd1d1877d67b4458c3b6a149bb606bfe75",
+      "rev": "f611abdd2ce4fc5851ff971b914848c98054fe46",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
+    "nvim-treesitter": {
+      "rev": "194492ac65136f5ad94e1815624cc8c2c59851c1",
+      "src": "https://github.com/nvim-treesitter/nvim-treesitter"
+    },
     "org.nvim": {
-      "rev": "5e5fbe15dc4924b1f0b407f79d8598bab2d3ce70",
+      "rev": "b5eee5b4faf2b1284ea216b9b5f623fdcc536837",
       "src": "https://github.com/xheisenbugx/org.nvim"
+    },
+    "tokyonight.nvim": {
+      "rev": "590951094a8f0b422b17c45788500fd719de86aa",
+      "src": "https://github.com/folke/tokyonight.nvim"
+    },
+    "vim-fugitive": {
+      "rev": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0",
+      "src": "https://github.com/tpope/vim-fugitive"
     }
   }
 }

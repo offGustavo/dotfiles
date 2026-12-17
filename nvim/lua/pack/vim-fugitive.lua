@@ -1,6 +1,5 @@
-vim.g.fugitive_legacy_commands = true
-vim.pack.add({
-  "https://github.com/tpope/vim-fugitive",
-})
-vim.keymap.set("n", "<M-G>", ":Git<Cr>")
-
+vim.schedule(function()
+  vim.cmd.packadd("vim-fugitive")
+  vim.g.fugitive_legacy_commands = true
+  vim.keymap.set("n", "<M-G>", ":Git<Cr>")
+end)

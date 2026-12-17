@@ -1,7 +1,5 @@
 vim.schedule(function()
-  vim.pack.add {
-    "https://github.com/xheisenbugx/org.nvim",
-  }
+  vim.cmd.packadd("org.nvim")
   require("org").setup({
     org_directory = "~/Notes",
     agenda_files = { "~/Notes/**/*.org" },

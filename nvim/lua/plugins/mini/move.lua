@@ -7,8 +7,8 @@ return {
         -- Move visual selection in Visual mode. Defaults are Alt (Meta) + hjkl.
         left = "",
         right = "",
-        down = "<M-S-N>",
-        up = "<M-S-P>",
+        down = "<C-j>",
+        up = "<C-k>",
       },
       -- Options which control moving behavior
       options = {

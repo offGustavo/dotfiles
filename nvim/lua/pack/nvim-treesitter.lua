@@ -3,9 +3,7 @@ if vim.fn.executable("tree-sitter") ~= 1 then
 end
 
 vim.schedule(function()
-  vim.pack.add({
-    "https://github.com/nvim-treesitter/nvim-treesitter",
-  })
+  vim.cmd.packadd('nvim-treesitter')
   local ts = require("nvim-treesitter")
   ts.setup({
     install_dir = vim.fn.stdpath("data") .. "/site",
