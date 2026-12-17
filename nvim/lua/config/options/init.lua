@@ -15,8 +15,9 @@ set.cursorline = false
 -- Keeps default block for normal/command, vertical bar for insert, and sets 20% underline for visual
 set.guicursor = "n-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,v:hor20"
 
--- set.breakindent = true
--- set.linebreak = true
+set.breakindent = true
+set.breakindentopt = "list:-1"
+set.linebreak = true
 set.wrap = false
 set.showbreak = "↪"
 
@@ -45,7 +46,7 @@ set.listchars = {
 }
 -- Mini Max
 set.iskeyword = "@,48-57,192-255" -- -,_ work like separate words
-set.shortmess = "ICFOSWaco" -- Disable some built-in completion messages
+-- set.shortmess = "ICFOSWaco" -- Disable some built-in completion messages
 set.virtualedit = "block" -- Allow going past end of line in blockwise mode
 set.keymodel = "startsel,stopsel"
 set.conceallevel = 0
@@ -94,7 +95,7 @@ end
 -- }}}
 
 -- {{{ Tittle
-vim.o.title = true
+set.title = true
 function Fish.cwd_title()
   -- vim.fs.normalize() converts the path, then ~ contract for readability
   local cwd = vim.fn.fnamemodify(vim.fn.getcwd(), ":~")
@@ -104,17 +105,17 @@ function Fish.cwd_title()
   end
   return "nvim <" .. cwd .. ">"
 end
-vim.o.titlestring = "%{v:lua.Fish.cwd_title()}"
+set.titlestring = "%{v:lua.Fish.cwd_title()}"
 -- }}}
 
 --- {{{ Autocomplete
 -- [neovim native, built-in, lsp autocomplete · tomas vik](https://blog.viktomas.com/graph/neovim-native-built-in-lsp-autocomplete/)
 -- prevent the built-in vim.lsp.completion autotrigger from selecting the first item
-vim.o.autocomplete = false
+set.autocomplete = false
 set.completeopt = { "menuone", "popup" }
-vim.o.complete = "o,.,b,spell"
-set.wildmode= { "lastused", "full" }
-vim.o.wildoptions="pum"
+set.complete = "o,.,b,spell"
+set.wildmode = { "lastused", "full" }
+set.wildoptions = "pum"
 --- }}}
 
 -- {{{ grepprg
@@ -135,7 +136,7 @@ end, { nargs = 1 })
 ---}}}
 
 -- {{{ findfunc
-vim.o.findfunc = "v:lua.require'functions.find_files'.find_files"
+set.findfunc = "v:lua.require'functions.find_files'.find_files"
 -- }}}
 
 -- {{{ Spell
@@ -170,7 +171,6 @@ end)
 -- end)
 -- }}}
 
-
 -- {{{ statuscolumn
 set.foldcolumn = "1"
 set.signcolumn = "yes:1"
@@ -185,7 +185,7 @@ set.fillchars = {
 
 -- setg.statuscolumn = "%s%l %C "
 setg.statuscolumn = "%!v:lua.require('functions.statuscolumn').build()"
-vim.cmd[[
+vim.cmd [[
 		" Line number with bar separator and click handlers:
 		"set statuscolumn=%@SignCb@%s%=%T%@NumCb@%l│%T
 
