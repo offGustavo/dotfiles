@@ -23,6 +23,13 @@ let g:maplocalleader = "\<C-c>"
 -- }}}
 
 -- {{{ Config
+-- WARN: When the SCROLL_MODE env var is set the config stop here
+if os.getenv("SCROLL_MODE") then
+  require("config.kitty")
+  require("kitty-remote")
+  return
+end
+
 require "config.options"
 require "config.options.ui2"
 require "config.options.fold"
@@ -35,27 +42,9 @@ require "config.keymaps.emacs"
 require "config.clipboard"
 require "config.windows"
 
--- WARN: When the SCROLL_MODE env var is set the config stop here
-if os.getenv("SCROLL_MODE") then
-  local source = require("functions.source")
-  source "kitty"
-  vim.api.nvim_create_autocmd("VimEnter", {
-    once = true,
-    callback = function()
-      vim.o.scrollback = 100000
-      vim.api.nvim_open_term(0, {})
-      vim.cmd("normal! G")
-
-      vim.keymap.set("n", "q", "<cmd>qa!<cr>", { buffer = 0 })
-    end,
-  })
-  return
-end
-
 if vim.g.neovide then
   require "config.neovide"
 end
-
 -- }}}
 
 -- {{{ Local Plugins
