@@ -1,26 +1,22 @@
+-- vim: foldmethod=marker
+---@diagnostic disable: undefined-global
+---@diagnostic disable: lowercase-global
+
 -- If LuaRocks is installed, make sure that packages installed through it are
 -- found (e.g. lgi). If LuaRocks is not installed, do nothing.
 pcall(require, "luarocks.loader")
 
--- Standard awesome library
 local gears = require("gears")
 local awful = require("awful")
 require("awful.autofocus")
--- Widget and layout library
 local wibox = require("wibox")
--- Theme handling library
 local beautiful = require("beautiful")
--- Notification library
 local naughty = require("naughty")
 local menubar = require("menubar")
 local hotkeys_popup = require("awful.hotkeys_popup")
--- Enable hotkeys help widget for VIM and other apps
--- when client with a matching name is opened:
 require("awful.hotkeys_popup.keys")
 
 -- {{{ Error handling
--- Check if awesome encountered an error during startup and fell back to
--- another config (This code will only ever execute for the fallback config)
 if awesome.startup_errors then
 	naughty.notify({
 		preset = naughty.config.presets.critical,
@@ -29,16 +25,13 @@ if awesome.startup_errors then
 	})
 end
 
--- Handle runtime errors after startup
 do
 	local in_error = false
 	awesome.connect_signal("debug::error", function(err)
-		-- Make sure we don't go into an endless error loop
 		if in_error then
 			return
 		end
 		in_error = true
-
 		naughty.notify({
 			preset = naughty.config.presets.critical,
 			title = "Oops, an error happened!",
@@ -50,49 +43,119 @@ end
 -- }}}
 
 -- {{{ Variable definitions
--- Themes define colours, icons, font and wallpapers.
 beautiful.init(gears.filesystem.get_themes_dir() .. "default/theme.lua")
 
--- This is used later as the default terminal and editor to run.
 terminal = "kitty"
 editor = os.getenv("EDITOR") or "nano"
--- editor_cmd = terminal .. " -e " .. editor
 editor_cmd = "neovide"
 
--- Default modkey.
--- Usually, Mod4 is the key with a logo between Control and Alt.
--- If you do not like this or do not have such a key,
--- I suggest you to remap Mod4 to another key using xmodmap or other tools.
--- However, you can use another modifier like Mod1, but it may interact with others.
 modkey = "Mod4"
 
--- Table of layouts to cover with awful.layout.inc, order matters.
 awful.layout.layouts = {
 	awful.layout.suit.floating,
 	awful.layout.suit.tile,
 	awful.layout.suit.max,
-
-	-- awful.layout.suit.floating,
-	-- awful.layout.suit.tile,
-	-- awful.layout.suit.tile.left,
-	-- awful.layout.suit.tile.bottom,
-	-- awful.layout.suit.tile.top,
-	-- awful.layout.suit.fair,
-	-- awful.layout.suit.fair.horizontal,
-	-- awful.layout.suit.spiral,
-	-- awful.layout.suit.spiral.dwindle,
-	-- awful.layout.suit.max,
-	-- awful.layout.suit.max.fullscreen,
-	-- awful.layout.suit.magnifier,
-	-- awful.layout.suit.corner.nw,
-	-- awful.layout.suit.corner.ne,
-	-- awful.layout.suit.corner.sw,
-	-- awful.layout.suit.corner.se,
 }
 -- }}}
 
+-- {{{ Keybind wrapper (vim-style notation)
+--
+-- Spec syntax:  "<MOD-MOD-key>"
+--   Modifiers (case-insensitive, any order):
+--     C = Control     S = Shift
+--     M = modkey (Super/Mod4 here — NOT alt as in vim)
+--     A = Alt (Mod1)
+--   Key names:
+--     single char ("j", "[", "#10" for a keycode), XF86*, F1..F12, or a vim name:
+--     CR/Enter, Esc, Space, Tab, BS, Del, Up/Down/Left/Right, Home, End,
+--     PageUp/PageDown, lt (<), Bar (|)
+--   An uppercase letter implies Shift:  "<M-J>"  ==  "<M-S-j>"
+--   Examples: "<M-j>"  "<M-S-q>"  "<M-C-space>"  "<M-CR>"  "<XF86AudioMute>"
+--
+-- Entry: { spec, action, description, group }
+--   action = function (clients get `c`), or a string run through awful.spawn.
+local MODS = {
+	c = "Control",
+	s = "Shift",
+	--m = modkey,
+	d = modkey,
+	a = "Mod1",
+	m = "Mod1",
+}
+
+local KEYS = {
+	cr = "Return",
+	enter = "Return",
+	esc = "Escape",
+	space = "space",
+	tab = "Tab",
+	bs = "BackSpace",
+	del = "Delete",
+	up = "Up",
+	down = "Down",
+	left = "Left",
+	right = "Right",
+	home = "Home",
+	["end"] = "End",
+	pageup = "Prior",
+	pagedown = "Next",
+	lt = "less",
+	bar = "bar",
+}
+
+local function parse_spec(spec)
+	local inner = spec:match("^<(.+)>$") or spec
+	local mods, seen = {}, {}
+
+	local function add(m)
+		if not seen[m] then
+			seen[m] = true
+			table.insert(mods, m)
+		end
+	end
+
+	-- Peel off "X-" prefixes while X is a known modifier letter.
+	while true do
+		local letter, rest = inner:match("^(%a)%-(.+)$")
+		if letter and MODS[letter:lower()] then
+			add(MODS[letter:lower()])
+			inner = rest
+		else
+			break
+		end
+	end
+
+	local key = KEYS[inner:lower()] or inner
+	-- Uppercase single letter implies Shift (vim-ish): <M-J> == <M-S-j>
+	if key:match("^%u$") then
+		add("Shift")
+		key = key:lower()
+	end
+
+	return mods, key
+end
+
+local function make_action(action)
+	if type(action) == "string" then
+		return function()
+			awful.spawn(action)
+		end
+	end
+	return action
+end
+
+local function bind(list)
+	local keys = {}
+	for _, k in ipairs(list) do
+		local spec, action, desc, group = table.unpack(k)
+		local mods, key = parse_spec(spec)
+		keys = gears.table.join(keys, awful.key(mods, key, make_action(action), { description = desc, group = group }))
+	end
+	return keys
+end
+-- }}}
+
 -- {{{ Menu
--- Create a launcher widget and a main menu
 myawesomemenu = {
 	{
 		"hotkeys",
@@ -120,18 +183,14 @@ mymainmenu = awful.menu({
 
 mylauncher = awful.widget.launcher({ image = beautiful.awesome_icon, menu = mymainmenu })
 
--- Menubar configuration
-menubar.utils.terminal = terminal -- Set the terminal for applications that require it
+menubar.utils.terminal = terminal
 -- }}}
 
--- Keyboard map indicator and switcher
 mykeyboardlayout = awful.widget.keyboardlayout()
 
 -- {{{ Wibar
--- Create a textclock widget
 mytextclock = wibox.widget.textclock()
 
--- Create a wibox for each screen and add it
 local taglist_buttons = gears.table.join(
 	awful.button({}, 1, function(t)
 		t:view_only()
@@ -175,10 +234,8 @@ local tasklist_buttons = gears.table.join(
 )
 
 local function set_wallpaper(s)
-	-- Wallpaper
 	if beautiful.wallpaper then
 		local wallpaper = beautiful.wallpaper
-		-- If wallpaper is a function, call it with the screen
 		if type(wallpaper) == "function" then
 			wallpaper = wallpaper(s)
 		end
@@ -186,20 +243,14 @@ local function set_wallpaper(s)
 	end
 end
 
--- Re-set wallpaper when a screen's geometry changes (e.g. different resolution)
 screen.connect_signal("property::geometry", set_wallpaper)
 
 awful.screen.connect_for_each_screen(function(s)
-	-- Wallpaper
 	set_wallpaper(s)
 
-	-- Each screen has its own tag table.
 	awful.tag({ "1", "2", "3", "4", "5", "6", "7", "8", "9" }, s, awful.layout.layouts[1])
 
-	-- Create a promptbox for each screen
 	s.mypromptbox = awful.widget.prompt()
-	-- Create an imagebox widget which will contain an icon indicating which layout we're using.
-	-- We need one layoutbox per screen.
 	s.mylayoutbox = awful.widget.layoutbox(s)
 	s.mylayoutbox:buttons(gears.table.join(
 		awful.button({}, 1, function()
@@ -215,24 +266,20 @@ awful.screen.connect_for_each_screen(function(s)
 			awful.layout.inc(-1)
 		end)
 	))
-	-- Create a taglist widget
 	s.mytaglist = awful.widget.taglist({
 		screen = s,
 		filter = awful.widget.taglist.filter.all,
 		buttons = taglist_buttons,
 	})
 
-	-- Create a tasklist widget
 	s.mytasklist = awful.widget.tasklist({
 		screen = s,
 		filter = awful.widget.tasklist.filter.currenttags,
 		buttons = tasklist_buttons,
 	})
 
-	-- Create the wibox
 	s.mywibox = awful.wibar({ position = "top", screen = s })
 
-	-- Add widgets to the wibox
 	s.mywibox:setup({
 		layout = wibox.layout.align.horizontal,
 		{ -- Left widgets
@@ -264,213 +311,358 @@ root.buttons(gears.table.join(
 -- }}}
 
 -- {{{ Key bindings
-globalkeys = gears.table.join(
-	awful.key({ modkey }, "s", hotkeys_popup.show_help, { description = "show help", group = "awesome" }),
-	awful.key({ modkey }, "[", awful.tag.viewprev, { description = "view previous", group = "tag" }),
-	awful.key({ modkey }, "]", awful.tag.viewnext, { description = "view next", group = "tag" }),
-	awful.key({ modkey }, "Escape", awful.tag.history.restore, { description = "go back", group = "tag" }),
+local global_binds = {
+	-- awesome
+	{ "<D-S-/>", hotkeys_popup.show_help, "show help", "awesome" },
+	{ "<D-C-r>", awesome.restart, "reload awesome", "awesome" },
+	{ "<D-S-q>", awesome.quit, "quit awesome", "awesome" },
+	{
+		"<D-S-r>",
+		function()
+			awful.prompt.run({
+				prompt = "Run Lua code: ",
+				textbox = awful.screen.focused().mypromptbox.widget,
+				exe_callback = awful.util.eval,
+				history_path = awful.util.get_cache_dir() .. "/history_eval",
+			})
+		end,
+		"lua execute prompt",
+		"awesome",
+	},
 
-	awful.key({ modkey }, "j", function()
-		awful.client.focus.byidx(1)
-	end, { description = "focus next by index", group = "client" }),
-	awful.key({ modkey }, "k", function()
-		awful.client.focus.byidx(-1)
-	end, { description = "focus previous by index", group = "client" }),
-	-- awful.key({ modkey,           }, "w", function () mymainmenu:show() end, {description = "show main menu", group = "awesome"}),
+	-- tags
+	{ "<D-[>", awful.tag.viewprev, "view previous", "tag" },
+	{ "<D-]>", awful.tag.viewnext, "view next", "tag" },
+	{ "<D-Tab>", awful.tag.history.restore, "go back", "tag" }, -- TODO: Improve this, add a real Alt-Tab
 
-	-- Layout manipulation
-	awful.key({ modkey, "Shift" }, "j", function()
-		awful.client.swap.byidx(1)
-	end, { description = "swap with next client by index", group = "client" }),
-	awful.key({ modkey, "Shift" }, "k", function()
-		awful.client.swap.byidx(-1)
-	end, { description = "swap with previous client by index", group = "client" }),
-	awful.key({ modkey, "Control" }, "j", function()
-		awful.screen.focus_relative(1)
-	end, { description = "focus the next screen", group = "screen" }),
-	awful.key({ modkey, "Control" }, "k", function()
-		awful.screen.focus_relative(-1)
-	end, { description = "focus the previous screen", group = "screen" }),
-	awful.key({ modkey }, "u", awful.client.urgent.jumpto, { description = "jump to urgent client", group = "client" }),
-	awful.key({ modkey }, "Tab", function()
-		awful.client.focus.history.previous()
-		if client.focus then
-			client.focus:raise()
-		end
-	end, { description = "go back", group = "client" }),
+	-- clients
+	{
+		"<D-j>",
+		function()
+			awful.client.focus.byidx(1)
+		end,
+		"focus next by index",
+		"client",
+	},
+	{
+		"<D-k>",
+		function()
+			awful.client.focus.byidx(-1)
+		end,
+		"focus previous by index",
+		"client",
+	},
+	{
+		"<D-S-j>",
+		function()
+			awful.client.swap.byidx(1)
+		end,
+		"swap with next client",
+		"client",
+	},
+	{
+		"<D-S-k>",
+		function()
+			awful.client.swap.byidx(-1)
+		end,
+		"swap with previous client",
+		"client",
+	},
+	{ "<D-u>", awful.client.urgent.jumpto, "jump to urgent client", "client" },
+	{
+		"<A-Tab>",
+		function()
+			awful.client.focus.history.previous()
+			if client.focus then
+				client.focus:raise()
+			end
+		end,
+		"go back",
+		"client",
+	},
+	{
+		"<D-C-n>",
+		function()
+			local c = awful.client.restore()
+			if c then
+				c:emit_signal("request::activate", "key.unminimize", { raise = true })
+			end
+		end,
+		"restore minimized",
+		"client",
+	},
 
-	-- Standard program
-	awful.key({ modkey }, "Return", function()
-		awful.spawn(terminal)
-	end, { description = "open a terminal", group = "launcher" }),
-	awful.key({ modkey, "Control" }, "r", awesome.restart, { description = "reload awesome", group = "awesome" }),
-	awful.key({ modkey, "Shift" }, "q", awesome.quit, { description = "quit awesome", group = "awesome" }),
+	-- screens
+	{
+		"<D-C-j>",
+		function()
+			awful.screen.focus_relative(1)
+		end,
+		"focus next screen",
+		"screen",
+	},
+	{
+		"<D-.>",
+		function()
+			awful.screen.focus_relative(1)
+		end,
+		"focus next screen",
+		"screen",
+	},
+	{
+		"<D-C-k>",
+		function()
+			awful.screen.focus_relative(-1)
+		end,
+		"focus previous screen",
+		"screen",
+	},
+	{
+		"<D-,>",
+		function()
+			awful.screen.focus_relative(-1)
+		end,
+		"focus previous screen",
+		"screen",
+	},
 
-	awful.key({ modkey }, "l", function()
-		awful.tag.incmwfact(0.05)
-	end, { description = "increase master width factor", group = "layout" }),
-	awful.key({ modkey }, "h", function()
-		awful.tag.incmwfact(-0.05)
-	end, { description = "decrease master width factor", group = "layout" }),
-	awful.key({ modkey, "Shift" }, "h", function()
-		awful.tag.incnmaster(1, nil, true)
-	end, { description = "increase the number of master clients", group = "layout" }),
-	awful.key({ modkey, "Shift" }, "l", function()
-		awful.tag.incnmaster(-1, nil, true)
-	end, { description = "decrease the number of master clients", group = "layout" }),
-	awful.key({ modkey, "Control" }, "h", function()
-		awful.tag.incncol(1, nil, true)
-	end, { description = "increase the number of columns", group = "layout" }),
-	awful.key({ modkey, "Control" }, "l", function()
-		awful.tag.incncol(-1, nil, true)
-	end, { description = "decrease the number of columns", group = "layout" }),
-	awful.key({ modkey }, "space", function()
-		awful.layout.inc(1)
-	end, { description = "select next", group = "layout" }),
-	awful.key({ modkey, "Shift" }, "space", function()
-		awful.layout.inc(-1)
-	end, { description = "select previous", group = "layout" }),
+	-- layout
+	{
+		"<D-l>",
+		function()
+			awful.tag.incmwfact(0.05)
+		end,
+		"increase master width factor",
+		"layout",
+	},
+	{
+		"<D-h>",
+		function()
+			awful.tag.incmwfact(-0.05)
+		end,
+		"decrease master width factor",
+		"layout",
+	},
+	{
+		"<D-S-h>",
+		function()
+			awful.tag.incnmaster(1, nil, true)
+		end,
+		"increase master clients",
+		"layout",
+	},
+	{
+		"<D-S-l>",
+		function()
+			awful.tag.incnmaster(-1, nil, true)
+		end,
+		"decrease master clients",
+		"layout",
+	},
+	{
+		"<D-C-h>",
+		function()
+			awful.tag.incncol(1, nil, true)
+		end,
+		"increase columns",
+		"layout",
+	},
+	{
+		"<D-C-l>",
+		function()
+			awful.tag.incncol(-1, nil, true)
+		end,
+		"decrease columns",
+		"layout",
+	},
+	-- TODO: Change this...
+	{
+		"<D-Space>",
+		function()
+			awful.layout.inc(1)
+		end,
+		"select next",
+		"layout",
+	},
+	{
+		"<D-S-Space>",
+		function()
+			awful.layout.inc(-1)
+		end,
+		"select previous",
+		"layout",
+	},
 
-	awful.key({ modkey, "Control" }, "n", function()
-		local c = awful.client.restore()
-		-- Focus restored client
-		if c then
-			c:emit_signal("request::activate", "key.unminimize", { raise = true })
-		end
-	end, { description = "restore minimized", group = "client" }),
+	-- launcher
+	{ "<D-CR>", terminal, "open a terminal", "launcher" },
+	{
+		"<D-r>",
+		function()
+			awful.screen.focused().mypromptbox:run()
+		end,
+		"run prompt",
+		"launcher",
+	},
+	{
+		"<D-d>",
+		function()
+			menubar.show()
+		end,
+		"show the menubar",
+		"launcher",
+	},
+	{ "<D-S-s>", "flameshot gui", "screenshot", "screenshot" },
 
-	-- Prompt
-	awful.key({ modkey }, "r", function()
-		awful.screen.focused().mypromptbox:run()
-	end, { description = "run prompt", group = "launcher" }),
+	-- audio (PipeWire / wpctl)
+	{ "<XF86AudioRaiseVolume>", "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+", "increase volume", "audio" },
+	{ "<XF86AudioLowerVolume>", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", "decrease volume", "audio" },
+	{ "<XF86AudioMute>", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "toggle mute", "audio" },
+	{ "<XF86AudioMicMute>", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", "toggle mic mute", "audio" },
+	{ "<XF86AudioNext>", "playerctl next", "player next", "audio" },
+	{ "<XF86AudioPrev>", "playerctl previous", "player previous", "audio" },
+	{ "<XF86AudioPlay>", "playerctl play-pause", "player play-pause", "audio" },
+}
 
-	awful.key({ modkey }, "x", function()
-		awful.prompt.run({
-			prompt = "Run Lua code: ",
-			textbox = awful.screen.focused().mypromptbox.widget,
-			exe_callback = awful.util.eval,
-			history_path = awful.util.get_cache_dir() .. "/history_eval",
-		})
-	end, { description = "lua execute prompt", group = "awesome" }),
-	-- Menubar
-	awful.key({ modkey }, "p", function()
-		menubar.show()
-	end, { description = "show the menubar", group = "launcher" }),
-
-	awful.key({ modkey }, "f", function(c)
-		c.fullscreen = not c.fullscreen
-		c:raise()
-	end, { description = "toggle fullscreen", group = "client" }),
-	awful.key({ modkey, "Shift" }, "c", function(c)
-		c:kill()
-	end, { description = "close", group = "client" }),
-	awful.key(
-		{ modkey, "Control" },
-		"space",
-		awful.client.floating.toggle,
-		{ description = "toggle floating", group = "client" }
-	),
-	awful.key({ modkey, "Control" }, "Return", function(c)
-		c:swap(awful.client.getmaster())
-	end, { description = "move to master", group = "client" }),
-	awful.key({ modkey }, "o", function(c)
-		c:move_to_screen()
-	end, { description = "move to screen", group = "client" }),
-	awful.key({ modkey }, "t", function(c)
-		c.ontop = not c.ontop
-	end, { description = "toggle keep on top", group = "client" }),
-	awful.key({ modkey }, "n", function(c)
-		-- The client currently has the input focus, so it cannot be
-		-- minimized, since minimized clients can't have the focus.
-		c.minimized = true
-	end, { description = "minimize", group = "client" }),
-	awful.key({ modkey }, "m", function(c)
-		c.maximized = not c.maximized
-		c:raise()
-	end, { description = "(un)maximize", group = "client" }),
-	awful.key({ modkey, "Control" }, "m", function(c)
-		c.maximized_vertical = not c.maximized_vertical
-		c:raise()
-	end, { description = "(un)maximize vertically", group = "client" }),
-	awful.key({ modkey, "Shift" }, "m", function(c)
-		c.maximized_horizontal = not c.maximized_horizontal
-		c:raise()
-	end, { description = "(un)maximize horizontally", group = "client" }),
-
-	awful.key({ modkey, "Shift" }, "s", function()
-		awful.spawn("flameshot gui")
-	end, { description = "Screenshot", group = "screenshot" }),
-	-- Volume control with wpctl (PipeWire)
-	awful.key({}, "XF86AudioRaiseVolume", function()
-		awful.spawn("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+")
-	end, { description = "increase volume", group = "audio" }),
-
-	awful.key({}, "XF86AudioLowerVolume", function()
-		awful.spawn("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")
-	end, { description = "decrease volume", group = "audio" }),
-
-	awful.key({}, "XF86AudioMute", function()
-		awful.spawn("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
-	end, { description = "toggle mute", group = "audio" }),
-
-	awful.key({}, "XF86AudioMicMute", function()
-		awful.spawn("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")
-	end, { description = "toggle mic mute", group = "audio" }),
-
-	awful.key({}, "XF86AudioNext", function()
-		awful.spawn("playerctl next")
-	end, { description = "player next", group = "audio" }),
-
-	awful.key({}, "XF86AudioPrev", function()
-		awful.spawn("playerctl previous")
-	end, { description = "player previous", group = "audio" }),
-	awful.key({}, "XF87AudioPlay", function()
-		awful.spawn("playerctl play-pause")
-	end, { description = "player play-pause", group = "audio" })
-)
-
--- Bind all key numbers to tags.
--- Be careful: we use keycodes to make it work on any keyboard layout.
--- This should map on the top row of your keyboard, usually 1 to 9.
+-- Tags 1-9 via keycodes (work on any layout): "#10".."#18"
 for i = 1, 9 do
-	globalkeys = gears.table.join(
-		globalkeys,
-		-- View tag only.
-		awful.key({ modkey }, "#" .. i + 9, function()
-			local screen = awful.screen.focused()
-			local tag = screen.tags[i]
-			if tag then
-				tag:view_only()
+	local code = "#" .. (i + 9)
+	local function tag_of(c)
+		local s = c and c.screen or awful.screen.focused()
+		return s.tags[i]
+	end
+	table.insert(global_binds, {
+		"<D-" .. code .. ">",
+		function()
+			local t = tag_of()
+			if t then
+				t:view_only()
 			end
-		end, { description = "view tag #" .. i, group = "tag" }),
-		-- Toggle tag display.
-		awful.key({ modkey, "Control" }, "#" .. i + 9, function()
-			local screen = awful.screen.focused()
-			local tag = screen.tags[i]
-			if tag then
-				awful.tag.viewtoggle(tag)
+		end,
+		"view tag #" .. i,
+		"tag",
+	})
+	table.insert(global_binds, {
+		"<D-C-" .. code .. ">",
+		function()
+			local t = tag_of()
+			if t then
+				awful.tag.viewtoggle(t)
 			end
-		end, { description = "toggle tag #" .. i, group = "tag" }),
-		-- Move client to tag.
-		awful.key({ modkey, "Shift" }, "#" .. i + 9, function()
+		end,
+		"toggle tag #" .. i,
+		"tag",
+	})
+	table.insert(global_binds, {
+		"<D-S-" .. code .. ">",
+		function()
 			if client.focus then
-				local tag = client.focus.screen.tags[i]
-				if tag then
-					client.focus:move_to_tag(tag)
+				local t = tag_of(client.focus)
+				if t then
+					client.focus:move_to_tag(t)
 				end
 			end
-		end, { description = "move focused client to tag #" .. i, group = "tag" }),
-		-- Toggle tag on focused client.
-		awful.key({ modkey, "Control", "Shift" }, "#" .. i + 9, function()
+		end,
+		"move focused client to tag #" .. i,
+		"tag",
+	})
+	table.insert(global_binds, {
+		"<D-C-S-" .. code .. ">",
+		function()
 			if client.focus then
-				local tag = client.focus.screen.tags[i]
-				if tag then
-					client.focus:toggle_tag(tag)
+				local t = tag_of(client.focus)
+				if t then
+					client.focus:toggle_tag(t)
 				end
 			end
-		end, { description = "toggle focused client on tag #" .. i, group = "tag" })
-	)
+		end,
+		"toggle focused client on tag #" .. i,
+		"tag",
+	})
 end
+
+-- Client keys: the action receives the focused client `c`
+local client_binds = {
+	{
+		"<D-S-f>",
+		function(c)
+			c.fullscreen = not c.fullscreen
+			c:raise()
+		end,
+		"toggle fullscreen",
+		"client",
+	},
+	{
+		"<D-S-c>",
+		function(c)
+			c:kill()
+		end,
+		"close",
+		"client",
+	},
+	{ "<D-C-Space>", awful.client.floating.toggle, "toggle floating", "client" },
+	{
+		"<D-C-CR>",
+		function(c)
+			c:swap(awful.client.getmaster())
+		end,
+		"move to master",
+		"client",
+	},
+	{
+		"<D-o>",
+		function(c)
+			c:move_to_screen()
+		end,
+		"move to screen",
+		"client",
+	},
+	{
+		"<D-t>",
+		function(c)
+			c.ontop = not c.ontop
+		end,
+		"toggle keep on top",
+		"client",
+	},
+	{
+		"<D-n>",
+		function(c)
+			c.minimized = true
+		end,
+		"minimize",
+		"client",
+	},
+	{
+		"<D-m>",
+		function(c)
+			c.maximized = not c.maximized
+			c:raise()
+		end,
+		"(un)maximize",
+		"client",
+	},
+	{
+		"<D-C-m>",
+		function(c)
+			c.maximized_vertical = not c.maximized_vertical
+			c:raise()
+		end,
+		"(un)maximize vertically",
+		"client",
+	},
+	{
+		"<D-S-m>",
+		function(c)
+			c.maximized_horizontal = not c.maximized_horizontal
+			c:raise()
+		end,
+		"(un)maximize horizontally",
+		"client",
+	},
+}
+
+globalkeys = bind(global_binds)
+clientkeys = bind(client_binds)
 
 clientbuttons = gears.table.join(
 	awful.button({}, 1, function(c)
@@ -486,14 +678,11 @@ clientbuttons = gears.table.join(
 	end)
 )
 
--- Set keys
 root.keys(globalkeys)
 -- }}}
 
 -- {{{ Rules
--- Rules to apply to new clients (through the "manage" signal).
 awful.rules.rules = {
-	-- All clients will match this rule.
 	{
 		rule = {},
 		properties = {
@@ -508,66 +697,39 @@ awful.rules.rules = {
 		},
 	},
 
-	-- Floating clients.
 	{
 		rule_any = {
-			instance = {
-				"DTA", -- Firefox addon DownThemAll.
-				"copyq", -- Includes session name in class.
-				"pinentry",
-			},
+			instance = { "DTA", "copyq", "pinentry" },
 			class = {
 				"Arandr",
 				"Blueman-manager",
 				"Gpick",
 				"Kruler",
-				"MessageWin", -- kalarm.
+				"MessageWin",
 				"Sxiv",
-				"Tor Browser", -- Needs a fixed window size to avoid fingerprinting by screen size.
+				"Tor Browser",
 				"Wpa_gui",
 				"veromix",
 				"xtightvncviewer",
 			},
-
-			-- Note that the name property shown in xprop might be set slightly after creation of the client
-			-- and the name shown there might not match defined rules here.
-			name = {
-				"Event Tester", -- xev.
-			},
-			role = {
-				"AlarmWindow", -- Thunderbird's calendar.
-				"ConfigManager", -- Thunderbird's about:config.
-				"pop-up", -- e.g. Google Chrome's (detached) Developer Tools.
-			},
+			name = { "Event Tester" },
+			role = { "AlarmWindow", "ConfigManager", "pop-up" },
 		},
 		properties = { floating = true },
 	},
 
-	-- Add titlebars to normal clients and dialogs
 	{ rule_any = { type = { "normal", "dialog" } }, properties = { titlebars_enabled = true } },
-
-	-- Set Firefox to always map on the tag named "2" on screen 1.
-	-- { rule = { class = "Firefox" },
-	--   properties = { screen = 1, tag = "2" } },
 }
 -- }}}
 
 -- {{{ Signals
--- Signal function to execute when a new client appears.
 client.connect_signal("manage", function(c)
-	-- Set the windows at the slave,
-	-- i.e. put it at the end of others instead of setting it master.
-	-- if not awesome.startup then awful.client.setslave(c) end
-
 	if awesome.startup and not c.size_hints.user_position and not c.size_hints.program_position then
-		-- Prevent clients from being unreachable after screen count changes.
 		awful.placement.no_offscreen(c)
 	end
 end)
 
--- Add a titlebar if titlebars_enabled is set to true in the rules.
 client.connect_signal("request::titlebars", function(c)
-	-- buttons for the titlebar
 	local buttons = gears.table.join(
 		awful.button({}, 1, function()
 			c:emit_signal("request::activate", "titlebar", { raise = true })
@@ -580,20 +742,17 @@ client.connect_signal("request::titlebars", function(c)
 	)
 
 	awful.titlebar(c):setup({
-		{ -- Left
+		{
 			awful.titlebar.widget.iconwidget(c),
 			buttons = buttons,
 			layout = wibox.layout.fixed.horizontal,
 		},
-		{ -- Middle
-			{ -- Title
-				align = "center",
-				widget = awful.titlebar.widget.titlewidget(c),
-			},
+		{
+			{ align = "center", widget = awful.titlebar.widget.titlewidget(c) },
 			buttons = buttons,
 			layout = wibox.layout.flex.horizontal,
 		},
-		{ -- Right
+		{
 			awful.titlebar.widget.floatingbutton(c),
 			awful.titlebar.widget.maximizedbutton(c),
 			awful.titlebar.widget.stickybutton(c),
@@ -605,7 +764,6 @@ client.connect_signal("request::titlebars", function(c)
 	})
 end)
 
--- Enable sloppy focus, so that focus follows mouse.
 client.connect_signal("mouse::enter", function(c)
 	c:emit_signal("request::activate", "mouse_enter", { raise = false })
 end)
