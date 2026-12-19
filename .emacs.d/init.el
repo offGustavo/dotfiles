@@ -74,21 +74,65 @@
 ;; Set your proportional (non-monospaced) font
 (set-face-attribute 'variable-pitch nil :family "Adwaita Sans" :height 130)
 (setq org-hide-emphasis-markers t)
-;; Enable variable-pitch mode automatically in Org buffers
-(add-hook 'org-mode-hook #'variable-pitch-mode)
 
+;; Enable variable-pitch mode automatically in Org buffers
+;; (add-hook 'org-mode-hook #'variable-pitch-mode)
+;; (defun my/org-fixed-pitch-faces ()
+;;   (dolist (face '(org-block org-block-begin-line org-block-end-line
+;;                   org-code org-verbatim org-table org-formula
+;;                   org-meta-line org-checkbox))
+;;     (set-face-attribute face nil :inherit 'fixed-pitch)))
+
+;; (add-hook 'org-mode-hook #'my/org-fixed-pitch-faces)
+;; ;; if you switch themes at runtime:
+;; (advice-add 'load-theme :after (lambda (&rest _) (my/org-fixed-pitch-faces)))
+
+;; ;; Make code-ish Org faces monospace
+;; (with-eval-after-load 'org
+;;   (dolist (face '(org-block
+;;                   org-block-begin-line
+;;                   org-block-end-line
+;;                   org-code
+;;                   org-verbatim
+;;                   org-table
+;;                   org-formula
+;;                   org-meta-line
+;;                   org-checkbox
+;;                   org-special-keyword
+;;                   org-document-info-keyword))
+;;     (set-face-attribute face nil :inherit 'fixed-pitch)))
 ;;; ------------------------------------------------------------
 ;;; Editing defaults (Vim-ish)
 ;;; ------------------------------------------------------------
+;; Same as nvim: expandtab, tabstop/shiftwidth = 2
 (setq-default indent-tabs-mode nil
-              tab-width 4)
+              tab-width 2)
+
+;; Frame title like nvim's titlestring: "emacs <~/cwd>"
+(setq frame-title-format
+      '(:eval (format "emacs <%s>" (abbreviate-file-name default-directory))))
+
+;; `set undofile`: keep undo history across sessions
+(use-package undo-fu-session
+  :custom
+  (undo-fu-session-directory (expand-file-name "undo-fu-session" user-emacs-directory))
+  :config
+  (undo-fu-session-global-mode 1))
+
+;; `set spell` only for prose (md/org/txt), like the nvim FileType autocmd
+(when (or (executable-find "hunspell") (executable-find "aspell"))
+  (add-hook 'text-mode-hook #'flyspell-mode))
+
+;; Tabs (`:tabnew`): tab bar only shows with 2+ tabs, like showtabline=1
+(setq tab-bar-show 1)
 
 ;; Keep context around the cursor, like `set scrolloff=8`
 (setq scroll-margin 0
       scroll-conservatively 101
       scroll-preserve-screen-position t)
 
-(setq display-line-numbers-type t)
+;; `set number relativenumber`
+(setq display-line-numbers-type 'relative)
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 (add-hook 'text-mode-hook #'display-line-numbers-mode)
 
@@ -127,33 +171,32 @@
 ;;; ------------------------------------------------------------
 ;;; Theme (follows the OS dark/light setting)
 ;;; ------------------------------------------------------------
-;; (use-package tokyonight-themes
-;;   :vc (:url "https://github.com/xuchengpeng/tokyonight-themes")
+(use-package tokyonight-themes
+  :vc (:url "https://github.com/xuchengpeng/tokyonight-themes")
+  :config
+  (defun my/get-system-color-scheme ()
+    "Return `dark' or `light' based on the OS color-scheme setting."
+    (cond
+     ;; Linux (GNOME via dconf)
+     ((and (eq system-type 'gnu/linux) (executable-find "dconf"))
+      (let ((scheme (string-trim
+                     (shell-command-to-string
+                      "dconf read /org/gnome/desktop/interface/color-scheme"))))
+        (if (string-match-p "light" scheme) 'light 'dark)))
+     ;; Windows (registry: AppsUseLightTheme)
+     ((eq system-type 'windows-nt)
+      (let ((value (string-trim
+                    (shell-command-to-string
+                     "powershell -NoProfile -Command \"(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name AppsUseLightTheme).AppsUseLightTheme\""))))
+        (if (string= value "0") 'dark 'light)))
+     (t 'dark)))
+  (pcase (my/get-system-color-scheme)
+    ('dark  (load-theme 'tokyonight-night :no-confirm))
+    ('light (load-theme 'tokyonight-day   :no-confirm))))
+
+;; (use-package nord-theme
 ;;   :config
-;;   (defun my/get-system-color-scheme ()
-;;     "Return `dark' or `light' based on the OS color-scheme setting."
-;;     (cond
-;;      ;; Linux (GNOME via dconf)
-;;      ((and (eq system-type 'gnu/linux) (executable-find "dconf"))
-;;       (let ((scheme (string-trim
-;;                      (shell-command-to-string
-;;                       "dconf read /org/gnome/desktop/interface/color-scheme"))))
-;;         (if (string-match-p "light" scheme) 'light 'dark)))
-;;      ;; Windows (registry: AppsUseLightTheme)
-;;      ((eq system-type 'windows-nt)
-;;       (let ((value (string-trim
-;;                     (shell-command-to-string
-;;                      "powershell -NoProfile -Command \"(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name AppsUseLightTheme).AppsUseLightTheme\""))))
-;;         (if (string= value "0") 'dark 'light)))
-;;      (t 'dark)))
-
-;;   (pcase (my/get-system-color-scheme)
-(use-package nord-theme
-              :config
-  (load-theme 'nord :no-confirm))
-
-;;     ('dark  (load-theme 'tokyonight-night :no-confirm))
-;;     ('light (load-theme 'tokyonight-day   :no-confirm))))
+;;   (load-theme 'nord :no-confirm))
 
 ;;; ------------------------------------------------------------
 ;;; Magit
@@ -184,7 +227,13 @@
         evil-vsplit-window-right t
         evil-search-module 'evil-search   ; / ? n N with :s-style regexps
         evil-ex-search-highlight-all t
-        evil-shift-width 4)
+        evil-shift-width 2
+        ;; guicursor: block in normal, bar in insert, hbar in replace/visual
+        evil-normal-state-cursor 'box
+        evil-insert-state-cursor 'bar
+        evil-replace-state-cursor 'hbar
+        evil-visual-state-cursor 'hbar
+        evil-operator-state-cursor 'hbar)
   :config
   (evil-mode 1)
   (general-define-key
@@ -192,9 +241,19 @@
    ;; Evil binds C-. to `evil-repeat-pop', which would shadow
    ;; multiple-cursors' C-. binding. Let the global binding through.
    "C-." nil
-   "M-." #'find-file
-   "M-," #'switch-to-buffer
-   "<escape>" #'evil-ex-nohighlight))
+   ;; fzf-lua: M-. files, M-, buffers, M-/ grep
+   "M-." #'my/find-files
+   "M-," #'consult-buffer
+   "M-/" #'consult-ripgrep
+   ;; `-` / M-e opens the file's directory (dired instead of :e %:h)
+   "-"   #'dired-jump
+   "M-e" #'dired-jump
+   "<escape>" #'evil-ex-nohighlight)
+  ;; C-/ toggles comments, like `gcc`
+  (general-define-key
+   :states '(normal visual insert)
+   "C-/" #'comment-line
+   "C-_" #'comment-line))
 
 ;; Evil keybindings for Magit, Dired, help buffers, Vertico, etc.
 (use-package evil-collection
@@ -231,9 +290,42 @@
    :init
   (marginalia-mode 1))
 
-;; ;;; ------------------------------------------------------------
-;; ;;; Editing helpers
-;; ;;; ------------------------------------------------------------
+;;; ------------------------------------------------------------
+;;; Consult (the fzf-lua equivalent)
+;;; ------------------------------------------------------------
+(use-package consult
+  :custom
+  (xref-show-xrefs-function #'consult-xref)
+  (xref-show-definitions-function #'consult-xref))
+
+(defun my/find-files ()
+  "Recursive file finder, like `FzfLua files'."
+  (interactive)
+  (if (executable-find "fd")
+      (consult-fd default-directory)
+    (consult-find default-directory)))
+
+;;; ------------------------------------------------------------
+;;; Editing helpers
+;;; ------------------------------------------------------------
+;; C-j / C-k move the line (or selection), like mini.move / `:m +1`
+(use-package move-text
+  :general
+  (:states '(normal visual)
+   "C-j" #'move-text-down
+   "C-k" #'move-text-up))
+
+;; M-d / C-, duplicate the line, like `:t.`
+(general-define-key
+ :states '(normal insert)
+ "M-d" #'duplicate-dwim
+ "C-," #'duplicate-dwim)
+
+;; M-j / M-k walk the compile/grep results, like :cnext / :cprevious
+(general-define-key
+ "M-j" #'next-error
+ "M-k" #'previous-error)
+
 ;; ;; note: from rexim/tsoding
 ;; (use-package multiple-cursors
 ;;   :general
@@ -244,14 +336,6 @@
 ;;    "M-n"     #'mc/skip-to-next-like-this
 ;;    "M-p"     #'mc/skip-to-previous-like-this))
 
-;; (use-package move-text
-;;   :general
-;;   ("M-K" #'move-text-up
-;;    "M-J" #'move-text-down)
-;;   ;; Visual mode: J / K move the selection (note: overrides Vim's J = join)
-;;   (:states 'visual
-;;    "J" #'move-text-down
-;;    "K" #'move-text-up))
 
 ;;; ------------------------------------------------------------
 ;;; Org
@@ -383,6 +467,7 @@
 ;;; ------------------------------------------------------------
 ;;; Leader key (SPC) — which-key is built in since Emacs 30
 ;;; ------------------------------------------------------------
+(setq which-key-idle-delay 0.4)          ; like timeoutlen=400
 (if (fboundp 'which-key-mode)
     (which-key-mode 1)
   (use-package which-key :config (which-key-mode 1)))
@@ -400,22 +485,91 @@
   ":"   '(execute-extended-command :which-key "M-x")
   "x"   '(Control-X-prefix :which-key "C-x")
 
+  "/"   '(consult-ripgrep :which-key "grep")
+
   ;; files
   "."  '(find-file :which-key "find file")
   "f"  '(:ignore t :which-key "file")
-  "ff" '(find-file :which-key "find file")
-  "fr" '(recentf-open :which-key "recent files")
+  "ff" '(my/find-files :which-key "find files")
+  "fg" '(project-find-file :which-key "git/project files")
+  "fr" '(consult-recent-file :which-key "recent files")
+  "fo" '(consult-recent-file :which-key "old files")
+  "fd" '(dired-jump :which-key "dired here")
+  "fn" '(evil-buffer-new :which-key "new buffer")
   "fs" '(save-buffer :which-key "save")
+  "fc" `(,(lambda () (interactive)
+            (consult-fd user-emacs-directory))
+         :which-key "config files")
   "fe" `(,(lambda () (interactive) (find-file user-init-file))
+         :which-key "edit init.el")
+  "fC" `(,(lambda () (interactive) (find-file user-init-file))
          :which-key "edit init.el")
 
   ;; buffers
-  "," '(switch-to-buffer :which-key "buffer switch")
+  "," '(consult-buffer :which-key "buffer switch")
   "b"  '(:ignore t :which-key "buffer")
-  "bb" '(switch-to-buffer :which-key "switch")
+  "bb" '(consult-buffer :which-key "switch")
+  "ba" '(mode-line-other-buffer :which-key "alternate")
   "bd" '(kill-current-buffer :which-key "kill")
+  "bD" '(kill-some-buffers :which-key "kill many")
   "bn" '(next-buffer :which-key "next")
   "bp" '(previous-buffer :which-key "previous")
+
+  ;; search (fzf-lua <leader>s...)
+  "s"  '(:ignore t :which-key "search")
+  "sb" '(consult-line :which-key "buffer lines")
+  "sg" '(consult-ripgrep :which-key "grep")
+  "sw" `(,(lambda () (interactive)
+            (consult-ripgrep nil (thing-at-point 'symbol)))
+         :which-key "grep word")
+  "ss" '(consult-imenu :which-key "symbols")
+  "sS" '(consult-imenu-multi :which-key "symbols (all buffers)")
+  "sm" '(consult-mark :which-key "marks")
+  "sj" '(consult-global-mark :which-key "jumps")
+  "s\"" '(consult-yank-pop :which-key "registers")
+  "sc" '(consult-complex-command :which-key "command history")
+  "sd" '(consult-flymake :which-key "diagnostics")
+  "sh" '(consult-info :which-key "help/info")
+  "sk" '(describe-bindings :which-key "keymaps")
+  "sM" '(consult-man :which-key "man pages")
+  "sq" '(consult-compile-error :which-key "compile errors")
+
+  ;; replace (<leader>r...)
+  "r"  '(:ignore t :which-key "replace")
+  "rr" '(query-replace :which-key "replace")
+  "rg" '(query-replace-regexp :which-key "replace regexp")
+  "rw" `(,(lambda () (interactive)
+            (let ((w (thing-at-point 'symbol t)))
+              (save-excursion
+                (goto-char (point-min))
+                (query-replace w (read-string (format "Replace %s with: " w))))))
+         :which-key "replace word")
+
+  ;; align (mini.align)
+  "a"  '(align-regexp :which-key "align")
+
+  ;; quickfix ~ compilation/grep results
+  "q"  '(:ignore t :which-key "quickfix/quit")
+  "qn" '(next-error :which-key "next")
+  "qp" '(previous-error :which-key "previous")
+  "qq" '(save-buffers-kill-terminal :which-key "quit")
+
+  ;; tabs (<leader><Tab>...)
+  "TAB"     '(:ignore t :which-key "tabs")
+  "TAB TAB" '(tab-new :which-key "new tab")
+  "TAB c"   '(tab-close :which-key "close")
+  "TAB o"   '(tab-close-other :which-key "close others")
+  "TAB n"   '(tab-next :which-key "next")
+  "TAB p"   '(tab-previous :which-key "previous")
+
+  ;; cd (<leader>z...)
+  "z"  '(:ignore t :which-key "cd")
+  "zc" '(cd :which-key "cd")
+  "zf" `(,(lambda () (interactive)
+            (when buffer-file-name
+              (cd (file-name-directory buffer-file-name))
+              (message "cwd: %s" default-directory)))
+         :which-key "cd to file dir")
 
   ;; windows (C-w also works natively through Evil)
   "w"  '(:ignore t :which-key "window")
@@ -427,7 +581,11 @@
   ;; git
   "g"  '(:ignore t :which-key "git")
   "gg" '(magit-status :which-key "status")
+  "gs" '(magit-status :which-key "status")
   "gl" '(magit-log-current :which-key "log")
+  "gd" '(magit-diff-unstaged :which-key "diff")
+  "gS" '(magit-stash :which-key "stash")
+  "ga" '(magit-stage-buffer-file :which-key "add file")
   "gb" '(magit-blame :which-key "blame")
   "gf" '(magit-file-dispatch :which-key "file actions")
 
@@ -435,6 +593,7 @@
   "c"  '(:ignore t :which-key "compile")
   "cc" '(compile :which-key "compile")
   "cr" '(recompile :which-key "recompile")
+  "cm" '(compile :which-key "make")
   "ca" '(eglot-code-actions :which-key "code actions")
   "cR" '(eglot-rename :which-key "rename")
   "cf" '(eglot-format :which-key "format")
@@ -460,6 +619,23 @@
 
   ;; ui
   "u"  '(:ignore t :which-key "ui")
-  "uC" '(load-theme :which-key "themes"))
+  "uC" '(consult-theme :which-key "themes")
+  "ul" '(display-line-numbers-mode :which-key "line numbers")
+  "un" `(,(lambda () (interactive)
+            (setq-local display-line-numbers
+                        (if (eq display-line-numbers 'relative) t 'relative)))
+         :which-key "relative numbers")
+  "uw" '(visual-line-mode :which-key "wrap")
+  "us" '(flyspell-mode :which-key "spell"))
+
+;; ]<Tab> / [<Tab> switch tabs, like the nvim mappings
+(general-define-key
+ :states 'normal
+ "] TAB" #'tab-next
+ "[ TAB" #'tab-previous)
+
+
+(require 'wm)
+(require 'tatr)
 
 ;;; init.el ends here
