@@ -17,6 +17,22 @@ configuration {
   display-window:             " Windows";
   drun-display-format:        "{name} [<span weight='light' size='small'><i>({generic})</i></span>]";
   window-format:              "{w} · {c} · {t}";
+
+  // me-select-entry: "MousePrimary";
+  // me-accept-entry: "!MousePrimary";
+
+
+  /* Highlight an entry under the mouse pointer */
+  hover-select: true;
+
+  /* Disable MousePrimary as an entry selector */
+  /* Without this setting you won't be able to set MousePrimary as an entry
+     acceptor. */
+  me-select-entry: "";
+
+  /* Use either LMB single click or RMB single click or LMB double click
+     to accept an entry */
+  me-accept-entry: [ MousePrimary, MouseSecondary, MouseDPrimary ];
 }
 
 /*****----- Global Properties -----*****/
@@ -304,4 +320,3 @@ error-message {
   background-color:            @background-colour;
   text-color:                  @foreground-colour;
 }
-
