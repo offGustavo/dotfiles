@@ -43,18 +43,18 @@ end
 -- }}}
 
 -- {{{ Variable definitions
-beautiful.init(gears.filesystem.get_themes_dir() .. "default/theme.lua")
+beautiful.init(gears.filesystem.get_configuration_dir() .. "themes/tokyonight.lua")
 
 terminal = "kitty"
-editor = os.getenv("EDITOR") or "nano"
-editor_cmd = "neovide"
+editor = "nvim"
+editor_cmd = table.concat({ terminal, " -e ", editor })
 
 modkey = "Mod4"
 
 awful.layout.layouts = {
-	awful.layout.suit.floating,
-	awful.layout.suit.tile,
 	awful.layout.suit.max,
+	awful.layout.suit.tile,
+	awful.layout.suit.floating,
 }
 -- }}}
 
@@ -249,7 +249,7 @@ screen.connect_signal("property::geometry", set_wallpaper)
 awful.screen.connect_for_each_screen(function(s)
 	set_wallpaper(s)
 
-	awful.tag({ "1", "2", "3", "4", "5", "6", "7", "8", "9" }, s, awful.layout.layouts[1])
+	awful.tag({ "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" }, s, awful.layout.layouts[1])
 
 	s.mypromptbox = awful.widget.prompt()
 	s.mylayoutbox = awful.widget.layoutbox(s)
@@ -287,6 +287,7 @@ awful.screen.connect_for_each_screen(function(s)
 			layout = wibox.layout.fixed.horizontal,
 			mylauncher,
 			s.mytaglist,
+			s.mylayoutbox,
 			s.mypromptbox,
 		},
 		s.mytasklist, -- Middle widget
@@ -295,7 +296,6 @@ awful.screen.connect_for_each_screen(function(s)
 			mykeyboardlayout,
 			wibox.widget.systray(),
 			mytextclock,
-			s.mylayoutbox,
 		},
 	})
 end)
@@ -506,6 +506,12 @@ local global_binds = {
 	},
 	{
 		"<D-d>",
+		"rofi -show drun",
+		"rofi",
+		"launcher",
+	},
+	{
+		"<D-S-d>",
 		function()
 			menubar.show()
 		end,
@@ -525,13 +531,16 @@ local global_binds = {
 	{ "<XF86AudioPlay>", "playerctl play-pause", "player play-pause", "audio" },
 }
 
--- Tags 1-9 via keycodes (work on any layout): "#10".."#18"
-for i = 1, 9 do
+-- Tags 1-10 via keycodes (work on any layout): "#10".."#19" (key 0 = tag 10)
+for i = 1, 10 do
 	local code = "#" .. (i + 9)
+	local label = (i == 10) and "0" or tostring(i)
+
 	local function tag_of(c)
 		local s = c and c.screen or awful.screen.focused()
 		return s.tags[i]
 	end
+
 	table.insert(global_binds, {
 		"<D-" .. code .. ">",
 		function()
@@ -540,7 +549,7 @@ for i = 1, 9 do
 				t:view_only()
 			end
 		end,
-		"view tag #" .. i,
+		"view tag " .. label,
 		"tag",
 	})
 	table.insert(global_binds, {
@@ -551,7 +560,7 @@ for i = 1, 9 do
 				awful.tag.viewtoggle(t)
 			end
 		end,
-		"toggle tag #" .. i,
+		"toggle tag " .. label,
 		"tag",
 	})
 	table.insert(global_binds, {
@@ -564,7 +573,7 @@ for i = 1, 9 do
 				end
 			end
 		end,
-		"move focused client to tag #" .. i,
+		"move focused client to tag " .. label,
 		"tag",
 	})
 	table.insert(global_binds, {
@@ -577,7 +586,7 @@ for i = 1, 9 do
 				end
 			end
 		end,
-		"toggle focused client on tag #" .. i,
+		"toggle focused client on tag " .. label,
 		"tag",
 	})
 end
@@ -720,7 +729,14 @@ awful.rules.rules = {
 		properties = { floating = true },
 	},
 
-	{ rule_any = { type = { "normal", "dialog" } }, properties = { titlebars_enabled = true } },
+	{
+		rule_any = { type = { "normal", "dialog" } },
+		properties = {
+			titlebars_enabled = function(c)
+				return not c.requests_no_titlebar
+			end,
+		},
+	},
 }
 -- }}}
 
