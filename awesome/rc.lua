@@ -62,15 +62,16 @@ awful.layout.layouts = {
 --
 -- Spec syntax:  "<MOD-MOD-key>"
 --   Modifiers (case-insensitive, any order):
---     C = Control     S = Shift
---     M = modkey (Super/Mod4 here — NOT alt as in vim)
---     A = Alt (Mod1)
+--     C     = Control
+--     S     = Shift
+--     D     = modkey (Super/Mod4 here)
+--     A | M = Alt (Mod1)
 --   Key names:
 --     single char ("j", "[", "#10" for a keycode), XF86*, F1..F12, or a vim name:
 --     CR/Enter, Esc, Space, Tab, BS, Del, Up/Down/Left/Right, Home, End,
 --     PageUp/PageDown, lt (<), Bar (|)
---   An uppercase letter implies Shift:  "<M-J>"  ==  "<M-S-j>"
---   Examples: "<M-j>"  "<M-S-q>"  "<M-C-space>"  "<M-CR>"  "<XF86AudioMute>"
+--   An uppercase letter implies Shift:  "<D-J>"  ==  "<D-S-j>"
+--   Examples: "<D-j>"  "<D-S-q>"  "<D-C-space>"  "<D-CR>"  "<XF86AudioMute>"
 --
 -- Entry: { spec, action, description, group }
 --   action = function (clients get `c`), or a string run through awful.spawn.
@@ -512,6 +513,7 @@ local global_binds = {
 		"launcher",
 	},
 	{ "<D-S-s>", "flameshot gui", "screenshot", "screenshot" },
+	{ "<D-z>", "boomer", "screenshot", "screenshot" },
 
 	-- audio (PipeWire / wpctl)
 	{ "<XF86AudioRaiseVolume>", "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+", "increase volume", "audio" },
