@@ -26,7 +26,7 @@
 
 ;; First run: fetch archive indexes so :ensure can find packages.
 (unless package-archive-contents
-  (package-refresh-contents))
+   (package-refresh-contents))
 
 ;; use-package is built in since Emacs 29. Install everything declared
 ;; with it automatically (built-ins like org are unaffected).
@@ -38,7 +38,7 @@
 ;;; ------------------------------------------------------------
 ;; Must load before any `general-define-key' call or `:general' keyword.
 (use-package general
-  :demand t)
+   :demand t)
 
 
 ;;; ------------------------------------------------------------
@@ -149,8 +149,8 @@
 
 ;;   (pcase (my/get-system-color-scheme)
 (use-package nord-theme
-             :config
-             (load-theme 'nord :no-confirm))
+              :config
+  (load-theme 'nord :no-confirm))
 
 ;;     ('dark  (load-theme 'tokyonight-night :no-confirm))
 ;;     ('light (load-theme 'tokyonight-day   :no-confirm))))
@@ -160,7 +160,7 @@
 ;;; ------------------------------------------------------------
 ;; The Evil leader bindings below (SPC g ...) depend on this.
 (use-package magit
-  :commands (magit-status magit-dispatch magit-file-dispatch)
+   :commands (magit-status magit-dispatch magit-file-dispatch)
   :general
   ("M-G" #'magit-status)
   :custom
@@ -170,7 +170,7 @@
 ;;; Evil (Vim emulation)
 ;;; ------------------------------------------------------------
 (use-package evil
-  :init
+   :init
   ;; These MUST be set before Evil loads
   (setq evil-want-integration t
         evil-want-keybinding nil          ; evil-collection handles other modes
@@ -198,24 +198,24 @@
 
 ;; Evil keybindings for Magit, Dired, help buffers, Vertico, etc.
 (use-package evil-collection
-  :after evil
+   :after evil
   :config
   (evil-collection-init))
 
 ;; ys / cs / ds for surrounding pairs
 (use-package evil-surround
-  :after evil
+   :after evil
   :config
   (global-evil-surround-mode 1))
 
 ;; gc / gcc to comment
 (use-package evil-commentary
-  :after evil
+   :after evil
   :config
   (evil-commentary-mode 1))
 
 (use-package vertico
-  :init
+   :init
   (vertico-mode 1)
   :general
   (:keymaps 'vertico-map
@@ -223,12 +223,12 @@
             "C-p" #'vertico-previous))
 
 (use-package orderless
-  :custom
+   :custom
   (completion-styles '(orderless basic))
   (completion-category-overrides '((file (styles basic partial-completion)))))
 
 (use-package marginalia
-  :init
+   :init
   (marginalia-mode 1))
 
 ;; ;;; ------------------------------------------------------------
@@ -258,13 +258,13 @@
 ;;; ------------------------------------------------------------
 ;; Org is built in; no need to pin/pull it from ELPA.
 (use-package org
-  :ensure nil
+   :ensure nil
   :config
   (setq org-directory "~/Notes"
         org-agenda-files '("~/Notes")))
 
 (use-package evil-org
-  :after org
+   :after org
 
   :hook (org-mode . evil-org-mode)
   :config
@@ -279,6 +279,58 @@
  "M-RET" #'recompile)
 
 ;;; ------------------------------------------------------------
+;;; Completion (company) + LSP (eglot)
+;;; ------------------------------------------------------------
+(use-package company
+  :demand t
+  :custom
+  (company-idle-delay 0.2)
+  (company-minimum-prefix-length 1)
+  (company-tooltip-limit 12)
+  (company-selection-wrap-around t)
+  (company-dabbrev-downcase nil)          ; keep original case
+  (company-dabbrev-ignore-case nil)
+  :general
+  (:keymaps 'company-active-map
+            "C-n"      #'company-select-next
+            "C-p"      #'company-select-previous
+            "TAB"      #'company-complete-selection
+            "<tab>"    #'company-complete-selection
+            "RET"      nil                ; RET still inserts a newline
+            "<return>" nil
+            "C-g"      #'company-abort)
+  :config
+  (global-company-mode 1))
+
+(use-package eglot
+  :ensure nil                             ; built in since Emacs 29
+  :custom
+  (eglot-autoshutdown t)                  ; kill server when last buffer closes
+  (eglot-sync-connect nil)                ; don't block while the server starts
+  (eglot-extend-to-xref t)
+  :config
+  ;; Eglot feeds company through completion-at-point, nothing extra needed.
+  ;; Optional: quieter, less flickery UI
+  (setq eglot-events-buffer-config '(:size 0 :format short))
+  ;;(setq eldoc-echo-area-use-multiline-p nil)
+  ;; (add-to-list 'eglot-ignored-server-capabilities :hoverProvider)
+  ;;(add-to-list 'eglot-stay-out-of '(flymake)) ; remove this line if you want flymake diagnostics
+  )
+
+;; Start eglot automatically in these modes (the *-ts-modes are what
+;; treesit-auto remaps to). Add or remove as you need.
+(dolist (hook '(c-ts-mode-hook c++-ts-mode-hook
+                               python-ts-mode-hook
+                               go-ts-mode-hook
+                               rust-ts-mode-hook
+                               js-ts-mode-hook typescript-ts-mode-hook tsx-ts-mode-hook
+                               css-ts-mode-hook html-ts-mode-hook json-ts-mode-hook
+                               bash-ts-mode-hook
+                               c-mode-hook c++-mode-hook python-mode-hook
+                               go-mode-hook rust-mode-hook))
+  (add-hook hook #'eglot-ensure))
+
+;;; ------------------------------------------------------------
 ;;; Tree-sitter
 ;;; ------------------------------------------------------------
 ;; Highlight more detail (default is 3; max is 4)
@@ -287,7 +339,7 @@
 ;; Remaps foo-mode -> foo-ts-mode and offers to download missing grammars
 ;; (needs a C compiler, e.g. gcc/cc, on PATH).
 (use-package treesit-auto
-  :custom
+   :custom
   (treesit-auto-install 'prompt)   ; or t to install without asking
   :config
   (treesit-auto-add-to-auto-mode-alist 'all)
@@ -298,30 +350,30 @@
 ;;; ------------------------------------------------------------
 ;; Tree-sitter-aware folding in *-ts-modes
 (use-package treesit-fold
-  :vc (:url "https://github.com/emacs-tree-sitter/treesit-fold"))
+   :vc (:url "https://github.com/emacs-tree-sitter/treesit-fold"))
 
 ;; In tree-sitter buffers use treesit-fold; elsewhere fall back to
 ;; hideshow (Evil's za/zo/zc/zR/zM already work with hs-minor-mode).
 (defun my/setup-folding ()
-  (if (and (fboundp 'treesit-parser-list) (treesit-parser-list))
-      (progn
-        (treesit-fold-mode 1)
-        (general-define-key
-         :states 'normal
-         :keymaps 'local
-         "za" #'treesit-fold-toggle
-         "zo" #'treesit-fold-open
-         "zc" #'treesit-fold-close
-         "zR" #'treesit-fold-open-all
-         "zM" #'treesit-fold-close-all))
-    (hs-minor-mode 1)))
+   (if (and (fboundp 'treesit-parser-list) (treesit-parser-list))
+       (progn
+         (treesit-fold-mode 1)
+         (general-define-key
+          :states 'normal
+          :keymaps 'local
+          "za" #'treesit-fold-toggle
+          "zo" #'treesit-fold-open
+          "zc" #'treesit-fold-close
+          "zR" #'treesit-fold-open-all
+          "zM" #'treesit-fold-close-all))
+     (hs-minor-mode 1)))
 (add-hook 'prog-mode-hook #'my/setup-folding)
 
 ;;; ------------------------------------------------------------
 ;;; Ghostel
 ;;; ------------------------------------------------------------
 (use-package ghostel
-  :ensure t
+   :ensure t
   :general
   ("M-m" nil
    "M-m M-n" #'ghostel-new
@@ -338,13 +390,13 @@
 ;; SPC in normal/visual/motion, M-SPC everywhere (including insert and
 ;; emacs states, where a plain SPC must still type a space).
 (general-create-definer my/leader
-  :states '(normal visual motion insert emacs)
+   :states '(normal visual motion insert emacs)
   :keymaps 'override
   :prefix "SPC"
   :global-prefix "M-SPC")
 
 (my/leader
-  "SPC" '(execute-extended-command :which-key "M-x")
+   "SPC" '(execute-extended-command :which-key "M-x")
   ":"   '(execute-extended-command :which-key "M-x")
   "x"   '(Control-X-prefix :which-key "C-x")
 
@@ -383,6 +435,17 @@
   "c"  '(:ignore t :which-key "compile")
   "cc" '(compile :which-key "compile")
   "cr" '(recompile :which-key "recompile")
+  "ca" '(eglot-code-actions :which-key "code actions")
+  "cR" '(eglot-rename :which-key "rename")
+  "cf" '(eglot-format :which-key "format")
+  "cF" '(eglot-format-buffer :which-key "format buffer")
+  "ce" '(eldoc-doc-buffer :which-key "doc")
+  ;; lsp
+  "cl"  '(:ignore t :which-key "lsp")
+  "clr" '(eglot-reconnect :which-key "reconnect")
+  "cls" '(eglot :which-key "start")
+  "clq" '(eglot-shutdown :which-key "shutdown")
+  "cle" '(flymake-show-buffer-diagnostics :which-key "diagnostics")
 
   ;; org
   "o"  '(:ignore t :which-key "org")
@@ -393,6 +456,10 @@
   "h"  '(:ignore t :which-key "help")
   "hf" '(describe-function :which-key "function")
   "hv" '(describe-variable :which-key "variable")
-  "hk" '(describe-key :which-key "key"))
+  "hk" '(describe-key :which-key "key")
+
+  ;; ui
+  "u"  '(:ignore t :which-key "ui")
+  "uC" '(load-theme :which-key "themes"))
 
 ;;; init.el ends here
