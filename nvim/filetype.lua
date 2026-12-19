@@ -24,7 +24,7 @@ vim.filetype.add({
     kbd = "kbd",
     tl = "teal",
     log = "log",
-    el = "elisp",
+    --el = "elisp",
   },
   pattern = {
     -- bigfile filetype

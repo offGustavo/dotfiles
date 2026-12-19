@@ -139,30 +139,8 @@ M.build_fold_text = function()
     }
   end
 
-  -- Marker: first line (stripped of opening marker) + delimiter + closing marker
-  if foldmethod == "marker" then
-    local foldmarker = vim.wo.foldmarker
-    local open_marker = vim.fn.split(foldmarker, ",")[1]
-    local close_marker = vim.fn.split(foldmarker, ",")[2]
-
-    -- Strip the opening marker and trailing whitespace from the start line
-    -- local content = first_line:gsub(vim.pesc(open_marker) .. "%d*%s*$", ""):gsub("%s+$", "")
-
-    for _, char in ipairs(vim.fn.split(first_line, "\\zs")) do
-      table.insert(fragments, { char, "@comment" })
-    end
-    for _, char in ipairs(vim.fn.split(" ... ", "\\zs")) do
-      table.insert(fragments, { char, "@comment" })
-    end
-    for _, char in ipairs(vim.fn.split(close_marker, "\\zs")) do
-      table.insert(fragments, { char, "@comment" })
-    end
-
-    return fragments
-  end
-
-  -- Expr: first line + delimiter + last line (syntax highlighted)
-  if foldmethod == "expr" then
+  -- Expr / Marker: highlighted first line + delimiter + tail
+  if foldmethod == "expr" or foldmethod == "marker" then
     -- Is treesitter actually highlighting this buffer right now?
     local ts_active = require("vim.treesitter.highlighter").active[buffer] ~= nil
 
@@ -177,11 +155,30 @@ M.build_fold_text = function()
       table.insert(fragments, { char, "@comment" })
     end
 
-    -- If the current filetype in on no_tail filetype, return the fragments without the 'tail'
     if vim.tbl_contains(no_tail_ft, filetype) then
       return fragments
     end
 
+    -- Marker fold whose last line holds the closing marker: show only "}}}"
+    if foldmethod == "marker" then
+      -- local close_marker = vim.fn.split(vim.wo.foldmarker, ",")[2]
+      -- if close_marker and last_line:find(close_marker, 1, true) then
+      --   for _, char in ipairs(vim.fn.split(close_marker, "\\zs")) do
+      --     table.insert(fragments, { char, "@comment" })
+      --   end
+      --   return fragments
+      -- end
+      -- Fold whose last line holds the closing marker: show only "}}}"
+      local close_marker = vim.fn.split(vim.wo.foldmarker, ",")[2]
+      if close_marker and last_line:find(close_marker, 1, true) then
+        for _, char in ipairs(vim.fn.split(close_marker, "\\zs")) do
+          table.insert(fragments, { char, "@comment" })
+        end
+        return fragments
+      end
+    end
+
+    -- Otherwise: last line (without leading whitespace), highlighted
     local whitespace = #(last_line:match("^%s*") or "")
     col = 0
     for p, char in ipairs(vim.fn.split(last_line, "\\zs")) do
