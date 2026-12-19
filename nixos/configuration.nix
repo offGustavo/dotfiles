@@ -503,6 +503,7 @@ in
     # ghostty
     # wezterm
     # vscode
+    # vscodium
     # zed-editor
     # lazygit
     # gitu
@@ -515,7 +516,7 @@ in
     gcc
     gnumake
     cmake
-    emacs
+    # emacs
     # emacs-pgtk
     # texlive
     kanata
@@ -527,7 +528,7 @@ in
     # darkman
     #  TODO: add flavours
     neovide
-    vim-full
+    # vim-full
     # vim
     # vis
     # luakit
