@@ -43,7 +43,8 @@ end
 -- }}}
 
 -- {{{ Variable definitions
-beautiful.init(gears.filesystem.get_configuration_dir() .. "themes/tokyonight.lua")
+beautiful.init(gears.filesystem.get_configuration_dir() .. "themes/tokyonight/theme.lua")
+-- beautiful.init(gears.filesystem.get_themes_dir() .. "zenburn/theme.lua")
 
 terminal = "kitty"
 editor = "nvim"
@@ -285,6 +286,7 @@ awful.screen.connect_for_each_screen(function(s)
 		layout = wibox.layout.align.horizontal,
 		{ -- Left widgets
 			layout = wibox.layout.fixed.horizontal,
+      spacing = 5, -- Adds 5px between launcher, taglist, and promptbox
 			mylauncher,
 			s.mytaglist,
 			s.mylayoutbox,
@@ -293,6 +295,7 @@ awful.screen.connect_for_each_screen(function(s)
 		s.mytasklist, -- Middle widget
 		{ -- Right widgets
 			layout = wibox.layout.fixed.horizontal,
+      spacing = 5, -- Adds 5px between launcher, taglist, and promptbox
 			mykeyboardlayout,
 			wibox.widget.systray(),
 			mytextclock,
@@ -759,9 +762,10 @@ client.connect_signal("request::titlebars", function(c)
 		end)
 	)
 
+	local title_widget = awful.titlebar.widget
 	awful.titlebar(c):setup({
 		{
-			awful.titlebar.widget.iconwidget(c),
+			title_widget.iconwidget(c),
 			buttons = buttons,
 			layout = wibox.layout.fixed.horizontal,
 		},
@@ -771,11 +775,12 @@ client.connect_signal("request::titlebars", function(c)
 			layout = wibox.layout.flex.horizontal,
 		},
 		{
-			awful.titlebar.widget.floatingbutton(c),
-			awful.titlebar.widget.maximizedbutton(c),
-			awful.titlebar.widget.stickybutton(c),
-			awful.titlebar.widget.ontopbutton(c),
-			awful.titlebar.widget.closebutton(c),
+			title_widget.floatingbutton(c),
+			title_widget.stickybutton(c),
+			title_widget.ontopbutton(c),
+			title_widget.minimizebutton(c),
+			title_widget.maximizedbutton(c),
+			title_widget.closebutton(c),
 			layout = wibox.layout.fixed.horizontal(),
 		},
 		layout = wibox.layout.align.horizontal,
