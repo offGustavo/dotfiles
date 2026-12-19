@@ -144,8 +144,9 @@ endif
 set mouse=a keymodel=startsel,stopsel
 set laststatus=2 
 set tabstop=2 shiftwidth=2 softtabstop=2 expandtab
-set signcolumn=yes foldcolumn=1 
+set signcolumn=yes foldcolumn=1
 set foldlevel=99
+set incsearch hlsearch
 if has('nvim')
   set statuscolumn=%s%l%C\ 
 endif
@@ -201,10 +202,13 @@ Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'junegunn/fzf.vim'
 " Plug 'Ashik80/VimExplorer'
 Plug 'tpope/vim-fugitive'
-Plug 'chriskempson/base16-vim'
+Plug 'tpope/vim-surround'
+Plug 'justinmk/vim-sneak'
+"Plug 'chriskempson/base16-vim'
 "Plug 'ghifarit53/tokyonight-vim'
-Plug 'offGustavo/dired.lua'
-Plug 'offGustavo/minibuf.nvim'
+"Plug 'offGustavo/dired.lua'
+"Plug 'offGustavo/minibuf.nvim'
+Plug 'mg979/vim-visual-multi', {'branch': 'master'}
 call plug#end()
 
 
@@ -231,6 +235,13 @@ set rtp+=/home/gustavo/Projects/tatr.vim/
 " }}}
 
 " {{{ Keymaps
+nmap <silent> <Esc> <Cmd>nohl<Cr>
+
+" Pickers
+nmap <leader><space> :find<space>
+nmap <leader>.       :e <C-r>=expand('%:h')<Cr>/
+nmap <leader>,       :b<space>
+nmap <leader>/       :grep<space> " TODO: make LiveGrep
 
 " Clipboard
 nmap <S-C-C>  "+y
@@ -256,25 +267,11 @@ nmap <leader>.       :e <C-r>=expand('%:h')<Cr>/
 nmap <leader>,       :b<space>
 nmap <leader>/       :grep<space> " TODO: make LiveGrep
 
-" Fzf
-nmap <M-.>  :Files<Cr>
-nmap <M-,>  :Buffers<Cr>
-nmap <M-/>  :Rg<Cr>
-nmap <leader><space> :find<space>
-nmap <leader>.       :e <C-r>=expand('%:h')<Cr>/
-nmap <leader>,       :b<space>
-nmap <leader>/       :grep<space> " TODO: make LiveGrep
-
-autocmd FileType fzf nmap <nowait> <Esc> <Esc>
-
-" Git
-nmap <M-G> :Git<Cr>
-
 " Terminal
-tmap <Esc>       <C-\><C-n>
-tmap <C-c><C-c>  <C-c>
-tmap <C-c><Esc>  <Esc>
-tmap <C-c><C-[>  <Esc>
+tnoremap <Esc>       <C-\><C-n>
+tnoremap <C-c><C-c>  <C-c>
+tnoremap <C-c><Esc>  <Esc>
+tnoremap <C-c><C-[>  <Esc>
 
 " Font
 nmap <C-=>     <Cmd>IncreaseFont<CR>
@@ -294,7 +291,35 @@ nmap [q :cprev<CR>
 nmap ]q :cnext<CR>
 nmap [b :bprevious<CR>
 nmap ]b :bnext<CR>
-nmap [<Space> O<Esc>j
-nmap ]<Space> o<Esc>k
+nmap <silent> [<Space> O<Esc>Vr<Space>j
+nmap <silent> ]<Space> o<Esc>Vr<Space>k
+
+" Plugins Mappings
+
+" Fzf
+nmap <M-.>  :Files<Cr>
+nmap <M-,>  :Buffers<Cr>
+nmap <M-/>  :Rg<Cr>
+" autocmd FileType fzf nmap <nowait> <Esc> <Esc>
+
+" Git
+nmap <M-G> :Git<Cr>
+
+" Visual-Multi(Multicursor)
+let g:VM_default_mappings = 0   " disable the default \\ and <C-n> maps
+let g:VM_mouse_mappings = 1
+let g:VM_maps = {}
+let g:VM_maps['Exit']               = '<C-[>'     " Clear MultiCursor (also works with <Esc>)
+let g:VM_maps['Add Cursor At Pos']  = 'Q'     " Add/Remove cursors
+" let g:VM_maps['Select All']         = '<C-S-D>'   " Expand search (all occurrences)
+let g:VM_maps['Add Cursor Down']    = '<C-S-J>'   " add below
+let g:VM_maps['Add Cursor Up']      = '<C-S-K>'   " add above
+let g:VM_maps['Find Under']         = '<C-n>'     " start on word / add next match
+let g:VM_maps['Find Subword Under'] = '<C-n>'     " same, for visual selections
+let g:VM_maps['Find Next']          = '<C-n>'     " add next match (inside VM mode)
+let g:VM_maps['Find Prev']          = '<C-p>'     " add previous match
+let g:VM_maps['Skip Region']        = '<M-n>'     " skip current match, go to next
+let g:VM_maps['Remove Region']      = '<M-p>'     " drop current cursor, go back to previous
+let g:VM_maps['Align']              = '<C-m>'
 
 " }}}
