@@ -2,6 +2,8 @@
 ---@diagnostic disable: undefined-global
 ---@diagnostic disable: lowercase-global
 
+local state_file = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/awesome-restart-state"
+
 -- If LuaRocks is installed, make sure that packages installed through it are
 -- found (e.g. lgi). If LuaRocks is not installed, do nothing.
 pcall(require, "luarocks.loader")
@@ -15,6 +17,84 @@ local naughty = require("naughty")
 local menubar = require("menubar")
 local hotkeys_popup = require("awful.hotkeys_popup")
 require("awful.hotkeys_popup.keys")
+
+--- {{{ Functions
+local function set_theme()
+	local dark_theme = false
+	local handle = io.popen("gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null")
+	if handle then
+		local out = handle:read("*l") or ""
+		handle:close()
+		dark_theme = out:find("dark", 1, true) ~= nil
+	end
+
+	local dir = gears.filesystem.get_configuration_dir() .. "themes/"
+	if dark_theme then
+		beautiful.init(dir .. "tokyonight/theme.lua")
+	else
+		-- beautiful.init(dir .. "tokyonight-day/theme.lua")
+		beautiful.init(gears.filesystem.get_themes_dir() .. "zenburn/theme.lua")
+	end
+end
+
+-- Save the selected tag of each screen, plus the focused screen
+awesome.connect_signal("exit", function(reason_restart)
+	if not reason_restart then
+		return
+	end
+	local f = io.open(state_file, "w")
+	if not f then
+		return
+	end
+	f:write("focused " .. awful.screen.focused().index .. "\n")
+	for s in screen do
+		local t = s.selected_tag
+		if t then
+			f:write(string.format("tag %d %d\n", s.index, t.index))
+		end
+	end
+	f:close()
+end)
+
+-- Restore after tags have been created
+local function restore_state()
+	local f = io.open(state_file, "r")
+	if not f then
+		return
+	end
+	local focused
+	for line in f:lines() do
+		local kind, a, b = line:match("^(%a+) (%d+) ?(%d*)$")
+		if kind == "focused" then
+			focused = tonumber(a)
+		elseif kind == "tag" then
+			local s = screen[tonumber(a)]
+			local t = s and s.tags[tonumber(b)]
+			if t then
+				t:view_only()
+			end
+		end
+	end
+	f:close()
+	os.remove(state_file) -- so a fresh login doesn't restore stale state
+	if focused and screen[focused] then
+		awful.screen.focus(screen[focused])
+	end
+end
+
+-- Put this at the END of rc.lua (after screens/tags are set up)
+gears.timer.delayed_call(restore_state)
+
+local function restart_awesome()
+	awesome.restart()
+end
+
+local function toggle_dark_mode()
+	awful.spawn.easy_async("toggle-dark-mode.sh", function()
+		restart_awesome()
+	end)
+end
+-- }}}
 
 -- {{{ Error handling
 if awesome.startup_errors then
@@ -43,12 +123,12 @@ end
 -- }}}
 
 -- {{{ Variable definitions
-beautiful.init(gears.filesystem.get_configuration_dir() .. "themes/tokyonight/theme.lua")
--- beautiful.init(gears.filesystem.get_themes_dir() .. "zenburn/theme.lua")
+set_theme()
 
 terminal = "kitty"
 editor = "nvim"
-editor_cmd = table.concat({ terminal, " -e ", editor })
+-- editor_cmd = table.concat({ terminal, " -e ", editor })
+editor_cmd = "emacs"
 
 modkey = "Mod4"
 
@@ -167,7 +247,7 @@ myawesomemenu = {
 	},
 	{ "manual", terminal .. " -e man awesome" },
 	{ "edit config", editor_cmd .. " " .. awesome.conffile },
-	{ "restart", awesome.restart },
+	{ "restart", restart_awesome },
 	{
 		"quit",
 		function()
@@ -286,7 +366,7 @@ awful.screen.connect_for_each_screen(function(s)
 		layout = wibox.layout.align.horizontal,
 		{ -- Left widgets
 			layout = wibox.layout.fixed.horizontal,
-      spacing = 5, -- Adds 5px between launcher, taglist, and promptbox
+			spacing = 5, -- Adds 5px between launcher, taglist, and promptbox
 			mylauncher,
 			s.mytaglist,
 			s.mylayoutbox,
@@ -295,7 +375,7 @@ awful.screen.connect_for_each_screen(function(s)
 		s.mytasklist, -- Middle widget
 		{ -- Right widgets
 			layout = wibox.layout.fixed.horizontal,
-      spacing = 5, -- Adds 5px between launcher, taglist, and promptbox
+			spacing = 5, -- Adds 5px between launcher, taglist, and promptbox
 			mykeyboardlayout,
 			wibox.widget.systray(),
 			mytextclock,
@@ -499,6 +579,7 @@ local global_binds = {
 
 	-- launcher
 	{ "<D-CR>", terminal, "open a terminal", "launcher" },
+	{ "<D-S-CR>", editor_cmd, "open GUI editor", "launcher" },
 	{
 		"<D-r>",
 		function()
@@ -521,8 +602,11 @@ local global_binds = {
 		"show the menubar",
 		"launcher",
 	},
+	{ "<D-;>", "rofimoji -a copy", "emoji picker", "launcher" },
+
 	{ "<D-S-s>", "flameshot gui", "screenshot", "screenshot" },
 	{ "<D-z>", "boomer", "screenshot", "screenshot" },
+	{ "<D-C-b>", toggle_dark_mode, "screenshot", "screenshot" },
 
 	-- audio (PipeWire / wpctl)
 	{ "<XF86AudioRaiseVolume>", "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+", "increase volume", "audio" },
@@ -532,6 +616,7 @@ local global_binds = {
 	{ "<XF86AudioNext>", "playerctl next", "player next", "audio" },
 	{ "<XF86AudioPrev>", "playerctl previous", "player previous", "audio" },
 	{ "<XF86AudioPlay>", "playerctl play-pause", "player play-pause", "audio" },
+
 }
 
 -- Tags 1-10 via keycodes (work on any layout): "#10".."#19" (key 0 = tag 10)
@@ -613,7 +698,7 @@ local client_binds = {
 		"close",
 		"client",
 	},
-	{ "<D-C-Space>", awful.client.floating.toggle, "toggle floating", "client" },
+	{ "<D-g>", awful.client.floating.toggle, "toggle floating", "client" },
 	{
 		"<D-C-CR>",
 		function(c)
