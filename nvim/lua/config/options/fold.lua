@@ -1,11 +1,14 @@
 local set, setl = vim.opt, vim.opt_local
 
---- Functions
-local function set_hl_folded()
+--- {{{ Functions
+--- Clean highlight for folded text
+local function folded_clear_hl()
   vim.api.nvim_set_hl(0, "Folded", { bg = "NONE" })
 end
 
-local function set_foldmethod(args)
+--- Set foldmethod for a buffer based if the file has a treesitter parser or not
+---@param file any
+local function set_foldmethod(file)
   -- NOTE: If the current foldmethod is not the default(which is 'manual'), then we overwrite the option
   -- In this case when a plugin like fugitive do `set foldmethod=syntax`, it wont be overwrite by our autocmd
   if vim.wo[0].foldmethod ~= "manual" then
@@ -13,7 +16,7 @@ local function set_foldmethod(args)
   end
 
   -- pcall returns: success (boolean), parser (parser object or nil)
-  local ok, parser = pcall(vim.treesitter.get_parser, args.buf)
+  local ok, parser = pcall(vim.treesitter.get_parser, file.buf)
 
   -- Check if pcall succeeded AND a valid parser was actually returned
   if ok and parser then
@@ -26,23 +29,26 @@ local function set_foldmethod(args)
     setl.foldexpr = "" -- clear foldexpr so it doesn't leak from previous buffers
   end
 end
+-- }}}
 
 set.foldlevel = 99
 
 -- vim.o.foldmethod = "indent"
 vim.api.nvim_create_autocmd("FileType", {
-  callback = function(args)
-    set_foldmethod(args)
+  desc = "Set foldmethod dinamicly, based if the file has treesitter, if not fallback to indent",
+  group = vim.api.nvim_create_augroup("Fish.foldmethod"),
+  callback = function(file)
+    set_foldmethod(file)
   end,
 })
 
 -- set.foldtext = ""
-set.foldtext = "v:lua.require('Fish.foldtext').build_fold_text()"
+set.foldtext = "v:lua.require('functions.fold.text').build_fold_text()"
 
 vim.api.nvim_create_autocmd({ "ColorScheme" }, {
-  callback = function()
-    set_hl_folded()
-  end,
+  desc = "Clean Highlight for folded text",
+  group = vim.api.nvim_create_augroup("Fish.foldtext", { clear = false }),
+  callback = folded_clear_hl,
 })
 
-set_hl_folded()
+folded_clear_hl()

@@ -1,4 +1,5 @@
--- vim: set foldmethod=expr foldexpr=v\:lua.require'fold'.foldexpr(v\:lnum) :
+-- vim: 
+-- set foldmethod=expr foldexpr=v\:lua.require'fold'.foldexpr(v\:lnum) :
 
 -- fold.lua (same module as build_fold_text)
 local cache = {}

@@ -37,7 +37,7 @@ local severities = {
 -- Cache of resolved style lookups; cleared on colorscheme change.
 local style_cache = {}
 vim.api.nvim_create_autocmd("ColorScheme", {
-  group = vim.api.nvim_create_augroup("Fish.foldtext", { clear = true }),
+  group = vim.api.nvim_create_augroup("Fish.foldtext", { clear = false }),
   callback = function()
     style_cache = {}
   end,
@@ -292,6 +292,10 @@ M.build_fold_text = function()
   -- Otherwise: last line, without its indentation, highlighted.
   highlight_line(chunks, buffer, filetype, ts_active, vim.v.foldend - 1, last_line, true)
   return chunks
+end
+
+function M.setup()
+  vim.go.foldtext = M.build_fold_text()
 end
 
 return M
