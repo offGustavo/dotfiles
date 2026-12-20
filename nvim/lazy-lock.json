@@ -1,12 +1,12 @@
 {
   "blink.cmp": { "branch": "main", "commit": "78336bc89ee5365633bcf754d93df01678b5c08f" },
   "friendly-snippets": { "branch": "main", "commit": "7a1c9f7897a4eb078b157a04c7af81e5869215b1" },
+  "fzf-lua": { "branch": "main", "commit": "eabc3960f3b6748f4d799ab7d5774538b5150f4c" },
   "lazy.nvim": { "branch": "main", "commit": "306a05526ada86a7b30af95c5cc81ffba93fef97" },
   "mini.nvim": { "branch": "main", "commit": "e94284c2a9f0aeda0b3f84c2f60b34b871e07ac7" },
-  "nvim-treesitter": { "branch": "main", "commit": "f06404ea8171441169e7007c9d2729942e864db3" },
-  "org.nvim": { "branch": "main", "commit": "5594e5e89fe1fb6e82f490dd8d232ad2e73a1c48" },
+  "nvim-treesitter": { "branch": "main", "commit": "ac130d8d0b6bbcd7e1bb77c350790739557b224b" },
+  "org.nvim": { "branch": "main", "commit": "6cd80221ec6487dc3656a939ed89abb5e2fe34d0" },
   "quicker.nvim": { "branch": "master", "commit": "1f2d24cba52d2cd6ab48a99a8a62df7e67a9cb69" },
-  "snacks.nvim": { "branch": "main", "commit": "c3c86b1f7bd0b5da81f04d6a36b137ae50f2f44e" },
   "tokyonight.nvim": { "branch": "main", "commit": "590951094a8f0b422b17c45788500fd719de86aa" },
   "vim-fugitive": { "branch": "master", "commit": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0" }
 }

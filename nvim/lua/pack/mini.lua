@@ -90,7 +90,7 @@ vim.schedule(function()
   -- require("mini.statuscolumn").setup()
 
   -- }}}
-  -- mini_clue_setup()
+  mini_clue_setup()
 
   require("mini.extra").setup()
   local icons = require("mini.icons")

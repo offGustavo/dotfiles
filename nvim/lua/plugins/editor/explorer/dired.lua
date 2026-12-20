@@ -17,7 +17,74 @@ return {
   ft = "directory",
   cmd = { "Dired", "DiredJump" },
   -- enabled = vim.fn.has("win32") ~= 1,
-  opts = {},
+  opts = {
+    show_hidden = true, -- list dotfiles
+    group_dirs = true, -- directories first
+    sort = "name", -- "name" | "time"
+    details = true, -- show permissions/owner/group/size/date
+    hijack_netrw = true, -- open directories in Dired, not netrw / nvim.dir
+    -- lhs -> action name, see |dired-keybinds|
+    keys = {
+      ["<CR>"] = "find_file",
+      e = "find_file",
+      f = "find_file",
+      o = "find_file_other_window",
+      ["-"] = "up_directory",
+      gr = "revert", -- Emacs: g
+      s = "sort",
+      ["("] = "toggle_details",
+      ["<"] = "prev_dirline",
+      [">"] = "next_dirline",
+      m = "mark",
+      u = "unmark",
+      ["<BS>"] = "unmark_backward",
+      U = "unmark_all",
+      ["*!"] = "unmark_all",
+      t = "toggle_marks",
+      ["*t"] = "toggle_marks",
+      ["**"] = "mark_executables",
+      ["*/"] = "mark_directories",
+      ["*@"] = "mark_symlinks",
+      ["%m"] = "mark_regex",
+      ["*%"] = "mark_regex",
+      d = "flag",
+      ["%d"] = "flag_regex",
+      ["~"] = "flag_backups",
+      ["#"] = "flag_autosaves",
+      x = "execute",
+      D = "delete",
+      R = "rename",
+      C = "copy",
+      S = "symlink",
+      ["gH"] = "hardlink",
+      H = false,
+      ["%R"] = "rename_regex",
+      ["%C"] = "copy_regex",
+      ["+"] = "mkdir",
+      ["="] = "chmod",
+      M = false,
+      O = "chown",
+      T = "touch",
+      ["!"] = "shell",
+      X = "shell",
+      ["&"] = "async_shell",
+      ["_"] = "diff",
+      W = "open_external",
+      gy = "copy_filename", -- Emacs: w
+      q = "quit",
+      ["?"] = "help",
+      i = "wdired",
+      N = "create_file",
+    },
+    wdired_keys = {
+      ["<C-c><C-c>"] = "commit",
+      ["<C-x><C-s>"] = "commit",
+      ["<C-c><C-k>"] = "abort",
+      ["<C-c><Esc>"] = "abort",
+      ["ZZ"] = "commit",
+      ["ZQ"] = "abort",
+    },
+  },
   init = function()
     vim.g.loaded_netrw = true
     vim.g.loaded_nvim_dir_plugin = true
