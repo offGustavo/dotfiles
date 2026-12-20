@@ -74,7 +74,6 @@ return {
       q = "quit",
       ["?"] = "help",
       i = "wdired",
-      N = "create_file",
     },
     wdired_keys = {
       ["<C-c><C-c>"] = "commit",

@@ -57,7 +57,7 @@ end
 vim.schedule(function()
   require "offGustavo.espeto"
   require "offGustavo.TabTerm"
-  require "compile".setup({ commands = true })
+  require "compile".setup({ commands = true, quickfix = true })
   -- require "offGustavo.sneak".setup()
   -- require "offGustavo.Lazygit"
   -- require "offGustavo.Yazi"
@@ -185,10 +185,10 @@ require "config.lazy".add({
   -- { import = "plugins.mini.diff" },
 
   -- Quickfix
-  { import = "plugins.editor.quicker" },
+  -- { import = "plugins.editor.quicker" },
   -- { import = "plugins.editor.quilt" },
   -- { import = "plugins.util.compile-mode" },
-  { import = "plugins.util.cuik" },
+  -- { import = "plugins.util.cuik" },
   -- { "https://github.com/tpope/vim-dispatch", lazy = false },
 
   -- LSP
