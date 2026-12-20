@@ -71,4 +71,6 @@ end, {
   silent = true,
 })
 
+vim.keymap.set("i", "<C-t>", "<Esc>xhPla")
+
 require("offGustavo.cedit").setup({ key = "<M-x>" })

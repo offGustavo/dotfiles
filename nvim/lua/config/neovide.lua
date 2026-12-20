@@ -56,4 +56,12 @@ vim.keymap.set({ "i", "v", "n", "c" }, "<C-S-BS>", function()
   set_font_size(0, true)
 end, { desc = "Restore Font Size in neovide", silent = true })
 
+
+vim.keymap.set("n", "<C-Tab>", ":tabnext<CR>")
+vim.keymap.set("n", "<C-S-Tab>", ":tabprev<CR>")
+vim.keymap.set("n", "<C-S-T>", ":tabnew | term<CR>") -- TODO: this term should change the cwd for the buffer
+vim.keymap.set("n", "<C-S-Q>", ":tabclose!<CR>")
+vim.keymap.set("n", "<C-S-W>", ":bd!<CR>")
+vim.keymap.set("n", "<C-S-Cr>", ":hor term<CR>")
+
 set_font_size(0, false)
