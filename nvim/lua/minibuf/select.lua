@@ -1,9 +1,14 @@
---- vim.ui.select() backed by the minibuffer list.
+--- |vim.ui.select()| backed by the minibuffer list.
 ---
---- Opens an input() prompt whose text fuzzy-filters the items; the candidate
---- list is drawn by minibuf (ui2). <CR> picks the highlighted item, <Esc> cancels.
---- Falls back to the previous vim.ui.select when the minibuffer can't be used
---- (no UI, cmdline window, already in cmdline mode, minibuf disabled).
+--- Opens an |input()| prompt whose text fuzzy-filters the items; the candidate
+--- list is drawn by minibuf (ui2). `<CR>` picks the highlighted item, `<Esc>`
+--- cancels and `<Tab>` inserts the highlighted label into the prompt.
+---
+--- Falls back to the previous |vim.ui.select()| when the minibuffer can't be
+--- used (no UI, |cmdline-window|, already in cmdline mode, minibuf disabled).
+---
+--- Installed automatically by |minibuf.setup()| unless `ui_select = false`.
+---@tag minibuf.select
 
 local fn = vim.fn
 
@@ -17,9 +22,17 @@ local function usable()
 	return mb and mb._ready() and #vim.api.nvim_list_uis() > 0 and fn.getcmdwintype() == "" and fn.mode() ~= "c"
 end
 
----@param items any[]
+--- Prompt the user to pick one of {items}. Same contract as |vim.ui.select()|.
+---
+---@param items any[] Arbitrary items.
 ---@param opts? { prompt?: string, format_item?: fun(item: any): string, kind?: string }
----@param on_choice fun(item: any|nil, idx: integer|nil)
+---   - `prompt`: text shown before the input (default "Select one of:").
+---   - `format_item`: turns an item into its label (default |tostring()|).
+---   - `kind`: accepted for compatibility, unused.
+---@param on_choice fun(item: any|nil, idx: integer|nil) Called with the picked
+---   item and its index, or `nil, nil` when cancelled or {items} is empty.
+---@tag minibuf.select.select()
+---@signature minibuf.select.select(items, opts, on_choice)
 function M.select(items, opts, on_choice)
 	vim.validate("items", items, "table")
 	vim.validate("on_choice", on_choice, "function")
@@ -74,6 +87,9 @@ function M.select(items, opts, on_choice)
 	end
 end
 
+--- Replace |vim.ui.select()| with |minibuf.select.select()|.
+---@tag minibuf.select.setup()
+---@signature minibuf.select.setup()
 function M.setup()
 	if vim.ui.select ~= M.select then
 		original = vim.ui.select
@@ -81,6 +97,9 @@ function M.setup()
 	end
 end
 
+--- Restore the |vim.ui.select()| that was active before |minibuf.select.setup()|.
+---@tag minibuf.select.restore()
+---@signature minibuf.select.restore()
 function M.restore()
 	if original and vim.ui.select == M.select then
 		vim.ui.select = original

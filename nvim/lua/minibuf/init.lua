@@ -1,17 +1,87 @@
---- minibuf.nvim
+--- *minibuf.txt*  Emacs-style minibuffer for the default cmdline
+--- *minibuf*
 ---
---- An Emacs-style minibuffer (vertico / ivy look) for Neovim's *default* cmdline.
+--- An Emacs-style minibuffer (vertico / ivy look) for Neovim's default cmdline.
+---
 --- Type `:` as usual; candidates appear as a vertical list under the prompt,
---- drawn by ui2 (`vim._core.ui2`) in its own cmdline buffer/window. No floating
---- windows of our own, no replacement cmdline: we only extend what ui2 draws.
+--- drawn by ui2 (`vim._core.ui2`) inside its own cmdline buffer/window (it grows
+--- upward over the windows above, like a minibuffer). No floating windows of
+--- its own and no replacement cmdline: the plugin wraps ui2's `cmdline_show` /
+--- `cmdline_hide` handlers and appends rows after the prompt.
 ---
---- Requires Neovim >= 0.12 with ui2 enabled.
+--- Features:
+--- - Vertical candidate list for |cmdline-completion| (`:` and optionally
+---   |input()| with completion).
+--- - Fuzzy ranking with |matchfuzzypos()|, matched characters highlighted.
+--- - Two looks: "vertico" (marker + count on the right) and "ivy" (count on
+---   the left).
+--- - Optional |vim.ui.select()| replacement, see |minibuf.select|.
+---
+--- # Requirements ~
+---
+--- - Neovim >= 0.12 with ui2 (`vim._core.ui2`).
+---
+--- # Setup ~
+---
+--- Do not lazy-load. Put the plugin on 'runtimepath' (e.g. with |vim.pack|) and
+--- call |minibuf.setup()|: >lua
+---
+---   vim.pack.add({ 'https://github.com/offGustavo/minibuf.nvim' })
+---
+---   require('vim._core.ui2').enable({ msg = { targets = 'msg' } })
+---   require('minibuf').setup({ style = 'vertico' }) -- or 'ivy'
+--- <
+---
+--- # Notes ~
+---
+--- - ui2 is experimental and `vim._core.*` is private API. The plugin depends
+---   on `ui2.bufs.cmd`, `ui2.wins.cmd`, `ui2.cmdheight`, `ui2.cmd.erow` and the
+---   `cmdline_show` / `cmdline_hide` handlers. If ui2 changes, the plugin
+---   disables itself and reports the error instead of breaking the cmdline.
+--- - Don't combine with plugins that force native |wildtrigger()| popup menus
+---   (e.g. mini.cmdline autocomplete).
+
+--- Keys ~
+---
+--- Cmdline-mode mappings (configurable with `keys`, see |minibuf.config|):
+---
+--- | key                      | action                                       |
+--- |--------------------------|----------------------------------------------|
+--- | `<C-n>` `<Down>`         | next candidate                               |
+--- | `<C-p>` `<Up>` `<S-Tab>` | previous candidate                           |
+--- | `<Tab>`                  | insert the highlighted candidate             |
+--- | `<CR>`                   | run what you typed; after moving the         |
+--- |                          | selection, use the highlighted candidate and |
+--- |                          | run it (a directory is entered instead)      |
+--- | `<M-n>` `<M-p>`          | cmdline history (the old `<Down>`/`<Up>`)    |
+---
+--- With no candidates on screen, every key falls through to its normal
+--- behavior.
+---@tag minibuf-keys
+
+--- Highlight groups ~
+---
+--- All are defined with `default = true` links, so override them freely:
+---
+--- - `MinibufSelected` (links to |hl-PmenuSel|) - the selected line.
+--- - `MinibufMatch`    (links to `Special`)     - fuzzy-matched characters.
+--- - `MinibufMarker`   (links to `Special`)     - the "» " selection marker.
+--- - `MinibufCount`    (links to `Comment`)     - the "3/42" counter.
+---@tag minibuf-highlights
 
 local api, fn = vim.api, vim.fn
 
 local M = {}
 
+--- Default configuration ~
+---
+--- Options passed to |minibuf.setup()| are deep-merged with these defaults.
+--- Choosing a `style` also sets the internal `marker` and `count` presets.
+---
+---@eval return MiniDoc.afterlines_to_code(MiniDoc.current.eval_section)
 ---@class minibuf.Config
+---@tag minibuf.config
+---@signature
 local defaults = {
 	--- "vertico": marker on the selected line, count on the right.
 	--- "ivy":     no marker, count on the left, e.g. `(3/42) :edit`.
@@ -42,6 +112,7 @@ local defaults = {
 		history_prev = { "<M-p>" },
 	},
 }
+--minidoc_afterlines_end
 
 local presets = {
 	vertico = { marker = "» ", count = "right" },
@@ -50,6 +121,7 @@ local presets = {
 
 local ns = api.nvim_create_namespace("minibuf")
 
+---@private
 ---@type minibuf.Config
 local cfg
 
@@ -87,6 +159,7 @@ local function is_filelike(ct)
 	return ct == "file" or ct == "dir" or ct == "file_in_path" or ct == "dir_in_path"
 end
 
+---@private
 --- Fallback when getcmdcomplpat() is unavailable: word after the last unescaped space.
 local function guess_pattern(before)
 	local i = #before
@@ -99,6 +172,7 @@ local function guess_pattern(before)
 	return before:sub(i + 1)
 end
 
+---@private
 --- Candidates for the word before the cursor.
 ---@return string[] cands, integer[][]|nil hits, integer start, string ct
 local function complete(text, pos, ctype)
@@ -160,6 +234,7 @@ local function redraw()
 	pcall(api.nvim__redraw, { flush = true, cursor = true, win = u.wins.cmd })
 end
 
+---@private
 --- Remove our rows from the cmd buffer.
 local function clear_rows()
 	local u, cmd = ui2(), ui2cmd()
@@ -356,6 +431,7 @@ local function escape(cand)
 	return cand
 end
 
+---@private
 --- Replace the word being completed with the highlighted candidate.
 local function insert_selected()
 	local cand = S.cands[S.sel]
@@ -483,7 +559,20 @@ local function start()
 	attach()
 end
 
----@param opts? minibuf.Config
+--- Enable minibuf.
+---
+--- Merges {opts} with |minibuf.config|, attaches to ui2's cmdline, sets the
+--- cmdline-mode mappings and highlight groups and, unless `ui_select = false`,
+--- replaces |vim.ui.select()| (see |minibuf.select|). Calling it again
+--- re-applies everything with the new options.
+---
+---@param opts? minibuf.Config See |minibuf.config|.
+---
+---@usage >lua
+---   require('minibuf').setup({ style = 'ivy', max_height = 15 })
+--- <
+---@tag minibuf.setup()
+---@signature minibuf.setup(opts)
 function M.setup(opts)
 	opts = opts or {}
 	cfg = vim.tbl_deep_extend("force", defaults, presets[opts.style or defaults.style] or {}, opts)
@@ -511,6 +600,12 @@ function M.setup(opts)
 	end
 end
 
+--- Disable minibuf.
+---
+--- Restores ui2's cmdline handlers and the previous |vim.ui.select()|, and
+--- removes the cmdline-mode mappings.
+---@tag minibuf.disable()
+---@signature minibuf.disable()
 function M.disable()
 	if S.enabled then
 		pcall(on_hide)
@@ -525,14 +620,21 @@ function M.disable()
 end
 
 --- Internal API for pickers (see minibuf.select).
+---@private
 function M._ready()
 	return S.enabled and not S.broken and S.orig_show ~= nil and ui2().cmd ~= nil
 end
 
+---@private
 function M._set_session(sess)
 	S.session = sess
 end
 
+--- Alias for |minibuf.setup()|.
+---
+---@param opts? minibuf.Config See |minibuf.config|.
+---@tag minibuf.enable()
+---@signature minibuf.enable(opts)
 function M.enable(opts)
 	M.setup(opts)
 end
