@@ -43,7 +43,8 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- set.foldtext = ""
-set.foldtext = "v:lua.require('functions.fold.text').build_fold_text()"
+-- Window-local, and only where no plugin set its own foldtext
+require("functions.fold.text").setup()
 
 vim.api.nvim_create_autocmd({ "ColorScheme" }, {
   desc = "Clean Highlight for folded text",

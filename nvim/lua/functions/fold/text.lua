@@ -1,7 +1,15 @@
+--- One virtual-text chunk of the fold line: text and optional highlight group.
+--- nil highlight lets Folded / CursorLine / Visual show through.
+---@alias FoldText.Chunk [string, string?]
+
+--- Diagnostic severity shown on the fold line.
+---@alias FoldText.Severity [vim.diagnostic.Severity, string, string] severity, highlight group, fallback letter
+
 local M = {}
 
--- Attribute keys nvim_get_hl can return; if none of these are set on a
--- group, it has no real visual style.
+--- Attribute keys nvim_get_hl can return; if none of these are set on a
+--- group, it has no real visual style.
+---@type string[]
 local style_attrs = {
   "fg",
   "bg",
@@ -19,22 +27,30 @@ local style_attrs = {
   "nocombine",
 }
 
+--- Filetypes whose fold line shows no tail (closing marker / last line).
+---@type table<string, boolean>
 local no_tail_ft = {
   markdown = true,
   md = true,
 }
 
+--- Highlight group for the " ... " delimiter and the closing marker.
+---@type string
 local DELIM_HL = "@comment"
 
--- Diagnostic severities shown inside the " ... " delimiter, most severe first.
+--- Diagnostic severities shown at the end of the fold line, most severe first.
+--- Highlighted with the same groups as vim.diagnostic's virtual text.
+---@type FoldText.Severity[]
 local severities = {
-  { vim.diagnostic.severity.ERROR, "DiagnosticError", "E" },
-  { vim.diagnostic.severity.WARN, "DiagnosticWarn", "W" },
-  { vim.diagnostic.severity.INFO, "DiagnosticInfo", "I" },
-  { vim.diagnostic.severity.HINT, "DiagnosticHint", "H" },
+  { vim.diagnostic.severity.ERROR, "DiagnosticVirtualTextError", "E" },
+  { vim.diagnostic.severity.WARN, "DiagnosticVirtualTextWarn", "W" },
+  { vim.diagnostic.severity.INFO, "DiagnosticVirtualTextInfo", "I" },
+  { vim.diagnostic.severity.HINT, "DiagnosticVirtualTextHint", "H" },
 }
 
--- Cache of resolved style lookups; cleared on colorscheme change.
+--- Cache of resolved style lookups; cleared on colorscheme change.
+--- `false` caches a miss.
+---@type table<string, string|false>
 local style_cache = {}
 vim.api.nvim_create_autocmd("ColorScheme", {
   group = vim.api.nvim_create_augroup("Fish.foldtext", { clear = false }),
@@ -43,10 +59,12 @@ vim.api.nvim_create_autocmd("ColorScheme", {
   end,
 })
 
--- Does `name` (or one of its dotted fallbacks, e.g. "@a.b.c" -> "@a.b" -> "@a")
--- resolve to a highlight group with any actual visual attribute? Mirrors the
--- fallback Neovim itself does when rendering "@..." highlight names, since
--- nvim_get_hl doesn't perform that fallback for us.
+--- Does `name` (or one of its dotted fallbacks, e.g. "@a.b.c" -> "@a.b" -> "@a")
+--- resolve to a highlight group with any actual visual attribute? Mirrors the
+--- fallback Neovim itself does when rendering "@..." highlight names, since
+--- nvim_get_hl doesn't perform that fallback for us.
+---@param name string Highlight group name
+---@return string? group The first group in the fallback chain with a style, or nil
 local function resolve_style(name)
   local cached = style_cache[name]
   if cached ~= nil then
@@ -75,8 +93,13 @@ local function resolve_style(name)
   return result or nil
 end
 
--- LSP semantic token at (row, col): mirror Neovim's own precedence
--- (typemod > mod > type) and only accept groups that have a real style.
+--- LSP semantic token at (row, col): mirror Neovim's own precedence
+--- (typemod > mod > type) and only accept groups that have a real style.
+---@param buffer integer Buffer handle
+---@param filetype string Buffer filetype, used as the group suffix
+---@param row integer 0-indexed line
+---@param col integer 0-indexed byte column
+---@return string? group Semantic token highlight group, or nil
 local function semantic_hl(buffer, filetype, row, col)
   local ok, tokens = pcall(vim.lsp.semantic_tokens.get_at_pos, buffer, row, col)
   if not ok or not tokens then
@@ -112,13 +135,18 @@ local function semantic_hl(buffer, filetype, row, col)
   return nil
 end
 
--- Resolve a highlight group for (row, col) in `buffer`, or nil when the
--- position has no style of its own.
---
--- Returning nil (instead of "Normal") matters: "Normal" carries a background,
--- which would paint over Folded / CursorLine / Visual and leave "holes" in the
--- fold line. With nil the chunk inherits whatever is underneath.
--- row/col are 0-indexed (treesitter/LSP convention).
+--- Resolve a highlight group for (row, col) in `buffer`, or nil when the
+--- position has no style of its own.
+---
+--- Returning nil (instead of "Normal") matters: "Normal" carries a background,
+--- which would paint over Folded / CursorLine / Visual and leave "holes" in the
+--- fold line. With nil the chunk inherits whatever is underneath.
+---@param buffer integer Buffer handle
+---@param filetype string Buffer filetype
+---@param ts_active boolean Whether treesitter highlighting is active (else :syntax)
+---@param row integer 0-indexed line (treesitter/LSP convention)
+---@param col integer 0-indexed byte column
+---@return string? group Highlight group at the position, or nil
 local function hl_at(buffer, filetype, ts_active, row, col)
   if not ts_active then
     local id = vim.fn.synID(row + 1, col + 1, 1)
@@ -148,8 +176,12 @@ local function hl_at(buffer, filetype, ts_active, row, col)
   return nil
 end
 
--- Append `text` with `hl` to `chunks`, merging with the previous chunk when the
--- highlight is the same (fewer chunks = cheaper redraws).
+--- Append `text` with `hl` to `chunks`, merging with the previous chunk when the
+--- highlight is the same (fewer chunks = cheaper redraws).
+---@param chunks FoldText.Chunk[] Chunks to append to (modified in place)
+---@param text string Text to add; empty text is ignored
+---@param hl string? Highlight group, nil for none
+---@return nil
 local function push(chunks, text, hl)
   if text == "" then
     return
@@ -162,10 +194,18 @@ local function push(chunks, text, hl)
   end
 end
 
--- Highlight one buffer line into chunks.
--- - Tabs are expanded to spaces (foldtext would otherwise render each tab as a
---   single unhighlighted cell).
--- - Leading whitespace is skipped when `skip_indent` is set.
+--- Highlight one buffer line into chunks.
+--- - Tabs are expanded to spaces (foldtext would otherwise render each tab as a
+---   single unhighlighted cell).
+--- - Leading whitespace is skipped when `skip_indent` is set.
+---@param chunks FoldText.Chunk[] Chunks to append to (modified in place)
+---@param buffer integer Buffer handle
+---@param filetype string Buffer filetype
+---@param ts_active boolean Whether treesitter highlighting is active
+---@param row integer 0-indexed line of `line`
+---@param line string Text of the line
+---@param skip_indent boolean Drop leading whitespace
+---@return nil
 local function highlight_line(chunks, buffer, filetype, ts_active, row, line, skip_indent)
   local tabstop = vim.bo[buffer].tabstop
   local vcol = 0 -- display column, for tab expansion
@@ -195,7 +235,11 @@ local function highlight_line(chunks, buffer, filetype, ts_active, row, line, sk
   end
 end
 
--- Diagnostic counts per severity for lines [lnum_start, lnum_end] (0-indexed).
+--- Diagnostic counts per severity for lines [lnum_start, lnum_end].
+---@param buffer integer Buffer handle
+---@param lnum_start integer First line, 0-indexed
+---@param lnum_end integer Last line, 0-indexed, inclusive
+---@return table<vim.diagnostic.Severity, integer> counts Count per severity (absent = 0)
 local function diagnostic_counts(buffer, lnum_start, lnum_end)
   local counts = {}
   for _, d in ipairs(vim.diagnostic.get(buffer)) do
@@ -206,56 +250,45 @@ local function diagnostic_counts(buffer, lnum_start, lnum_end)
   return counts
 end
 
--- Icon for a severity: reuse the text of vim.diagnostic.config().signs when it
--- is configured, otherwise fall back to a letter.
-local function severity_icon(severity, fallback)
+--- Label for a severity count: the user's vim.diagnostic.config().signs text
+--- when configured ("󰐼 2"), otherwise a letter ("E:2").
+---@param severity vim.diagnostic.Severity
+---@param fallback string Letter used when no sign text is configured
+---@param n integer Number of diagnostics
+---@return string label
+local function severity_label(severity, fallback, n)
   local signs = (vim.diagnostic.config() or {}).signs
   if type(signs) == "table" and type(signs.text) == "table" then
     local text = signs.text[severity]
-    if text and text ~= "" then
-      return vim.trim(text)
+    if text and vim.trim(text) ~= "" then
+      return string.format(" %s %d ", vim.trim(text), n)
     end
   end
-  return fallback
+  return string.format(" %s:%d ", fallback, n)
 end
 
--- The " ... " delimiter; when the folded range has diagnostics it becomes
--- " ... E2 W1 ... ".
-local function push_delimiter(chunks, buffer)
+--- Diagnostics of the folded range, rendered like virtual text at the end of
+--- the fold line: "--- {{{ Name ... }}} E:2 W:2 I:1".
+---@param chunks FoldText.Chunk[] Chunks to append to (modified in place)
+---@param buffer integer Buffer handle
+---@return nil
+local function push_diagnostics(chunks, buffer)
   local counts = diagnostic_counts(buffer, vim.v.foldstart - 1, vim.v.foldend - 1)
-
-  local parts = {}
   for _, s in ipairs(severities) do
     local severity, hl, fallback = s[1], s[2], s[3]
     local n = counts[severity]
     if n and n > 0 then
-      parts[#parts + 1] = { severity_icon(severity, fallback) .. " " .. n, hl }
-    end
-  end
-
-  push(chunks, " ... ", DELIM_HL)
-  if #parts == 0 then
-    return
-  end
-
-  for i, part in ipairs(parts) do
-    if i > 1 then
       push(chunks, " ", nil)
+      push(chunks, severity_label(severity, fallback, n), hl)
     end
-    push(chunks, part[1], part[2])
   end
-  push(chunks, " ... ", DELIM_HL)
 end
 
-M.build_fold_text = function()
-  local foldmethod = vim.wo.foldmethod
-  local buffer = vim.api.nvim_get_current_buf()
-
-  -- Manual, Diff, Syntax: use Vim's default fold text.
-  if foldmethod ~= "indent" and foldmethod ~= "expr" and foldmethod ~= "marker" then
-    return vim.fn.foldtext()
-  end
-
+--- Fold line without diagnostics: first line + delimiter + tail.
+---@param buffer integer Buffer handle
+---@param foldmethod "indent"|"expr"|"marker"
+---@return FoldText.Chunk[] chunks
+local function fold_chunks(buffer, foldmethod)
   local chunks = {}
   local first_line = vim.fn.getbufline(buffer, vim.v.foldstart)[1] or ""
   local filetype = vim.bo[buffer].filetype
@@ -265,7 +298,7 @@ M.build_fold_text = function()
     local indent = first_line:match("^%s*") or ""
     indent = indent:gsub("\t", string.rep(" ", vim.bo[buffer].tabstop))
     push(chunks, indent, nil)
-    push_delimiter(chunks, buffer)
+    push(chunks, " ... ", DELIM_HL)
     return chunks
   end
 
@@ -274,7 +307,7 @@ M.build_fold_text = function()
   local ts_active = require("vim.treesitter.highlighter").active[buffer] ~= nil
 
   highlight_line(chunks, buffer, filetype, ts_active, vim.v.foldstart - 1, first_line, false)
-  push_delimiter(chunks, buffer)
+  push(chunks, " ... ", DELIM_HL)
 
   if no_tail_ft[filetype] then
     return chunks
@@ -294,8 +327,76 @@ M.build_fold_text = function()
   return chunks
 end
 
+--- Build the fold line for the fold at v:foldstart..v:foldend in the current
+--- window. Used as 'foldtext'.
+---@return FoldText.Chunk[]|string foldtext Chunks, or Vim's default text for
+--- manual / diff / syntax folds
+M.build_fold_text = function()
+  local foldmethod = vim.wo.foldmethod
+
+  -- Manual, Diff, Syntax: use Vim's default fold text.
+  if foldmethod ~= "indent" and foldmethod ~= "expr" and foldmethod ~= "marker" then
+    return vim.fn.foldtext()
+  end
+
+  local buffer = vim.api.nvim_get_current_buf()
+  local chunks = fold_chunks(buffer, foldmethod)
+  push_diagnostics(chunks, buffer)
+  return chunks
+end
+
+--- 'foldtext' expression that renders this module's fold line.
+---@type string
+M.expr = "v:lua.require('functions.fold.text').build_fold_text()"
+
+--- Neovim's default 'foldtext'. A window still holding it has no custom
+--- foldtext from a plugin or ftplugin.
+---@type string
+local DEFAULT_FOLDTEXT = "foldtext()"
+
+--- Use this module's foldtext in `win`, unless something else already set one.
+--- Window-local only: the global value stays at the default, because plugins
+--- like fugitive only set their own foldtext when `&foldtext ==# 'foldtext()'`.
+---@param win integer Window handle
+---@return nil
+function M.attach(win)
+  if not vim.api.nvim_win_is_valid(win) then
+    return
+  end
+  -- ftplugin/bigfile.lua manages foldtext itself while the file is loading
+  if vim.b[vim.api.nvim_win_get_buf(win)].bigfile then
+    return
+  end
+  local opts = { scope = "local", win = win }
+  if vim.api.nvim_get_option_value("foldtext", opts) == DEFAULT_FOLDTEXT then
+    vim.api.nvim_set_option_value("foldtext", M.expr, opts)
+  end
+end
+
+--- Attach to every window, now and whenever a buffer is shown or its filetype
+--- is set. Deferred with vim.schedule so ftplugins and plugin FileType
+--- autocmds (which may set their own foldtext) run first.
+---@return nil
 function M.setup()
-  vim.go.foldtext = M.build_fold_text()
+  vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
+    group = vim.api.nvim_create_augroup("Fish.foldtext.attach", { clear = true }),
+    desc = "Use the custom foldtext unless a plugin set its own",
+    ---@param args vim.api.keyset.create_autocmd.callback_args
+    ---@return nil
+    callback = function(args)
+      vim.schedule(function()
+        if vim.api.nvim_buf_is_valid(args.buf) then
+          for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
+            M.attach(win)
+          end
+        end
+      end)
+    end,
+  })
+
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    M.attach(win)
+  end
 end
 
 return M
