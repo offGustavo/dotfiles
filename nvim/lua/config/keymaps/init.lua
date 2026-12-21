@@ -176,13 +176,12 @@ vim.keymap.set({ "x", "n" }, "<leader>rn",":g//norm!<Left><Left><Left><Left><Lef
 --- }}}
 map {
 
-
   -- {{{ Copy/Move
   {
     { "<C-,>", "<M-d>" },
     ":t.<cr>",
     silent = true,
-                                                                                           desc = "Duplicate line",
+    desc = "Duplicate line",
   },
   {
     "<C-j>",
