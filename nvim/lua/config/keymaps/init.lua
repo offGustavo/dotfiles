@@ -59,7 +59,6 @@ vim.keymap.set("n", { "<leader>,", "<M-b>" }, ":b<Space>", { desc = "Find File" 
 vim.keymap.set("n", "<M-x>", ":lua<Space>", { desc = "Lua" })
 vim.keymap.set("n", "<leader>uC", ":colorscheme<Space>", { desc = "Colors" })
 
-
 -- vim.keymap.set("n", "<leader>.", function()
 --   local buf_path = vim.api.nvim_buf_get_name(0)
 --   local dir = vim.fn.fnamemodify(buf_path, ":p:h")
@@ -73,7 +72,7 @@ vim.keymap.set("n", "<leader>uC", ":colorscheme<Space>", { desc = "Colors" })
 -- })
 
 -- HACK: Delete last `/`, `/path/to/folder/` => /path/to/
-vim.keymap.set("c", { "<M-Bs>", "<C-Bs>" }, function()
+vim.keymap.set("c", { "<M-Bs>", "<C-Bs>", "<C-w>" }, function()
   local line, pos = vim.fn.getcmdline(), vim.fn.getcmdpos()
   local before, after = line:sub(1, pos - 1), line:sub(pos)
   -- Hide escaped spaces ("\ ") so they stay part of the name (same byte length)
@@ -91,23 +90,21 @@ vim.keymap.set("n", "<Esc>", vim.cmd.nohl, { desc = "Clear search highlight" })
 -- { "<", "<gv", silent = true, mode = "x", desc = "Better Indent" },
 -- { ">", ">gv", silent = true, mode = "x", desc = "Better Indent" },
 
--- --- Better Go to file
--- { "gf", ":e <cfile><Cr>", silent = true, desc = "Better gf" },
+-- -- Better Go to file
+-- vim.keymap.set("n", "gf", ":e <cfile><Cr>", { silent = true, desc = "Better gf" })
 
 -- -- Better gX(go to file externally)
--- {
---   "gX",
---   function()
---     local file = vim.fn.expand("%:p")
---     if file ~= "" then
---       vim.ui.open(file)
---     else
---       vim.notify("no file to open", vim.log.levels.WARN)
---     end
---   end,
+-- vim.keymap.set("n", "gX", function()
+--   local file = vim.fn.expand("%:p")
+--   if file ~= "" then
+--     vim.ui.open(file)
+--   else
+--     vim.notify("no file to open", vim.log.levels.WARN)
+--   end
+-- end, {
 --   silent = true,
 --   desc = "Open current file",
--- },
+-- })
 
 -- {{{ Better walking between wrap lines
 -- Use <Down> and <Up> to get the default behavior
@@ -115,7 +112,7 @@ vim.keymap.set("n", "<Esc>", vim.cmd.nohl, { desc = "Clear search highlight" })
 -- vim.keymap.set("n", "k", "gk", { silent = true })
 --- }}}
 
---- Scroll
+-- Scroll
 vim.keymap.set({ "n", "x" }, "<S-ScrollWheelUp>", "zh")
 vim.keymap.set({ "n", "x" }, "<S-ScrollWheelDown>", "zl")
 vim.keymap.set("i", "<S-ScrollWheelUp>", "<C-o>zh")
@@ -140,7 +137,7 @@ vim.keymap.set("n", "<leader>fn", ":enew<Cr>", {
 
 -- Undotree
 vim.keymap.set("n", "<leader>U", function()
-  packadd "nvim.undotree"
+  vim.cmd.packadd "nvim.undotree"
   require("undotree").open()
 end, {
   silent = true,
@@ -149,43 +146,43 @@ end, {
 
 --- }}}
 
-
 vim.keymap.set("n", "<M-j>", vim.cmd.cnext)
 vim.keymap.set("n", "<M-k>", vim.cmd.cprevious)
 vim.keymap.set("n", "<M-l>", vim.cmd.lnext)
 vim.keymap.set("n", "<M-h>", vim.cmd.lprevious)
 
+-- {{{ Buffer
+vim.keymap.set("n", "<leader>ba", ":b #<Cr>", { desc = "Alternative Buffer" })
+vim.keymap.set("n", "<leader>bd", ":bd<Cr>", { desc = "Delete Buffer" })
+vim.keymap.set("n", "<leader>bD", ":bufdo bd<Cr>", { desc = "Delete All Buffers" })
+-- }}}
+
+-- {{{ Substitute
+-- ThePrimeagen Keymaps
+-- stylua: ignore start
+vim.keymap.set({ "x", "n" }, "<leader>rr", ":s/",                                       { silent = false, desc = "Substitute" })
+vim.keymap.set({ "x", "n" }, "<leader>rR", [[:s//gI<Left><Left><Left>]],                { silent = false, desc = "Substitute globally" })
+vim.keymap.set({ "x", "n" }, "<leader>rg", ":%s/",                                      { silent = false, desc = "Substitute in entire file " })
+vim.keymap.set({ "x", "n" }, "<leader>rG", ":%s//gI<Left><Left><Left>",                 { silent = false, desc = "Substitute in entire file globally", })
+vim.keymap.set({ "x", "n" }, "<leader>rw", [[:s/\<<C-r><C-w>\>//gI<Left><Left><Left>]], { silent = false, desc = "Substitute <cword>", })
+vim.keymap.set({ "x", "n" }, "<leader>rW", [[:%s/\<<C-r><C-w>\>//gI<Left><Left><Left>]],{ silent = false, desc = "Substitute <cword> globally", })
+
+-- TODO: tow we have 's' back, so maybe we dont need this more?
+vim.keymap.set("n", "<leader>r<space>", [[S<esc>]],         { silent = false, desc = "Replace line with a blank line" })
+vim.keymap.set("x", "<leader>r<space>", [[:normal S<Esc>]], { silent = true,  desc = "Replace selected lines with a blank line", })
+
+vim.keymap.set({ "x", "n" }, "<leader>rn",":g//norm!<Left><Left><Left><Left><Left><Left>", { desc = "g:/<search>/norm!" })
+-- stylua: ignore end
+--- }}}
 map {
-  -- {{{ Buffer
-  { "<leader>ba", ":b #<Cr>", desc = "Alternative Buffer" },
-  { "<leader>bd", ":bd<Cr>", desc = "Delete Buffer" },
-  { "<leader>bD", ":bufdo bd<Cr>", desc = "Delete All Buffers" },
-  -- }}}
 
-  -- {{{ Substitute
-  -- ThePrimeagen Keymaps
-  -- stylua: ignore start
-  { "<leader>rr",       ":s/",                                           silent = false,             mode = { "x", "n" },                    desc = "Substitute" },
-  { "<leader>rR",       [[:s//gI<Left><Left><Left>]],                    silent = false,             mode = { "x", "n" },                    desc = "Substitute globally" },
-  { "<leader>rg",       ":%s/",                                          silent = false,             mode = { "x", "n" },                    desc = "Substitute in entire file " },
-  { "<leader>rG",       ":%s//gI<Left><Left><Left>",                     silent = false,             mode = { "x", "n" },                    desc = "Substitute in entire file globally", },
-  { "<leader>rw",       [[:s/\<<C-r><C-w>\>//gI<Left><Left><Left>]],     silent = false,             mode = { "x", "n" },                    desc = "Substitute <cword>", },
-  { "<leader>rW",       [[:%s/\<<C-r><C-w>\>//gI<Left><Left><Left>]],    silent = false,             mode = { "x", "n" },                    desc = "Substitute <cword> globally", },
-
-  -- TODO: tow we have 's' back, so maybe we dont need this more?
-  { "<leader>r<space>", [[S<esc>]],                                      silent = false,             desc = "Replace line with a blank line" },
-  { "<leader>r<space>", [[:normal S<Esc>]],                              silent = true,              mode = "x",                             desc = "Replace selected lines with a blank line", },
-
-  { "<leader>rn",       ":g//norm!<Left><Left><Left><Left><Left><Left>", mode = { "x", "n" },        desc = "g:/<searc>/norm!" },
-  -- stylua: ignore end
-  --- }}}
 
   -- {{{ Copy/Move
   {
     { "<C-,>", "<M-d>" },
     ":t.<cr>",
     silent = true,
-    desc = "Duplicate line",
+                                                                                           desc = "Duplicate line",
   },
   {
     "<C-j>",
@@ -635,89 +632,57 @@ map {
   -- }}}
 }
 
+-- {{{ Git
 local fmt = string.format
 local GIT_CMD = vim.fn.exists(":Git") == 1 and "Git" or "!git"
-map {
-  -- {{{ Git
-  {
-    "<leader>gP",
-    function()
-      vim.cmd(fmt("%s pull", GIT_CMD))
-    end,
-    desc = "Pull Changes",
-  },
-  {
-    "<leader>gp",
-    function()
-      vim.cmd(fmt("%s push", GIT_CMD))
-    end,
-    desc = "Push Changes",
-  },
-  {
-    "<leader>ga",
-    function()
-      vim.cmd(fmt("%s add %s", GIT_CMD, vim.fn.expand("%")))
-    end,
-    desc = "Git add current file",
-  },
-  {
-    "<leader>gA",
-    function()
-      vim.cmd(fmt("%s add %s", GIT_CMD, vim.uv.cwd()))
-    end,
-    desc = "Git add current directory",
-  },
-  -- }}}
-}
 
+vim.keymap.set("n", "<leader>gP", function()
+  vim.cmd(fmt("%s pull", GIT_CMD))
+end, { desc = "Pull Changes" })
+vim.keymap.set("n", "<leader>gp", function()
+  vim.cmd(fmt("%s push", GIT_CMD))
+end, { desc = "Push Changes" })
+vim.keymap.set("n", "<leader>ga", function()
+  vim.cmd(fmt("%s add %s", GIT_CMD, vim.fn.expand("%")))
+end, { desc = "Git add current file" })
+vim.keymap.set("n", "<leader>gA", function()
+  vim.cmd(fmt("%s add %s", GIT_CMD, vim.uv.cwd()))
+end, { desc = "Git add current directory" })
+-- }}}
+
+-- {{{ Obsidian/Notes/Org
 local VAULT = vim.fn.expand("~/Notes")
 local EXT = ".org" -- ".md"
 
-map {
-  -- {{{ Obsidian
-  {
-    "<leader>nd",
-    function()
-      local notes_dir = VAULT .. "/DailyNotes"
-      if vim.fn.isdirectory(notes_dir) == 0 then
-        vim.notify("Notes directory does not exist: " .. notes_dir, vim.log.levels.ERROR)
-        return
-      end
+vim.keymap.set("n", "<leader>nd", function()
+  local notes_dir = VAULT .. "/DailyNotes"
+  if vim.fn.isdirectory(notes_dir) == 0 then
+    vim.notify("Notes directory does not exist: " .. notes_dir, vim.log.levels.ERROR)
+    return
+  end
 
-      local current_date = os.date("%Y-%m-%d")
-      local daily_note_path = notes_dir .. "/" .. current_date .. EXT
+  local current_date = os.date("%Y-%m-%d")
+  local daily_note_path = notes_dir .. "/" .. current_date .. EXT
 
-      vim.cmd.edit(vim.fn.fnameescape(daily_note_path))
-    end,
-    desc = "Today's Daily Note",
-  },
-  {
-    "<leader>ng",
-    function()
-      local current_date_and_time = os.date("%Y-%m-%d %H:%M:%S")
-      local commit_date = "vault backup: " .. current_date_and_time
-      vim.cmd(fmt("%s -C %s add --all", GIT_CMD, VAULT))
-      vim.cmd(fmt("%s -C %s commit -m '%s'", VAULT, GIT_CMD, commit_date))
-      print("Commit: " .. commit_date)
-    end,
-    desc = "Commit All Changes From Vault",
-  },
-  {
-    "<leader>nP",
-    function()
-      vim.cmd(fmt("%s -C %s pull", GIT_CMD, VAULT))
-    end,
-    desc = "Pull Changes",
-  },
-  {
-    "<leader>np",
-    function()
-      vim.cmd(fmt("%s -C %s push", GIT_CMD, VAULT))
-    end,
-    desc = "Push Changes",
-  },
-  --- }}}
-}
+  vim.cmd.edit(vim.fn.fnameescape(daily_note_path))
+end, { desc = "Today's Daily Note" })
+
+vim.keymap.set("n", "<leader>ngc", function()
+  local current_date_and_time = os.date("%Y-%m-%d %H:%M:%S")
+  local commit_date = "vault backup: " .. current_date_and_time
+  vim.cmd(fmt("%s -C %s add --all", GIT_CMD, VAULT))
+  vim.cmd(fmt("%s -C %s commit -m '%s'", VAULT, GIT_CMD, commit_date))
+  print("Commit: " .. commit_date)
+end, { desc = "Commit All Changes From Vault" })
+
+vim.keymap.set("n", "<leader>ngP", function()
+  vim.cmd(fmt("%s -C %s pull", GIT_CMD, VAULT))
+end, { desc = "Pull Changes" })
+
+vim.keymap.set("n", "<leader>ngp", function()
+  vim.cmd(fmt("%s -C %s push", GIT_CMD, VAULT))
+end, { desc = "Push Changes" })
+--- }}}
 
 -- FIXME: try to fix this
 -- vim.keymap.set("c", "w!!", "w !sudo tee > /dev/null %", { silent = true, desc = "Write as Sudo" })
