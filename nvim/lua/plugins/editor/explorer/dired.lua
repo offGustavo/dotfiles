@@ -70,10 +70,12 @@ return {
       ["&"] = "async_shell",
       ["_"] = "diff",
       W = "open_external",
+      w = false,
       gy = "copy_filename", -- Emacs: w
       q = "quit",
       ["?"] = "help",
       i = "wdired",
+      N = "create_file",
     },
     wdired_keys = {
       ["<C-c><C-c>"] = "commit",

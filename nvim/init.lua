@@ -156,10 +156,20 @@ require "config.lazy".add({
 
   -- Theme
   -- { import = "plugins.themes.omni" },
-  { import = "plugins.themes.tokyonight" },
+  -- { import = "plugins.themes.tokyonight" },
   -- { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
+  {
+    dir = "~/Projects/shibuya.nvim/",
+    lazy = false,
+    config = function()
+      require("functions.colorscheme").colorscheme({
+        dark = "themery",
+        light = "themery-day"
+      })
+    end,
+  },
 
   -- File Explorer
   -- { import = "plugins.editor.explorer.canola" },
@@ -179,10 +189,10 @@ require "config.lazy".add({
 
   -- Git
   { import = "plugins.editor.fugitive" },
-  -- { import = "plugins.editor.neogit" },
+  { import = "plugins.editor.neogit" },
   -- { import = "plugins.editor.magit" },
   -- { import = "plugins.mini.git" },
-  -- { import = "plugins.mini.diff" },
+  { import = "plugins.mini.diff" },
 
   -- Quickfix
   -- { import = "plugins.editor.quicker" },
