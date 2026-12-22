@@ -1,7 +1,7 @@
 {
+  inputs,
   pkgs,
   lib,
-  inputs,
   ...
 }:
 let
@@ -17,6 +17,9 @@ in
     extra-trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
   };
 
+  # systemd-boot also picks up Windows on the same EFI partition
+  # (/EFI/Microsoft/Boot/bootmgfw.efi) automatically.
+  boot.loader.systemd-boot.enable = !useSecureBoot;
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Stage 2: CachyOS kernel
@@ -25,8 +28,7 @@ in
   ];
   boot.kernelPackages = lib.mkIf useCachyKernel pkgs.cachyosKernels.linuxPackages-cachyos-latest;
 
-  # Stage 3: Secure Boot
-  boot.loader.systemd-boot.enable = lib.mkIf useSecureBoot (lib.mkForce false);
+  # Stage 3: Secure Boot (lanzaboote replaces systemd-boot)
   boot.lanzaboote = lib.mkIf useSecureBoot {
     enable = true;
     pkiBundle = "/var/lib/sbctl";

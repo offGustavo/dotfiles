@@ -1,7 +1,12 @@
 {
   inputs = {
-    # nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05"; # stable
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
     wayscriber.url = "github:devmobasa/wayscriber";
 
@@ -20,44 +25,27 @@
     };
 
     nixos-eac.url = "github:jaxxen-dev/nixos-eac";
-
-    # home-manager = {
-    #   url = "github:nix-community/home-manager/release-26.05";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
   };
 
   outputs =
-    {
-      self,
-      nixpkgs,
-      nix-flatpak,
-      # home-manager,
-      ...
-    }@inputs:
+    { nixpkgs, ... }@inputs:
     let
-      system = "x86_64-linux";
+      user = "gustavo";
+
+      mkHost =
+        hostname:
+        nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs user hostname; };
+          modules = [
+            ./hosts/${hostname}
+            ./modules/nixos
+          ];
+        };
     in
     {
-      nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = { inherit inputs; };
-        modules = [
-          nix-flatpak.nixosModules.nix-flatpak
-          inputs.lanzaboote.nixosModules.lanzaboote
-          inputs.nixos-eac.nixosModules.default
-          ./configuration.nix
-          ./boot.nix
-          # home-manager.nixosModules.default
-          # {
-          #   home-manager = {
-          #     useGlobalPkgs = true;
-          #     useUserPackages = true;
-          #     extraSpecialArgs = { inherit inputs; };
-          #     users.gustavo = ./home.nix;
-          #   };
-          # }
-        ];
+      nixosConfigurations = {
+        FrankenNix = mkHost "FrankenNix";
+        Nitro = mkHost "Nitro";
       };
     };
 }

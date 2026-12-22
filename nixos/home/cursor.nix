@@ -1,5 +1,4 @@
-{ config, pkgs, ... }:
-
+{ pkgs, ... }:
 let
   cursor = {
     name = "Nordzy-cursors-white";
@@ -9,6 +8,7 @@ let
 in
 {
   home.pointerCursor = cursor // {
+    enable = true;
     gtk.enable = true;
     x11.enable = true;
   };
@@ -17,6 +17,4 @@ in
     cursor-theme = cursor.name;
     cursor-size = cursor.size;
   };
-
-  home.stateVersion = "26.05";
 }
