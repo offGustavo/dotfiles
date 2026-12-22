@@ -1,56 +1,68 @@
-local set = vim.opt
-local setl = vim.opt_local
-local setg = vim.opt_global
+local setg = require("functions.set").set_global
+local setl = require("functions.set").set_local
+local set = vim.opt_global
 local create_autocmd = vim.api.nvim_create_autocmd
 
 -- {{{ Options
 -- set.mouse = ""
-set.termguicolors = true
+setg {
+termguicolors = true,
 
-set.number = true
-set.relativenumber = true
+number = true,
+relativenumber = true,
 
-set.cursorlineopt = "screenline,number" -- Show cursor line per screen line
-set.cursorline = false
+-- Show cursor line per screen line
+cursorlineopt = "screenline,number",
+cursorline = false,
 -- Keeps default block for normal/command, vertical bar for insert, and sets 20% underline for visual
-set.guicursor = "n-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,v:hor20"
 
-set.breakindent = true
-set.breakindentopt = "list:-1"
-set.linebreak = true
-set.wrap = false
-set.showbreak = "↪"
+guicursor = "n-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,v:hor20",
 
-set.undofile = true
-set.swapfile = false
+breakindent = true,
+breakindentopt = "list:-1",
+linebreak = true,
+wrap = false,
+showbreak = "↪",
 
-set.updatetime = 100
-set.timeoutlen = 400
+undofile = true,
+swapfile = false,
 
-set.splitright = true
-set.splitbelow = true
+updatetime = 100,
+timeoutlen = 400,
 
-set.inccommand = "split"
+splitright = true,
+splitbelow = true,
 
-set.confirm = true
+inccommand = "split",
 
-set.tabstop = 2 -- A TAB character looks like 4 spaces
-set.expandtab = true -- Pressing the TAB key will insert spaces instead of a TAB character
-set.softtabstop = 2 -- Number of spaces inserted instead of a TAB character
-set.shiftwidth = 2 -- Number of spaces inserted when indenting
+confirm = true,
 
-set.list = false
-set.listchars = {
+-- A TAB character looks like 4 spaces
+tabstop = 2,
+-- Pressing the TAB key will insert spaces instead of a TAB character
+expandtab = true,
+-- Number of spaces inserted instead of a TAB character
+softtabstop = 2,
+-- Number of spaces inserted when indenting
+shiftwidth = 2,
+
+list = false,
+listchars = {
   space = "·",
   tab = "› ",
-}
+},
 -- Mini Max
-set.iskeyword = "@,48-57,192-255" -- -,_ work like separate words
--- set.shortmess = "ICFOSWaco" -- Disable some built-in completion messages
-set.virtualedit = "block" -- Allow going past end of line in blockwise mode
-set.keymodel = "startsel,stopsel"
-set.conceallevel = 0
 
+-- -,_ work like separate words
+iskeyword = "@,48-57,192-255",
+-- Disable some built-in completion messages
+-- shortmess = "ICFOSWaco",
+
+-- Allow going past end of line in blockwise mode
+virtualedit = "block",
+keymodel = "startsel,stopsel",
+conceallevel = 0,
+}
 vim.cmd([[
 aunmenu PopUp.How-to\ disable\ mouse
 " aunmenu PopUp.-2-
@@ -183,22 +195,22 @@ set.fillchars = {
   foldinner = " ",
 }
 
--- setg.statuscolumn = "%s%l %C "
-setg.statuscolumn = "%!v:lua.require('functions.statuscolumn').build()"
-vim.cmd [[
-		" Line number with bar separator and click handlers:
-		"set statuscolumn=%@SignCb@%s%=%T%@NumCb@%l│%T
-
-		" Line numbers in hexadecimal for non wrapped part of lines:
-		"let &stc='%=%{v:virtnum>0?"":printf("%x",v:lnum)} '
-
-		" Human readable line numbers with thousands separator:
-		"let &stc='%{substitute(v:lnum,"\\d\\zs\\ze\\' . '%(\\d\\d\\d\\)\\+$",",","g")}'
-
-		" Both relative and absolute line numbers with different
-		" highlighting for odd and even relative numbers:
-		"let &stc='%#NonText#%{&nu?v:lnum:""}'.'%=%{&rnu&&(v:lnum%2)?"\ ".v:relnum:""}' . '%#LineNr#%{&rnu&&!(v:lnum%2)?"\ ".v:relnum:""}'
-]]
+set.statuscolumn = "%s%l %C "
+-- setg.statuscolumn = "%!v:lua.require('functions.statuscolumn').build()"
+-- vim.cmd [[
+-- 		" Line number with bar separator and click handlers:
+-- 		"set statuscolumn=%@SignCb@%s%=%T%@NumCb@%l│%T
+--
+-- 		" Line numbers in hexadecimal for non wrapped part of lines:
+-- 		"let &stc='%=%{v:virtnum>0?"":printf("%x",v:lnum)} '
+--
+-- 		" Human readable line numbers with thousands separator:
+-- 		"let &stc='%{substitute(v:lnum,"\\d\\zs\\ze\\' . '%(\\d\\d\\d\\)\\+$",",","g")}'
+--
+-- 		" Both relative and absolute line numbers with different
+-- 		" highlighting for odd and even relative numbers:
+-- 		"let &stc='%#NonText#%{&nu?v:lnum:""}'.'%=%{&rnu&&(v:lnum%2)?"\ ".v:relnum:""}' . '%#LineNr#%{&rnu&&!(v:lnum%2)?"\ ".v:relnum:""}'
+-- ]]
 -- }}}
 
 -- {{{ statusline

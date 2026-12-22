@@ -14,7 +14,7 @@ return {
 
     -- ts.install("all", { summary = false }, { max_jobs = 24 }):wait(1000000)
 
-    ts.install({
+    local langs = {
       "go",
       "rust",
       "java",
@@ -30,6 +30,12 @@ return {
       "css",
       "json",
       "nix",
-    }):wait(300000) -- max. 5 minutes
+    }
+    local missing = vim.tbl_filter(function(l)
+      return not vim.tbl_contains(ts.get_installed(), l)
+    end, langs)
+    if #missing > 0 then
+      ts.install(missing)
+    end
   end,
 }

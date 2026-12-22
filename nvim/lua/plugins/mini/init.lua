@@ -1,6 +1,6 @@
 return {
   "nvim-mini/mini.nvim",
-  lazy = false,
+  lazy = true,
   event = "VeryLazy",
 
   -- Declare only here: these lists are appended, not merged by index
@@ -28,7 +28,7 @@ return {
         -- vim.api.nvim_create_autocmd("User", {
         --   pattern = "VeryLazy",
         --   callback = function()
-            require("mini." .. name).setup(module_opts)
+        require("mini." .. name).setup(module_opts)
         --   end,
         -- })
       end

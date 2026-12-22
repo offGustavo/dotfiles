@@ -5,7 +5,7 @@ return {
   config = function()
     require("which-key").setup({
       ---@type false | "classic" | "modern" | "helix"
-      preset = "helix",
+      preset = "classic",
       -- Delay before showing the popup. Can be a number or a function that returns a number.
       ---@type number | fun(ctx: { keys: string, mode: string, plugin?: string }):number
       delay = function(ctx)
@@ -35,6 +35,7 @@ return {
         { "<leader>q", group = "Quickfix list", icon = "" }, -- group
         { "<leader>h", group = "Harpoon/Espeto", icon = "⇁" }, -- group
         { "<leader>b", group = "Buffer", icon = "" }, -- group
+        { "<leader>o", group = "Org", icon = "" }, -- group
         { "<leader>a", icon = "|" }, -- group
         { "<leader>A", icon = "|" }, -- group
         { "<leader>t", group = "Todo", icon = "" }, -- group

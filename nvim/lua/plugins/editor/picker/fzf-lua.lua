@@ -3,7 +3,8 @@ return {
   lazy = true,
   -- enabled = vim.fn.executable("fzf") == 1,
   cmd = "FzfLua",
-  event = "VeryLazy",
+  -- NOTE: if not using minibuffer set this to vim.ui.select() be set 
+  -- event = "VeryLazy",
   opts = {
     {
       "ivy",

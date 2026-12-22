@@ -268,9 +268,14 @@ function M.build_tabline()
 
   table.insert(items, string.format("%s %s ", render_with_mode_color(""), "%#Normal#"))
 
+  -- table.insert(items, "%#TabLineSel# 1 * %#Normal#  2   6  0 ")
+  --
+  -- table.insert(items, "%=")
+
   for i = 1, tabs do
     local cwd = get_tab_cwd(i)
     local item
+
 
     if i == current_tab then
       item = string.format("%s%%%dT %d:%s%%T %s", render_with_mode_color(""), i, i, cwd, "%#Normal#")

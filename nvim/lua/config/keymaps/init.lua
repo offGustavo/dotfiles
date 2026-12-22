@@ -17,8 +17,8 @@ local map = require("functions.map")
 
 -- vim.cmd([[
 -- nmap <nowait> gd gd
--- nmap <nowait> gr gr
 -- nmap <nowait> gD gD
+-- nmap <nowait> gr gr
 -- nmap <nowait> K K
 -- ]])
 
@@ -39,6 +39,7 @@ vim.keymap.set("n", "<leader>fC", ":e $MYVIMRC<Cr>", {
   silent = false,
   desc = "Edit the init config file",
 })
+-- vim.keymap.set("n", "<leader>fc", ":e <C-r>=stdpath('config')<Cr>/", { desc = "Config Files" })
 
 -- Find
 vim.keymap.set("n", "<leader>.", function()
@@ -52,7 +53,6 @@ vim.keymap.set("n", "<leader>.", function()
 end, { desc = "Find File Like Emacs" })
 vim.keymap.set("n", { "<leader><space>", "<M-o>" }, ":fin<Space>", { desc = "Find File" })
 vim.keymap.set("n", { "<leader>fo", "<leader>fr" }, ":browse oldfiles<Cr>", { desc = "Old Files" })
-vim.keymap.set("n", "<leader>fc", ":e <C-r>=stdpath('config')<Cr>/", { desc = "Config Files" })
 -- vim.keymap.set("n", { "<leader>/", "<M-s>" }, ":LiveGrep<Space>", { desc = "Find File" }) -- TODO: Better live grep...
 vim.keymap.set("n", "<C-h>h", ":help<Space>", { desc = "Help" })
 vim.keymap.set("n", { "<leader>,", "<M-b>" }, ":b<Space>", { desc = "Find File" })
