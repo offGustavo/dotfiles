@@ -1,0 +1,4 @@
+* DONE Add a color picker to awesome
+  [2026-12-21 Mon]
+  [[file:~/dotfiles/niri/config.kdl::Mod+Ctrl+P { spawn "sh" "-c" "hyprpicker -a"; }]]
+  [[file:~/dotfiles/awesome/rc.lua]]
