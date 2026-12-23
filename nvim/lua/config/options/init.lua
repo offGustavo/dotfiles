@@ -51,18 +51,21 @@ listchars = {
   space = "·",
   tab = "› ",
 },
+
 -- Mini Max
 
 -- -,_ work like separate words
 iskeyword = "@,48-57,192-255",
 -- Disable some built-in completion messages
 -- shortmess = "ICFOSWaco",
+shortmess = "IF",
 
 -- Allow going past end of line in blockwise mode
 virtualedit = "block",
 keymodel = "startsel,stopsel",
 conceallevel = 0,
 }
+
 vim.cmd([[
 aunmenu PopUp.How-to\ disable\ mouse
 " aunmenu PopUp.-2-

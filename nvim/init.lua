@@ -32,7 +32,7 @@ if os.getenv("SCROLL_MODE") then
 end
 
 require "config.options"
-require "config.options.ui2"
+-- require "config.options.ui2"
 require "config.options.fold"
 require "config.options.lsp"
 require "config.autocmds"
@@ -57,9 +57,7 @@ end
 -- [ ] Autocmds -> config.autocmds
 -- [ ] Keymaps  -> config.keymaps
 vim.schedule(function()
-  require "offGustavo.espeto"
   require "offGustavo.TabTerm"
-  require "compile".setup({ commands = true, quickfix = true })
   -- require "offGustavo.sneak".setup()
   -- require "offGustavo.Lazygit"
   -- require "offGustavo.Yazi"
@@ -67,7 +65,8 @@ end)
 require "offGustavo.dashboard".setup()
 vim.api.nvim_create_autocmd("BufEnter", {
   callback = function()
-    require "offGustavo.ui.comment-todo"
+    -- require "offGustavo.ui.comment-todo"
+    -- FIXME: You dont need to go here...0
     require "offGustavo.ui.highlight_operation"
   end,
 })
@@ -133,7 +132,8 @@ require "config.lazy".add({
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
   {
-    dir = "~/Projects/shibuya.nvim/",
+    "offGustavo/shibuya.nvim/",
+    dev = true,
     lazy = false,
     config = function()
       require("functions.colorscheme").colorscheme({
@@ -154,8 +154,8 @@ require "config.lazy".add({
   -- Picker
   { import = "plugins.editor.picker.fzf-lua" },
   -- { import = "plugins.editor.picker.fzf-vim" },
-  -- { import = "plugins.editor.picker.telescope" },
   -- { import = "plugins.snacks.picker" },
+  -- { import = "plugins.editor.picker.telescope" },
   -- { import = "plugins.editor.picker.minibuffer" },
   -- { import = "plugins.editor.picker.refer" },
 
@@ -166,12 +166,13 @@ require "config.lazy".add({
   { import = "plugins.mini.git" },
   { import = "plugins.mini.diff" },
 
-  -- Quickfix
-  -- { import = "plugins.editor.quicker" },
+  -- Quickfix / Compile  
+  { import = "plugins.editor.quicker" },
   -- { import = "plugins.editor.quilt" },
   -- { import = "plugins.util.compile-mode" },
-  -- { import = "plugins.util.cuik" },
+  { import = "plugins.util.cuik" },
   -- { "https://github.com/tpope/vim-dispatch", lazy = false },
+  -- { import = "plugins.util.compile" },
 
   -- LSP
   -- { import = "plugins.coding.nvim-lspconfig" },
@@ -196,6 +197,7 @@ require "config.lazy".add({
 
   -- Marks
   -- { import = "plugins.editor.harpoon" },
+  { import = "plugins.editor.espeto" },
 
   -- System
   -- { "https://github.com/tpope/vim-eunuch", lazy = true, event = "CmdLineEnter" },

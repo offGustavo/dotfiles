@@ -26,3 +26,10 @@ map {
   { "<leader>X", '"_dP', mode = { "x" }, desc = "Paste without copy to clipboard" },
   { "<leader>R", '"_d"+P', mode = { "x" }, desc = "Paste from system clipboard without copy to clipboard" },
 }
+
+-- from echasnovski
+-- Paste linewise before/after current line
+local cmd = vim.fn.has('nvim-0.12') == 1 and 'iput' or 'put'
+vim.keymap.set('n', '[p', '<Cmd>exe "' .. cmd .. '! " . v:register<CR>', { desc = 'Paste Above' })
+vim.keymap.set('n', ']p', '<Cmd>exe "' .. cmd .. ' "  . v:register<CR>', { desc = 'Paste Below' })
+

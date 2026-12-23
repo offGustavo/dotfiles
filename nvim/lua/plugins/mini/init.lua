@@ -2,13 +2,11 @@ return {
   "nvim-mini/mini.nvim",
   lazy = true,
   event = "VeryLazy",
-
   -- Declare only here: these lists are appended, not merged by index
   opts_extend = { "init_hooks", "config_hooks" },
   opts = {
     extra = {},
   },
-
   -- The only `init` for mini.nvim
   init = function(plugin)
     local opts = require("lazy.core.plugin").values(plugin, "opts", false)

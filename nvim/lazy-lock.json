@@ -10,5 +10,6 @@
   "nvim-treesitter": { "branch": "main", "commit": "bd2f04e914c14758628908b07439165861055615" },
   "org.nvim": { "branch": "main", "commit": "26995d29bffbb5ccad305938c8b4f3135896f7e5" },
   "plenary.nvim": { "branch": "master", "commit": "74b06c6c75e4eeb3108ec01852001636d85a932b" },
+  "quicker.nvim": { "branch": "master", "commit": "1f2d24cba52d2cd6ab48a99a8a62df7e67a9cb69" },
   "which-key.nvim": { "branch": "main", "commit": "3aab2147e74890957785941f0c1ad87d0a44c15a" }
 }

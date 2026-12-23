@@ -1,7 +1,6 @@
 return {
   "https://github.com/nvim-mini/mini.nvim",
-  lazy = true,
-  event = "VeryLazy",
+  optional = true,
   opts = {
     align = {
       -- Module mappings. Use `''` (empty string) to disable one.
@@ -56,7 +55,5 @@ return {
       silent = false,
     },
   },
-  keys = {
-
-  }
+  -- keys = {},
 }

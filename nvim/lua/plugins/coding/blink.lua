@@ -2,7 +2,9 @@ return {
   "https://github.com/Saghen/blink.cmp",
   version = "v1",
   lazy = true,
-  event = { "InsertEnter", "CmdlineEnter" },
+  -- NOTE: when we are not using `sources.cmdline` we don't need to start blink here in CmdlineEnter
+  event = { "InsertEnter" },
+  -- event = { "InsertEnter", "CmdlineEnter" },
   dependencies = {
     "https://github.com/rafamadriz/friendly-snippets",
   },

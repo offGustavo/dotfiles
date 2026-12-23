@@ -31,8 +31,8 @@ vim.keymap.set("x", { "<c-/>", "<c-_>" }, ":norm gcc<Cr>", { remap = true })
 vim.keymap.set("n", "dm", "<Cmd>exe 'delmarks ' . getcharstr()<Enter>", { desc = "Del mark <char>" })
 
 -- Edit
-vim.keymap.set("n", { "-", "<M-e>" }, ":e %:h<Cr>")
-vim.keymap.set("n", "<leader>fd", ":e.<Cr>")
+-- vim.keymap.set("n", { "-", "<M-e>" }, ":e %:h<Cr>")
+-- vim.keymap.set("n", "<leader>fd", ":e.<Cr>")
 
 -- Edit init.lua/init.vim/vimrc
 vim.keymap.set("n", "<leader>fC", ":e $MYVIMRC<Cr>", {
@@ -51,13 +51,14 @@ vim.keymap.set("n", "<leader>.", function()
   local cmd = ":e " .. vim.fn.fnameescape(dir) .. "/"
   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(cmd, true, false, true), "n", true)
 end, { desc = "Find File Like Emacs" })
-vim.keymap.set("n", { "<leader><space>", "<M-o>" }, ":fin<Space>", { desc = "Find File" })
-vim.keymap.set("n", { "<leader>fo", "<leader>fr" }, ":browse oldfiles<Cr>", { desc = "Old Files" })
--- vim.keymap.set("n", { "<leader>/", "<M-s>" }, ":LiveGrep<Space>", { desc = "Find File" }) -- TODO: Better live grep...
-vim.keymap.set("n", "<C-h>h", ":help<Space>", { desc = "Help" })
-vim.keymap.set("n", { "<leader>,", "<M-b>" }, ":b<Space>", { desc = "Find File" })
-vim.keymap.set("n", "<M-x>", ":lua<Space>", { desc = "Lua" })
-vim.keymap.set("n", "<leader>uC", ":colorscheme<Space>", { desc = "Colors" })
+
+-- vim.keymap.set("n", { "<leader><space>", "<M-o>" }, ":fin<Space>", { desc = "Find File" })
+-- vim.keymap.set("n", { "<leader>fo", "<leader>fr" }, ":browse oldfiles<Cr>", { desc = "Old Files" })
+-- -- vim.keymap.set("n", { "<leader>/", "<M-s>" }, ":LiveGrep<Space>", { desc = "Find File" }) -- TODO: Better live grep...
+-- vim.keymap.set("n", "<C-h>h", ":help<Space>", { desc = "Help" })
+-- vim.keymap.set("n", { "<leader>,", "<M-b>" }, ":b<Space>", { desc = "Find File" })
+-- vim.keymap.set("n", "<M-x>", ":lua<Space>", { desc = "Lua" })
+-- vim.keymap.set("n", "<leader>uC", ":colorscheme<Space>", { desc = "Colors" })
 
 -- vim.keymap.set("n", "<leader>.", function()
 --   local buf_path = vim.api.nvim_buf_get_name(0)
@@ -178,7 +179,7 @@ map {
 
   -- {{{ Copy/Move
   {
-    { "<C-,>", "<M-d>" },
+    { "<M-d>", "ð" },
     ":t.<cr>",
     silent = true,
     desc = "Duplicate line",

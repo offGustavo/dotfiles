@@ -16,7 +16,7 @@ return {
         priority = 1,
       },
     },
-    init_hooks = {
+    config_hooks = {
       function()
         local diff_summary = function(data)
           local summary = vim.b[data.buf].minidiff_summary

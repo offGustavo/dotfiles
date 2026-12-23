@@ -1,4 +1,5 @@
 # vim: conceallevel=0
+
 * TODO Miniclue
 + [X] =d=, =c= motions and =i= / =a=
   examples:
@@ -17,6 +18,8 @@
   + [[https://github.com/offGustavo/dired.lua][offGustavo/dired.lua]]
   + [[https://github.com/offGustavo/godired][offGustavo/godired]]
 
+* TODO Move loclist 'plugin' to offGustavo or Fish
+[[file:/home/gustavo/dotfiles/nvim/lua/loclist.lua]]
 * DONE Remove conform.nvim
 * DONE Remove mason/mason-lspconfig and nvim-lspconfig
 * DONE Change this keymaps to user <leader>r
