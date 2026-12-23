@@ -124,6 +124,7 @@ end
 
 -- {{{ Variable definitions
 set_theme()
+local scroll = require("scroll") -- after set_theme: it reads the theme's layout icons
 
 terminal = "kitty"
 editor = "nvim"
@@ -135,6 +136,7 @@ modkey = "Mod4"
 awful.layout.layouts = {
 	awful.layout.suit.max,
 	awful.layout.suit.tile,
+	scroll,
 	awful.layout.suit.floating,
 }
 -- }}}
