@@ -40,6 +40,11 @@ local of = setmetatable({}, { __mode = "k" })
 
 -- Set while this module (un)minimizes members, so its own handler ignores it
 local switching = false
+-- Set while something else (the overview) shows every member at once: members
+-- are not minimized or switched to then, see group.pause
+local paused = false
+-- Groups whose visible tab changed while paused, to tidy up on resume
+local dirty = {}
 -- Set while this module reorders clients, so its "swapped" handler ignores it
 local reordering = false
 
@@ -197,6 +202,11 @@ local function show(g, new, from)
 	end
 	g.active = new
 	g.tags = new:tags()
+	if paused then
+		dirty[g] = true
+		changed(g)
+		return
+	end
 	switching = true
 	new.minimized = false
 	for _, m in ipairs(g.members) do
@@ -238,6 +248,43 @@ end
 
 function group.get(c)
 	return of[c]
+end
+
+--- Show `c` as its group's visible tab.
+function group.select(c)
+	local g = c and of[c]
+	if g and g.active ~= c then
+		show(g, c)
+	end
+end
+
+--- Stop managing which member is visible, so something else (the overview)
+--- can show every member at once. Hidden members are first moved to the
+--- group's screen and tags, which is where they belong anyway.
+function group.pause()
+	paused = true
+	for c, g in pairs(of) do
+		local a = g.active
+		if c ~= a and c.valid and a and a.valid then
+			if c.screen ~= a.screen then
+				c.screen = a.screen
+			end
+			c:tags(a:tags())
+		end
+	end
+end
+
+--- Undo group.pause. Members minimized again by whoever paused stay so; only
+--- groups whose visible tab went away while paused are shown again.
+function group.resume()
+	paused = false
+	for g in pairs(dirty) do
+		dirty[g] = nil
+		local a = g.active
+		if a and a.valid and of[a] == g then
+			show(g, a)
+		end
+	end
 end
 
 --- Turn `c` into a group of one, or take it out of its group.
@@ -424,7 +471,7 @@ end
 -- awful.client.restore, ...) switches to that tab. Whoever unminimized it
 -- focuses it next (ewmh.activate does), so no focus call here.
 capi.client.connect_signal("property::minimized", function(c)
-	if switching or c.minimized then
+	if switching or paused or c.minimized then
 		return
 	end
 	local g = of[c]

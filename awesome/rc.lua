@@ -126,6 +126,7 @@ end
 set_theme()
 local scroll = require("scroll") -- after set_theme: it reads the theme's layout icons
 local group = require("group")
+local overview = require("overview")
 
 terminal = "kitty"
 editor = "nvim"
@@ -424,7 +425,23 @@ local global_binds = {
 	-- tags
 	{ "<D-[>", awful.tag.viewprev, "view previous", "tag" },
 	{ "<D-]>", awful.tag.viewnext, "view next", "tag" },
-	{ "<D-Tab>", awful.tag.history.restore, "go back", "tag" }, -- TODO: Improve this, add a real Alt-Tab
+	{ "<D-grave>", awful.tag.history.restore, "go back", "tag" }, -- TODO: Improve this, add a real Alt-Tab
+	{
+		"<D-Tab>",
+		function()
+			overview.toggle()
+		end,
+		"toggle overview (windows of the tags shown)",
+		"tag",
+	},
+	{
+		"<D-S-Tab>",
+		function()
+			overview.toggle(nil, true)
+		end,
+		"toggle overview (windows of every tag)",
+		"tag",
+	},
 
 	-- clients
 	{
