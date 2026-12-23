@@ -248,12 +248,13 @@
    ;; `-` / M-e opens the file's directory (dired instead of :e %:h)
    "-"   #'dired-jump
    "M-e" #'dired-jump
-   "<escape>" #'evil-ex-nohighlight)
+   ;; <escape> (= C-[) clears evil-mc cursors first, then the search
+   ;; highlight, like the nvim `<C-[>' MultiCursor.clear mapping.
+   "<escape>" #'my/escape)
   ;; C-/ toggles comments, like `gcc`
   (general-define-key
    :states '(normal visual insert)
-   "C-/" #'comment-line
-   "C-_" #'comment-line))
+   "C-/" #'comment-line))
 
 ;; Evil keybindings for Magit, Dired, help buffers, Vertico, etc.
 (use-package evil-collection
@@ -321,21 +322,111 @@
  "M-d" #'duplicate-dwim
  "C-," #'duplicate-dwim)
 
-;; M-j / M-k walk the compile/grep results, like :cnext / :cprevious
-(general-define-key
- "M-j" #'next-error
- "M-k" #'previous-error)
 
-;; ;; note: from rexim/tsoding
-;; (use-package multiple-cursors
-;;   :general
-;;   ("C-;"     #'mc/edit-lines
-;;    "C-."     #'mc/mark-next-like-this
-;;    "C-,"     #'mc/mark-previous-like-this
-;;    "C-x C-<" #'mc/mark-all-like-this
-;;    "M-n"     #'mc/skip-to-next-like-this
-;;    "M-p"     #'mc/skip-to-previous-like-this))
+;; ;; M-j / M-k walk the compile/grep results, like :cnext / :cprevious
+;; (general-define-key
+;;  "M-j" #'next-error
+;;  "M-k" #'previous-error)
 
+;;; ------------------------------------------------------------
+;;; Multiple cursors
+;;; ------------------------------------------------------------
+;; Two flavours, one per editing style:
+;;   - Emacs state (C-z): `multiple-cursors' (bindings from rexim/tsoding)
+;;   - Normal/visual state: `evil-mc', bindings mirroring
+
+;; Emacs mode. Bound only in the Emacs state so normal/insert keep their
+;; own C-, (duplicate-dwim) and C-n/C-p.
+(use-package multiple-cursors
+  :general
+  (:states 'emacs
+   "C-;"     #'mc/edit-lines
+   "C->"     #'mc/mark-next-like-this
+   "C-<"     #'mc/mark-previous-like-this
+   "C-S-d" #'mc/mark-all-like-this
+   "C-\""     #'mc/skip-to-next-like-this
+   "C-:"     #'mc/skip-to-previous-like-this))
+
+;; Vim mode. Like the nvim module, a cursor added with M-q stays put
+;; (cursors are frozen) so you can walk to the next spot; C-m toggles the
+;; lock, and entering insert state unlocks them so the edit is mirrored.
+(use-package evil-mc
+  :after evil
+  :config
+  (global-evil-mc-mode 1)
+
+  (defun my/evil-mc-toggle-cursor ()
+    "Add a cursor at point, or remove the one already there."
+    (interactive)
+    (if (evil-mc-undo-cursor-at-pos (point))
+        (unless (evil-mc-has-cursors-p) (evil-mc-resume-cursors))
+      (evil-mc-make-cursor-here)
+      (evil-mc-pause-cursors)))
+
+  (defun my/evil-mc-toggle-lock ()
+    "Freeze or unfreeze the fake cursors."
+    (interactive)
+    (if (evil-mc-frozen-p)
+        (progn (evil-mc-resume-cursors) (message "Cursors: unlocked"))
+      (evil-mc-pause-cursors)
+      (message "Cursors: locked")))
+
+  (defun my/evil-mc-align ()
+    "Pad with spaces so every cursor lands on the rightmost cursor's column."
+    (interactive)
+    (let* ((cursors (copy-sequence evil-mc-cursor-list))
+           (markers (mapcar (lambda (pos) (copy-marker pos t))
+                            (cons (point)
+                                  (mapcar #'evil-mc-get-cursor-start cursors))))
+           (target (apply #'max (mapcar #'evil-mc-column-number markers))))
+      (mapc #'evil-mc-undo-cursor cursors)
+      (dolist (m markers)
+        (goto-char m)
+        (let ((pad (- target (current-column))))
+          (when (> pad 0) (insert (make-string pad ?\s)))))
+      (goto-char (car markers))
+      (dolist (m (cdr markers))
+        (evil-mc-make-cursor-at-pos (marker-position m))
+        (set-marker m nil))
+      (set-marker (car markers) nil)))
+
+  (add-hook 'evil-insert-state-entry-hook
+            (lambda () (when (evil-mc-has-cursors-p) (evil-mc-resume-cursors))))
+
+  (evil-ex-define-cmd "MultiCursorAlign" #'my/evil-mc-align)
+
+  (general-define-key
+   :states '(normal visual)
+   :keymaps 'evil-mc-key-map
+   "M-q"   #'my/evil-mc-toggle-cursor             ; add/remove cursor
+   "C-S-d" #'evil-mc-make-all-cursors             ; expand search
+   "C-n"   #'evil-mc-make-and-goto-next-match     ; add match next
+   "C-p"   #'evil-mc-make-and-goto-prev-match     ; add match previous
+   "M-n"   #'evil-mc-skip-and-goto-next-match     ; skip match next
+   "M-p"   #'evil-mc-skip-and-goto-prev-match     ; skip match previous
+   "<C-m>" #'my/evil-mc-toggle-lock)              ; toggle lock cursor
+  (general-define-key
+   :states 'normal
+   :keymaps 'evil-mc-key-map
+   "C-S-j" #'evil-mc-make-cursor-move-next-line   ; add below
+   "C-S-k" #'evil-mc-make-cursor-move-prev-line)) ; add above
+
+(defun my/escape ()
+  "Clear evil-mc cursors if there are any, otherwise the search highlight."
+  (interactive)
+  (if (bound-and-true-p evil-mc-cursor-list)
+      (evil-mc-undo-all-cursors)
+    (evil-ex-nohighlight)))
+
+;; GUI only: tell C-m apart from RET so it can be bound on its own. When
+;; nothing binds <C-m>, it falls back to RET.
+(defun my/distinguish-C-m (&optional frame)
+  (with-selected-frame (or frame (selected-frame))
+    (when (display-graphic-p)
+      (define-key input-decode-map [?\C-m] [C-m])
+      (define-key local-function-key-map [C-m] (kbd "RET")))))
+(add-hook 'after-make-frame-functions #'my/distinguish-C-m)
+(my/distinguish-C-m)
 
 ;;; ------------------------------------------------------------
 ;;; Org
@@ -475,7 +566,7 @@
 ;; SPC in normal/visual/motion, M-SPC everywhere (including insert and
 ;; emacs states, where a plain SPC must still type a space).
 (general-create-definer my/leader
-   :states '(normal visual motion insert emacs)
+  :states '(normal visual motion insert emacs)
   :keymaps 'override
   :prefix "SPC"
   :global-prefix "M-SPC")
@@ -500,8 +591,6 @@
   "fc" `(,(lambda () (interactive)
             (consult-fd user-emacs-directory))
          :which-key "config files")
-  "fe" `(,(lambda () (interactive) (find-file user-init-file))
-         :which-key "edit init.el")
   "fC" `(,(lambda () (interactive) (find-file user-init-file))
          :which-key "edit init.el")
 
