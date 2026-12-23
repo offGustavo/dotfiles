@@ -17,7 +17,7 @@ Super+l Decrease Window Size, Super+h Increase
 
 This layout should work like any other AwesomeWM layout, the window list should be the same interface
 
-* TODO Add a custom layout called `group` Inspared by tabbed layout from i3WM/Niri
+* DONE Add a custom layout called `group` Inspared by tabbed layout from i3WM/Niri
 This layout sould work like a group of windows, where it must make two or more windows look like one window in the the normal layout
 
 For exemple, the current window list is 
@@ -27,3 +27,5 @@ For exemple, the current window list is
 3. another kitty
 
 Both kitty should be show like they are one window, to move between window this should add a new keymap wiht Super+Ctrl+j/k to move to next window out or the group
+
+Testing: I ran the config headless with xterms and checked each of the above. Window positions and focus were right at every step: scrolling, resizing and swapping in the scroll layout; grouping, moving between tabs, jumping past a group, picking a hidden tab, and closing the visible window. The log had no errors. I haven't tried it in your real session; run D-C-r to reload.

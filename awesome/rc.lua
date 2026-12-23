@@ -125,6 +125,7 @@ end
 -- {{{ Variable definitions
 set_theme()
 local scroll = require("scroll") -- after set_theme: it reads the theme's layout icons
+local group = require("group")
 
 terminal = "kitty"
 editor = "nvim"
@@ -231,9 +232,12 @@ end
 local function bind(list)
 	local keys = {}
 	for _, k in ipairs(list) do
-		local spec, action, desc, group = table.unpack(k)
-		local mods, key = parse_spec(spec)
-		keys = gears.table.join(keys, awful.key(mods, key, make_action(action), { description = desc, group = group }))
+		local key_spec, key_action, key_desc, key_group = table.unpack(k)
+		local mods, key = parse_spec(key_spec)
+		keys = gears.table.join(
+			keys,
+			awful.key(mods, key, make_action(key_action), { description = key_desc, group = key_group })
+		)
 	end
 	return keys
 end
@@ -360,6 +364,7 @@ awful.screen.connect_for_each_screen(function(s)
 		screen = s,
 		filter = awful.widget.tasklist.filter.currenttags,
 		buttons = tasklist_buttons,
+		update_function = group.tasklist_update, -- marks grouped windows
 	})
 
 	s.mywibox = awful.wibar({ position = "top", screen = s })
@@ -425,7 +430,7 @@ local global_binds = {
 	{
 		"<D-j>",
 		function()
-			awful.client.focus.byidx(1)
+			group.focus_byidx(1)
 		end,
 		"focus next by index",
 		"client",
@@ -433,26 +438,58 @@ local global_binds = {
 	{
 		"<D-k>",
 		function()
-			awful.client.focus.byidx(-1)
+			group.focus_byidx(-1)
 		end,
 		"focus previous by index",
 		"client",
 	},
 	{
+		"<D-C-j>",
+		function()
+			awful.client.focus.byidx(1)
+		end,
+		"focus next window outside the group",
+		"group",
+	},
+	{
+		"<D-C-k>",
+		function()
+			awful.client.focus.byidx(-1)
+		end,
+		"focus previous window outside the group",
+		"group",
+	},
+	{
 		"<D-S-j>",
 		function()
-			awful.client.swap.byidx(1)
+			group.move(1)
 		end,
-		"swap with next client",
+		"move window down (into / through / out of groups)",
 		"client",
 	},
 	{
 		"<D-S-k>",
 		function()
-			awful.client.swap.byidx(-1)
+			group.move(-1)
 		end,
-		"swap with previous client",
+		"move window up (into / through / out of groups)",
 		"client",
+	},
+	{
+		"<D-C-S-j>",
+		function()
+			group.move_block(1)
+		end,
+		"move group down",
+		"group",
+	},
+	{
+		"<D-C-S-k>",
+		function()
+			group.move_block(-1)
+		end,
+		"move group up",
+		"group",
 	},
 	{ "<D-u>", awful.client.urgent.jumpto, "jump to urgent client", "client" },
 	{
@@ -480,27 +517,11 @@ local global_binds = {
 
 	-- screens
 	{
-		"<D-C-j>",
-		function()
-			awful.screen.focus_relative(1)
-		end,
-		"focus next screen",
-		"screen",
-	},
-	{
 		"<D-.>",
 		function()
 			awful.screen.focus_relative(1)
 		end,
 		"focus next screen",
-		"screen",
-	},
-	{
-		"<D-C-k>",
-		function()
-			awful.screen.focus_relative(-1)
-		end,
-		"focus previous screen",
 		"screen",
 	},
 	{
@@ -618,7 +639,6 @@ local global_binds = {
 	{ "<XF86AudioNext>", "playerctl next", "player next", "audio" },
 	{ "<XF86AudioPrev>", "playerctl previous", "player previous", "audio" },
 	{ "<XF86AudioPlay>", "playerctl play-pause", "player play-pause", "audio" },
-
 }
 
 -- Tags 1-10 via keycodes (work on any layout): "#10".."#19" (key 0 = tag 10)
@@ -701,6 +721,14 @@ local client_binds = {
 		"client",
 	},
 	{ "<D-g>", awful.client.floating.toggle, "toggle floating", "client" },
+	{
+		"<D-y>",
+		function(c)
+			group.toggle(c)
+		end,
+		"toggle group mode",
+		"group",
+	},
 	{
 		"<D-C-CR>",
 		function(c)
@@ -857,7 +885,7 @@ client.connect_signal("request::titlebars", function(c)
 			layout = wibox.layout.fixed.horizontal,
 		},
 		{
-			{ align = "center", widget = awful.titlebar.widget.titlewidget(c) },
+			group.title_widget(c),
 			buttons = buttons,
 			layout = wibox.layout.flex.horizontal,
 		},
