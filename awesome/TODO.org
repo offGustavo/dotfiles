@@ -1,4 +1,29 @@
 * DONE Add a color picker to awesome
-  [2026-12-21 Mon]
-  [[file:~/dotfiles/niri/config.kdl::Mod+Ctrl+P { spawn "sh" "-c" "hyprpicker -a"; }]]
-  [[file:~/dotfiles/awesome/rc.lua]]
+[2026-12-21 Mon]
+[[file:~/dotfiles/niri/config.kdl::Mod+Ctrl+P { spawn "sh" "-c" "hyprpicker -a"; }]]
+[[file:~/dotfiles/awesome/rc.lua]]
+
+* TODO Make a overview for AwesomeWM
+The overview should work like GNOME overview, this should show all windows in a view, ignorint the current layout
+
+* DONE Add a scrollable layout  for AwesomeWM
+This should work like Niri/PaperWM, where windows can be showed in a infity scrollable list
+
+** DONE Dont copy my existin keybinds layout
+Make it Work like AwesomeWM keybinds
+
+Super+j next window, Super+k previous Window, 
+Super+l Decrease Window Size, Super+h Increase 
+
+This layout should work like any other AwesomeWM layout, the window list should be the same interface
+
+* TODO Add a custom layout called `group` Inspared by tabbed layout from i3WM/Niri
+This layout sould work like a group of windows, where it must make two or more windows look like one window in the the normal layout
+
+For exemple, the current window list is 
+
+1. zen
+2. kitty
+3. another kitty
+
+Both kitty should be show like they are one window, to move between window this should add a new keymap wiht Super+Ctrl+j/k to move to next window out or the group
