@@ -617,7 +617,7 @@ local global_binds = {
 		"layout",
 	},
 
-	-- launcher
+	-- Launcher
 	{ "<D-CR>", terminal, "open a terminal", "launcher" },
 	{ "<D-S-CR>", editor_cmd, "open GUI editor", "launcher" },
 	{
@@ -628,6 +628,7 @@ local global_binds = {
 		"run prompt",
 		"launcher",
 	},
+  -- Rofi
 	{
 		"<D-d>",
 		"rofi -show drun",
@@ -635,13 +636,26 @@ local global_binds = {
 		"launcher",
 	},
 	{
-		"<D-S-d>",
+		"<D-/>",
+		"rofi -show drun",
+		"rofi",
+		"launcher",
+	},
+	{
+		"<D-C-w>",
+		"rofi -show window",
+		"rofi",
+		"launcher",
+	},
+	{
+		"<D-p>",
 		function()
 			menubar.show()
 		end,
 		"show the menubar",
 		"launcher",
 	},
+
 	{ "<D-;>", "rofimoji -a copy", "emoji picker", "launcher" },
 
 	{ "<D-S-s>", "flameshot gui", "screenshot", "screenshot" },
@@ -745,6 +759,14 @@ local client_binds = {
 			group.toggle(c)
 		end,
 		"toggle group mode",
+		"group",
+	},
+	{
+		"<D-S-y>",
+		function(c)
+			group.toggle_all(c)
+		end,
+		"group all windows shown, or ungroup the group",
 		"group",
 	},
 	{

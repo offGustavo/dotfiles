@@ -11,6 +11,10 @@
 --
 -- Workflow:
 --   group.toggle(c)        turn a window into a group (of one), or take it out
+--   group.ungroup(c)       split c's group: every member becomes a separate,
+--                          visible window again
+--   group.toggle_all(c)    split c's group, or, if c is not grouped, put every
+--                          window shown on its screen into one group
 --   group.move(dir)        move the focused window one step; it walks into a
 --                          group, through its tabs, and out at its edge
 --   group.move_block(dir)  move the focused window's whole group (or the
@@ -310,6 +314,92 @@ function group.leave(c)
 	end
 	remove(g, c)
 	reorder(flatten(blocks()))
+end
+
+--- Split `c`'s group (default: the focused window's): every member becomes a
+--- separate window again, shown where the group was, in tab order.
+function group.ungroup(c)
+	c = c or capi.client.focus
+	local g = c and of[c]
+	if not g then
+		return
+	end
+	local a = g.active
+	local members = gears.table.clone(g.members, false)
+	-- Hidden members still carry the tags they had when last shown
+	if a and a.valid then
+		for _, m in ipairs(members) do
+			if m ~= a and m.valid then
+				if m.screen ~= a.screen then
+					m.screen = a.screen
+				end
+				m:tags(a:tags())
+			end
+		end
+	end
+	-- The visible member goes last, so it never hands its place to another
+	for _, m in ipairs(members) do
+		if m ~= a then
+			remove(g, m)
+		end
+	end
+	if a then
+		remove(g, a)
+	end
+	reorder(flatten(blocks()))
+end
+
+--- Put every window shown on `c`'s screen (default: the focused window) into
+--- one group, with `c` visible. Groups among them are merged in whole, hidden
+--- tabs included. Dialogs (transient windows) are left out.
+function group.group_all(c)
+	c = c or capi.client.focus
+	if not c then
+		return
+	end
+	local list, seen = {}, {}
+	local function add(m)
+		if m.valid and not seen[m] then
+			seen[m] = true
+			table.insert(list, m)
+		end
+	end
+	for _, v in ipairs(capi.client.get(c.screen)) do
+		if v == c or (v:isvisible() and not v.transient_for and awful.client.focus.filter(v)) then
+			local old = of[v]
+			if old then
+				for _, m in ipairs(old.members) do
+					add(m)
+				end
+			else
+				add(v)
+			end
+		end
+	end
+	if #list < 2 then
+		return
+	end
+	local g = { members = list, active = c, tags = c:tags() }
+	for _, m in ipairs(list) do
+		of[m] = g
+	end
+	pack(g)
+	show(g, c)
+	activate(c)
+end
+
+--- Split `c`'s group if it is in one, else group every window shown on its
+--- screen (see group.ungroup and group.group_all).
+function group.toggle_all(c)
+	c = c or capi.client.focus
+	if not c then
+		return
+	end
+	if of[c] then
+		group.ungroup(c)
+	else
+		group.group_all(c)
+	end
 end
 
 --- Move the focused window one step in the client order (`dir` = 1 or -1).
