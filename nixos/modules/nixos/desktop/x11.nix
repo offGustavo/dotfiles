@@ -7,6 +7,7 @@
     xwallpaper
     flameshot
     xclip
+    xcolor
     rofi
     kitty
   ];

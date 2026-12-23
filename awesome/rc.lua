@@ -628,7 +628,8 @@ local global_binds = {
 	{ "<D-;>", "rofimoji -a copy", "emoji picker", "launcher" },
 
 	{ "<D-S-s>", "flameshot gui", "screenshot", "screenshot" },
-	{ "<D-z>", "boomer", "screenshot", "screenshot" },
+	{ "<D-z>", "boomer", "zoom", "screenshot" },
+	{ "<D-C-p>", "xcolor --selection", "color picker", "screenshot" },
 	{ "<D-C-b>", toggle_dark_mode, "screenshot", "screenshot" },
 
 	-- audio (PipeWire / wpctl)
