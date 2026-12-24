@@ -11,7 +11,7 @@ if [[ "$1" == 'describe' ]]; then
     title=$1
     readarray arr < <(whatis -l "$1" 2>/dev/null)
     description="${arr[0]}"
-    description="${description%*-}"
+    description="${description#* - }"
   else
     title=$(sed -ne '/^Name=/{s/^Name=//;p;q}' "$1")
     description=$(sed -ne '/^Comment=/{s/^Comment=//;p;q}' "$1")
@@ -21,13 +21,18 @@ if [[ "$1" == 'describe' ]]; then
   exit
 fi
 
+# Open in a floating terminal when started outside one (keybind, bar click)
+[[ -t 0 && -t 1 ]] || exec fzf-menu --run "$0" "$@"
+
 HIST_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/${0##*/}-history.txt"
 
-DIRS=(
-  /usr/share/applications
-  "$HOME/.local/share/applications"
-  /usr/local/share/applications
-)
+# Application dirs from the XDG base dir spec (works on NixOS, where
+# /usr/share/applications doesn't exist)
+DIRS=()
+IFS=: read -ra _data_dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+for _d in "${_data_dirs[@]}"; do
+  [[ -n "$_d" && -d "$_d/applications" ]] && DIRS+=("$_d/applications")
+done
 
 GLYPH_COMMAND="  "
 GLYPH_DESKTOP="  "
@@ -43,9 +48,18 @@ trap 'rm "$FZFPIPE" "$PIDFILE"' EXIT INT
 
 # Load and append Desktop entries
 (
+  # Earlier dirs take precedence: keep only the first file for each desktop ID
+  declare -A seen
+  files=()
   for dir in "${DIRS[@]}"; do
-    [[ -d "$dir" ]] || continue
-    awk -v pre="$GLYPH_DESKTOP" -F= '
+    for f in "$dir/"*.desktop; do
+      id=${f##*/}
+      [[ -n "${seen[$id]}" ]] && continue
+      seen[$id]=1
+      files+=("$f")
+    done
+  done
+  ((${#files[@]})) && awk -v pre="$GLYPH_DESKTOP" -F= '
                 BEGINFILE{application=0;block="";a=0}
                 /^\[Desktop Entry\]/{block="entry"}
                 /^Type=Application/{application=1}
@@ -71,9 +85,7 @@ trap 'rm "$FZFPIPE" "$PIDFILE"' EXIT INT
                               print FILENAME "\034desktop\034\033[33m" pre name "\033[0m (" actions[i, "name"] ")\034" actions[i, "key"]
                   }
                 }' \
-      "$dir/"*.desktop </dev/null >>"$FZFPIPE"
-    # the empty stdin is needed in case no *.desktop files
-  done
+      "${files[@]}" </dev/null >>"$FZFPIPE"
 ) &
 
 # Load and append command list
@@ -81,9 +93,13 @@ trap 'rm "$FZFPIPE" "$PIDFILE"' EXIT INT
   IFS=:
   read -ra path <<<"$PATH"
   for dir in "${path[@]}"; do
-    printf '%s\n' "$dir/"* |
-      awk -F / -v pre="$GLYPH_COMMAND" '{print $NF "\034command\034\033[31m" pre "\033[0m" $NF;}'
-  done | sort -u >>"$FZFPIPE"
+    [[ -n "$dir" && -d "$dir" ]] || continue
+    for f in "$dir/"*; do
+      [[ -x "$f" && ! -d "$f" ]] && printf '%s\n' "$f"
+    done
+  done |
+    awk -F / -v pre="$GLYPH_COMMAND" '{print $NF "\034command\034\033[31m" pre "\033[0m" $NF;}' |
+    sort -u >>"$FZFPIPE"
 ) &
 
 COMMAND_STR=$(
@@ -178,15 +194,9 @@ command)
   ;;
 esac
 
-# Execute the command
+# Execute the command in its own session so it survives the launcher's
+# terminal closing (a plain `&` + disown still gets SIGHUP from the pty)
 if [[ -n "$command" && "$command" != "echo \"nope\"" ]]; then
-    if [[ "$command" == cd* ]]; then
-        # Handle commands that start with cd separately
-        eval "$command"
-    else
-        # Use eval to properly handle complex commands
-        eval "$command" &
-        disown
-    fi
+  setsid -f sh -c "$command" </dev/null >/dev/null 2>&1
 fi
 

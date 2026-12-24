@@ -515,6 +515,15 @@ window-rule {
   open-floating true
 }
 
+// fzf menus (bin/fzf-menu): a small floating terminal in the middle
+window-rule {
+  match app-id="^fzf-menu$"
+  open-floating true
+  open-focused true
+  default-column-width { fixed 900; }
+  default-window-height { fixed 520; }
+}
+
 // HACK: Fix for Emacs
 window-rule {
     match app-id="ibus-ui-gtk3"

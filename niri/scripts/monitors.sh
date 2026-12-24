@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 
-chosen=$(echo -e "Ativar Externo Direita\nAtivar Externo Acima\nDesativar Externo\nAtivar Interno\nDesativar Interno\nEspelhar" | rofi -dmenu -p "Escolha uma opção:")
+# Open in a floating terminal when started outside one (keybind, bar click)
+[[ -t 0 && -t 1 ]] || exec fzf-menu --run "$0" "$@"
+
+chosen=$(echo -e "Ativar Externo Direita\nAtivar Externo Acima\nDesativar Externo\nAtivar Interno\nDesativar Interno\nEspelhar" | fzf --no-preview --prompt "Escolha uma opção: ")
 
 case "$chosen" in
 "Ativar Externo Direita")

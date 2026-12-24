@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# Open in a floating terminal when started outside one (keybind, bar click)
+[[ -t 0 && -t 1 ]] || exec fzf-menu --run "$0" "$@"
+
 chosen=$(echo -e "Ativar Externo Esquerda\nAtivar Externo Acima\nDesativar Externo\nAtivar Interno\nDesativar Interno\nEspelhar" | fzf --no-preview)
 
 case "$chosen" in

@@ -1,26 +1,50 @@
-#!/bin/bash
+#!/usr/bin/env bash
+#
+# Launch an application, or search the web for what was typed if nothing
+# matches.
 
-# Configuration
-BROWSER="zen-browser"  # Replace with your preferred browser (e.g., chromium, google-chrome)
-SEARCH_ENGINE="https://google.com/?q="  # Replace with your preferred search engine (e.g., https://www.google.com/search?q=)
+SEARCH_ENGINE="https://www.google.com/search?q="
 
-# Run Rofi in drun mode and capture the user's input
-# Use -no-custom to ensure only valid .desktop entries are selected, or custom input is captured
-INPUT=$(rofi -show drun -show-icons -no-custom -p "Run or Search: ")
+# Open in a floating terminal when started outside one (keybind, bar click)
+[[ -t 0 && -t 1 ]] || exec fzf-menu --run "$0" "$@"
 
-# Check if Rofi was exited without selection (e.g., Esc key)
-if [ -z "$INPUT" ]; then
-    exit 0
-fi
+shopt -s nullglob
 
-# Check if the input matches a .desktop entry by running rofi again in drun mode
-# We use echo  (fuzzy matching) to check if the input corresponds to a valid application
-if rofi -show drun -show-icons -filter "$INPUT" | grep -q "^$INPUT$"; then
-    # Input matches a program, so execute it
-    # The input is already a valid .desktop entry name, so launch it
-    gtk-launch "$INPUT" &
+# "<desktop id>\t<name>" for every visible application, first one of each id wins
+list_apps() {
+  local -A seen
+  local dir f id files=()
+  IFS=: read -ra dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+  for dir in "${dirs[@]}"; do
+    for f in "$dir/applications/"*.desktop; do
+      id=${f##*/}
+      [[ -n "${seen[$id]}" ]] && continue
+      seen[$id]=1
+      files+=("$f")
+    done
+  done
+  ((${#files[@]})) || return
+  awk -F= '
+    BEGINFILE { entry = 0; name = ""; hidden = 0 }
+    /^\[/ { entry = ($0 == "[Desktop Entry]") }
+    entry && /^Name=/ && name == "" { name = substr($0, 6) }
+    entry && /^(NoDisplay|Hidden)=true/ { hidden = 1 }
+    ENDFILE {
+      if (name != "" && !hidden) {
+        id = FILENAME; sub(".*/", "", id); sub("\\.desktop$", "", id)
+        print id "\t" name
+      }
+    }' "${files[@]}" | sort -t $'\t' -k2,2 -f
+}
+
+# Enter picks the highlighted app, or prints the query when nothing matches
+selected=$(list_apps | fzf --no-preview -d $'\t' --with-nth 2 \
+  --bind enter:accept-or-print-query --prompt "Run or Search: ") || exit 0
+[[ -n "$selected" ]] || exit 0
+
+if [[ "$selected" == *$'\t'* ]]; then
+  setsid -f gtk-launch "${selected%%$'\t'*}" >/dev/null 2>&1
 else
-    # No matching program found, so treat the input as a search query
-    $BROWSER "${SEARCH_ENGINE}${INPUT}" &
+  query=$(jq -rn --arg q "$selected" '$q | @uri')
+  setsid -f xdg-open "${SEARCH_ENGINE}${query}" >/dev/null 2>&1
 fi
-

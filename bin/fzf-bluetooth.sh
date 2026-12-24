@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# fzf-bluetooth
-# Modification of https://github.com/nickclyde/rofi-bluetooth
-# to use fzf instead of rofi
+#
+# Bluetooth menu with fzf, using bluetoothctl.
+# Based on rofi-bluetooth by Nick Clyde: https://github.com/nickclyde/rofi-bluetooth
+#
+# Usage: fzf-bluetooth.sh [--status]
 
 # Constants
-divider="═══════════════════"
 goback="Back"
-showinfo="Info"
 
 # Checks if bluetooth controller is powered on
 power_on() {
@@ -112,11 +112,11 @@ device_connected() {
 
 # Toggles device connection
 toggle_connection() {
-  if device_connected $1; then
-    bluetoothctl disconnect $1
+  if device_connected "$1"; then
+    bluetoothctl disconnect "$1"
     device_menu "$device"
   else
-    bluetoothctl connect $1
+    bluetoothctl connect "$1"
     device_menu "$device"
   fi
 }
@@ -135,11 +135,11 @@ device_paired() {
 
 # Toggles device paired state
 toggle_paired() {
-  if device_paired $1; then
-    bluetoothctl remove $1
+  if device_paired "$1"; then
+    bluetoothctl remove "$1"
     device_menu "$device"
   else
-    bluetoothctl pair $1
+    bluetoothctl pair "$1"
     device_menu "$device"
   fi
 }
@@ -158,11 +158,11 @@ device_trusted() {
 
 # Toggles device connection
 toggle_trust() {
-  if device_trusted $1; then
-    bluetoothctl untrust $1
+  if device_trusted "$1"; then
+    bluetoothctl untrust "$1"
     device_menu "$device"
   else
-    bluetoothctl trust $1
+    bluetoothctl trust "$1"
     device_menu "$device"
   fi
 }
@@ -171,14 +171,16 @@ toggle_trust() {
 # Useful for status bars like polybar, etc.
 print_status() {
   if power_on; then
-    printf ''
+    printf '󰂯'
 
-    mapfile -t paired_devices < <(bluetoothctl devices | grep Device | cut -d ' ' -f 2)
+    paired_devices_cmd="devices Paired"
+
+    mapfile -t paired_devices < <(bluetoothctl $paired_devices_cmd | grep Device | cut -d ' ' -f 2)
     counter=0
 
     for device in "${paired_devices[@]}"; do
-      if device_connected $device; then
-        device_alias=$(bluetoothctl info $device | grep "Alias" | cut -d ' ' -f 2-)
+      if device_connected "$device"; then
+        device_alias=$(bluetoothctl info "$device" | grep "Alias" | cut -d ' ' -f 2-)
 
         if [ $counter -gt 0 ]; then
           printf ", %s" "$device_alias"
@@ -191,7 +193,7 @@ print_status() {
     done
     printf "\n"
   else
-    echo ""
+    echo "󰂲"
   fi
 }
 
@@ -200,47 +202,42 @@ device_menu() {
   device=$1
 
   # Get device name and mac address
-  device_name=$(echo $device | cut -d ' ' -f 3-)
-  mac=$(echo $device | cut -d ' ' -f 2)
+  device_name=$(echo "$device" | cut -d ' ' -f 3-)
+  mac=$(echo "$device" | cut -d ' ' -f 2)
 
   # Build options
-  if device_connected $mac; then
+  if device_connected "$mac"; then
     connected="Connected: yes"
   else
     connected="Connected: no"
   fi
-  paired=$(device_paired $mac)
-  trusted=$(device_trusted $mac)
-  options="$connected\n$paired\n$trusted\n$showinfo\n$divider\n$goback"
+  paired=$(device_paired "$mac")
+  trusted=$(device_trusted "$mac")
+  options="$connected\n$paired\n$trusted\n$goback\nExit"
 
-  # Open rofi menu, read chosen option
-  chosen="$(echo -e "$options" | $fzf_command --header="$device_name")"
+  chosen="$(echo -e "$options" | menu "$device_name")"
 
   # Match chosen option to command
-  case $chosen in
-  "" | $divider)
+  case "$chosen" in
+  "" | "$divider")
     echo "No option chosen."
     ;;
-  $connected)
-    toggle_connection $mac
+  "$connected")
+    toggle_connection "$mac"
     ;;
-  $paired)
-    toggle_paired $mac
+  "$paired")
+    toggle_paired "$mac"
     ;;
-  $trusted)
-    toggle_trust $mac
+  "$trusted")
+    toggle_trust "$mac"
     ;;
-  $showinfo)
-    bluetoothctl info $mac | less
-    device_menu "$device"
-    ;;
-  $goback)
+  "$goback")
     show_menu
     ;;
   esac
 }
 
-# Opens a rofi menu with current bluetooth status and options to connect
+# Opens a menu with current bluetooth status and options to connect
 show_menu() {
   # Get menu options
   if power_on; then
@@ -255,31 +252,29 @@ show_menu() {
     pairable=$(pairable_on)
     discoverable=$(discoverable_on)
 
-    # Options passed to rofi
-    options="$devices\n$divider\n$power\n$scan\n$pairable\n$discoverable"
+    options="$devices\n$power\n$scan\n$pairable\n$discoverable\nExit"
   else
     power="Power: off"
-    options="$power"
+    options="$power\nExit"
   fi
 
-  # Open rofi menu, read chosen option
-  chosen="$(echo -e "$options" | $fzf_command --header="Bluetooth")"
+  chosen="$(echo -e "$options" | menu "Bluetooth")"
 
   # Match chosen option to command
-  case $chosen in
-  "" | $divider)
+  case "$chosen" in
+  "" | "$divider")
     echo "No option chosen."
     ;;
-  $power)
+  "$power")
     toggle_power
     ;;
-  $scan)
+  "$scan")
     toggle_scan
     ;;
-  $discoverable)
+  "$discoverable")
     toggle_discoverable
     ;;
-  $pairable)
+  "$pairable")
     toggle_pairable
     ;;
   *)
@@ -290,14 +285,17 @@ show_menu() {
   esac
 }
 
-# Rofi command to pipe into, can add any options here
-fzf_command="fzf --no-preview $@"
+menu() {
+  fzf --no-preview --prompt "$1: "
+}
 
 case "$1" in
 --status)
   print_status
   ;;
 *)
+  # Open in a floating terminal when started outside one (keybind, bar click)
+  [[ -t 0 && -t 1 ]] || exec fzf-menu --run "$0" "$@"
   show_menu
   ;;
 esac

@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+#
+# fzf-menu: fzf as a rofi/dmenu replacement.
+#
+# fzf needs a terminal, so when started from a keybind or another GUI program
+# this opens a floating kitty window (app-id/class "fzf-menu", see the window
+# rules in the niri/i3/awesome configs) and runs fzf in it.
+#
+#   fzf-menu --run CMD [ARGS...]
+#       Run CMD (a script that calls fzf itself) in the floating terminal.
+#
+#   ... | fzf-menu [-p PROMPT] [-i] [--password] [-- FZF_ARGS...]
+#       dmenu-compatible: pick a line from stdin and print it to stdout.
+#       Exits 1 if nothing was picked. --password reads a hidden line instead.
+#       Other dmenu flags (-l N, -fn FONT, -nb COLOR, ...) are accepted and
+#       ignored, so tools with a dmenu backend (e.g. rofimoji) work with a
+#       `dmenu` symlink to this script.
+#
+# Inside the floating terminal FZF_MENU_INLINE=1 is exported, so nested
+# fzf-menu calls run fzf in place instead of opening another window. Set it
+# yourself to always run inline.
+
+FZF_MENU_OPTS="--height=100% --layout=reverse --no-multi --info=inline-right"
+
+# Run "$@" in a floating terminal and wait for it; return its exit status
+in_terminal() {
+  local status_file rc
+  status_file=$(mktemp)
+  # shellcheck disable=SC2016
+  FZF_MENU_STATUS=$status_file kitty --class fzf-menu --title "${TITLE:-fzf-menu}" \
+    -o confirm_os_window_close=0 \
+    -o remember_window_size=no \
+    sh -c '"$@"; echo $? >"$FZF_MENU_STATUS"' fzf-menu "$@" \
+    </dev/null >/dev/null 2>&1 &
+  wait $! 2>/dev/null
+  rc=$(<"$status_file")
+  rm -f "$status_file"
+  return "${rc:-1}"
+}
+
+export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS $FZF_MENU_OPTS"
+
+if [[ "$1" == "--run" ]]; then
+  shift
+  [[ $# -gt 0 ]] || { echo "usage: fzf-menu --run CMD [ARGS...]" >&2; exit 2; }
+  if [[ -n "$FZF_MENU_INLINE" ]]; then
+    exec "$@"
+  fi
+  export FZF_MENU_INLINE=1
+  TITLE=${1##*/} in_terminal "$@"
+  exit
+fi
+
+# dmenu mode
+prompt=""
+password=0
+fzf_args=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+  -p) prompt=$2; shift ;;
+  -i) fzf_args+=(-i) ;;
+  --password | -P) password=1 ;;
+  -l | -fn | -nb | -nf | -sb | -sf | -m | -w | -h) shift ;; # dmenu flags with a value
+  -b | -f | -v | -c | -n) ;;                                 # dmenu flags without one
+  --) shift; fzf_args+=("$@"); break ;;
+  *) fzf_args+=("$1") ;;
+  esac
+  shift
+done
+
+if ((password)); then
+  # shellcheck disable=SC2016
+  cmd=(bash -c 'read -rsp "$1 " line </dev/tty && echo >/dev/tty && printf "%s\n" "$line"' fzf-menu "${prompt:-Password:}")
+else
+  [[ -n "$prompt" ]] && fzf_args=(--prompt "${prompt% } " "${fzf_args[@]}")
+  cmd=(fzf "${fzf_args[@]}")
+fi
+
+if [[ -n "$FZF_MENU_INLINE" ]]; then
+  exec "${cmd[@]}"
+fi
+
+FZF_MENU_IN=$(mktemp)
+FZF_MENU_OUT=$(mktemp)
+trap 'rm -f "$FZF_MENU_IN" "$FZF_MENU_OUT"' EXIT
+((password)) || cat >"$FZF_MENU_IN"
+export FZF_MENU_INLINE=1 FZF_MENU_IN FZF_MENU_OUT
+
+# shellcheck disable=SC2016
+TITLE=${prompt:-fzf-menu} in_terminal sh -c '"$@" <"$FZF_MENU_IN" >"$FZF_MENU_OUT"' fzf-menu "${cmd[@]}"
+rc=$?
+cat "$FZF_MENU_OUT"
+exit "$rc"
