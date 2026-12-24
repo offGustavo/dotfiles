@@ -17,7 +17,7 @@ return {
       component_separators = { left = "", right = "" },
       section_separators = { left = "", right = "" },
       disabled_filetypes = {
-        statusline = { "snacks_dashboard" },
+        statusline = { "dashboard", "alpha", "ministarter", "snacks_dashboard" },
         winbar = {},
       },
       ignore_focus = {},

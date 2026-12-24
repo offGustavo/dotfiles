@@ -1,3 +1,6 @@
+-- Disable it when using minibuf/minibuffer
+local enable_cmdline = false
+
 return {
   "https://github.com/Saghen/blink.cmp",
   version = "v1",
@@ -71,7 +74,7 @@ return {
     },
 
     cmdline = {
-      enabled = false,
+      enabled = enable_cmdline,
       sources = {}, -- Optional fallback to ensure no sources load
     },
     -- (Default) Rust fuzzy matcher for typo resistance and significantly better performance

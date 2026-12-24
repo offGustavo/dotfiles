@@ -167,12 +167,12 @@ require "config.lazy".add({
   { import = "plugins.mini.diff" },
 
   -- Quickfix / Compile  
-  { import = "plugins.editor.quicker" },
   -- { import = "plugins.editor.quilt" },
   -- { import = "plugins.util.compile-mode" },
+  -- { import = "plugins.editor.quicker" },
   { import = "plugins.util.cuik" },
+  { import = "plugins.util.compile" },
   -- { "https://github.com/tpope/vim-dispatch", lazy = false },
-  -- { import = "plugins.util.compile" },
 
   -- LSP
   -- { import = "plugins.coding.nvim-lspconfig" },
@@ -238,7 +238,7 @@ require "config.lazy".add({
   -- { import = "plugins.ui.baleia" },
   -- { import = "plugins.ui.nvchad-ui" },
   -- { import = "plugins.ui.noice" },
-  -- { import = "plugins.ui.lualine" },
+  { import = "plugins.ui.lualine" },
   -- { import = "plugins.ui.tabby" },
   -- { "https://github.com/nstefan002/screenkey.nvim" },
 })

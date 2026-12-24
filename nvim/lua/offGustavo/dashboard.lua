@@ -126,7 +126,7 @@ function M.open()
   buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].bufhidden = "wipe"
   vim.api.nvim_win_set_buf(win, buf)
-  vim.bo[buf].filetype = "jdevil"
+  vim.bo[buf].filetype = "dashboard"
 
   -- scope = "local" acts like :setlocal, so your files are unaffected
   for name, value in pairs({

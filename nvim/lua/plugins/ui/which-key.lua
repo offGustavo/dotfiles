@@ -34,10 +34,11 @@ return {
         { "<leader>L", group = "Log", icon = "L" }, -- group
         { "<leader>q", group = "Quickfix list", icon = "" }, -- group
         { "<leader>h", group = "Harpoon/Espeto", icon = "⇁" }, -- group
+        { "<leader>z", group = "Cd/Zoxide", icon = "" }, -- group
         { "<leader>b", group = "Buffer", icon = "" }, -- group
         { "<leader>o", group = "Org", icon = "" }, -- group
-        { "<leader>a", icon = "|" }, -- group
-        { "<leader>A", icon = "|" }, -- group
+        { "<leader>a", icon = "|" },
+        { "<leader>A", icon = "|" },
         { "<leader>t", group = "Todo", icon = "" }, -- group
         { "<M-m>", group = "Terminal", icon = "" }, -- group
         { "<leader>r", group = "Replace", icon = "󰛔" }, -- group
