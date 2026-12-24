@@ -608,8 +608,8 @@ binds {
   // Mod+X repeat=false { spawn-sh "wtype -P XF86Copy "; }
   // Mod+V repeat=false { spawn-sh "wtype -P XF86Paste  "; }
 
-  Mod+D  hotkey-overlay-title="Lancher: Run bin"    { spawn-sh "fuzzel"; }
-  Mod+Slash hotkey-overlay-title="Lancher: Run apps" { spawn-sh "fuzzel"; }
+  Mod+D  hotkey-overlay-title="Lancher: Run bin"    { spawn-sh "rofi -show drun"; }
+  Mod+Slash hotkey-overlay-title="Lancher: Run apps" { spawn-sh "rofi -show drun"; }
 
 
   // Super+Escape hotkey-overlay-title="Lock the Screen And Suspend" { spawn-sh "$HOME/.config/niri/scripts/lock.sh"; }
