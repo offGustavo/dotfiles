@@ -33,5 +33,6 @@
     obs-studio
     gradia
     keypunch
+    spotify
   ];
 }
