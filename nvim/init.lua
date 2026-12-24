@@ -72,8 +72,7 @@ vim.api.nvim_create_autocmd("BufEnter", {
 })
 
 require("kitty-remote").setup()
--- vim.cmd.colorscheme("nord-vim")
-
+vim.cmd.colorscheme("nord-vim")
 -- }}}
 
 -- {{{ Lazy Plugins
@@ -131,17 +130,17 @@ require "config.lazy".add({
   -- { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
-  {
-    "offGustavo/shibuya.nvim/",
-    dev = true,
-    lazy = false,
-    config = function()
-      require("functions.colorscheme").colorscheme({
-        dark = "themery",
-        light = "themery-day",
-      })
-    end,
-  },
+  -- {
+    -- "offGustavo/shibuya.nvim/",
+    -- dev = true,
+    -- lazy = false,
+    -- config = function()
+      -- require("functions.colorscheme").colorscheme({
+        -- dark = "themery",
+        -- light = "themery-day",
+      -- })
+    -- end,
+  -- },
 
   -- File Explorer
   -- { import = "plugins.editor.explorer.canola" },
@@ -238,7 +237,7 @@ require "config.lazy".add({
   -- { import = "plugins.ui.baleia" },
   -- { import = "plugins.ui.nvchad-ui" },
   -- { import = "plugins.ui.noice" },
-  { import = "plugins.ui.lualine" },
+  -- { import = "plugins.ui.lualine" },
   -- { import = "plugins.ui.tabby" },
   -- { "https://github.com/nstefan002/screenkey.nvim" },
 })
