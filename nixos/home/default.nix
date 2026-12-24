@@ -3,6 +3,7 @@
   imports = [
     ./dotfiles.nix
     ./cursor.nix
+    ./emacs.nix
   ];
 
   home.username = user;

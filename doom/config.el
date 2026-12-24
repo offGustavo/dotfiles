@@ -44,7 +44,7 @@
 
 ;; This determines the style of line numbers in effect. If set to `nil', line
 ;; numbers are disabled. For relative line numbers, set this to `relative'.
-(setq display-line-numbers-type t)
+(setq display-line-numbers-type 'relative)
 
 ;; If you use `org' and don't want your org files in the default location below,
 ;; change `org-directory'. It must be set before org loads!
@@ -129,7 +129,7 @@
 ;; NOTE: Remove Vertico C-K And C-J In Compile Mode
 (after! compile
   (map! :map compilation-mode-map
-        :n "C-k" nil
+        :n "C-j" nil
         :n "C-k" nil))
 
 ;;; System clipboard (explicit) ---------------------------------------------------------------
@@ -173,112 +173,8 @@
  #'fzf-switch-buffer)
 
 ;;; EXWM ---------------------------------------------------------------
-
-;; ;; Only act as the window manager when the session asks for it (EXWM=1),
-;; ;; so Emacs still starts normally inside any other X/Wayland session.
-;; (defvar +exwm-active-p (and (eq window-system 'x) (getenv "EXWM"))
-;;   "Non-nil when this Emacs should run as the X window manager.")
-
-;; (when +exwm-active-p
-(require 'exwm)
-
-(setq exwm-workspace-number 4
-      exwm-layout-show-all-buffers t)
-
-;; Readable buffer names: "Class: title"
-(defun +exwm-rename-buffer-h ()
-  (exwm-workspace-rename-buffer
-   (format "%s: %s" exwm-class-name
-           (truncate-string-to-width (or exwm-title "") 40 nil nil "…"))))
-(add-hook 'exwm-update-class-hook #'+exwm-rename-buffer-h)
-(add-hook 'exwm-update-title-hook #'+exwm-rename-buffer-h)
-
-;; Evil keys in any X application
-(use-package! exwm-evil
-  :hook (exwm-manage-finish . exwm-evil-mode))
-
-;; Vim keys + link hints in Firefox/Chrome (needs the Link Hints extension)
-(use-package! exwm-firefox-evil
-  :hook (exwm-manage-finish . exwm-firefox-evil-mode))
-
-;; ;; Focus follows mouse
-;; (use-package! exwm-mff
-;;   :config (exwm-mff-mode 1))
-
-
-;; ;; Edit any input field in Emacs with C-c '
-;; (use-package! exwm-edit
-;;   :config
-;;   (defvar +exwm-edit-default-major-mode 'org-mode
-;;     "Major mode used when no language can be detected.")
-;;   (defvar +exwm-edit-language-modes
-;;     '((python . python-mode) (javascript . js-mode) (c . c-mode)
-;;       (bash . sh-mode) (emacslisp . emacs-lisp-mode) (html . html-mode)
-;;       (css . css-mode) (java . java-mode))
-;;     "Map `language-detection' results to major modes.")
-;;   (defun +exwm-edit-pick-mode-h ()
-;;     (let* ((lang (ignore-errors (language-detection-buffer)))
-;;            (mode (or (alist-get lang +exwm-edit-language-modes)
-;;                      +exwm-edit-default-major-mode)))
-;;       (funcall mode)))
-;;   (add-hook 'exwm-edit-compose-hook #'+exwm-edit-pick-mode-h))
-;; (map! "C-c '" #'exwm-edit--compose)
-
-;; ;; App launcher and a nested vanilla Emacs
-;; (use-package! app-launcher :commands app-launcher-run-app)
-;; (defun +exwm/nested-vanilla-emacs ()
-;;   (interactive)
-;;   (start-process "nested-emacs" nil "emacs" "-Q"))
-;; (map! :leader
-;;       :desc "Launch application"     "$"   #'app-launcher-run-app
-;;       :desc "Nested vanilla Emacs"   "o N" #'+exwm/nested-vanilla-emacs)
-
-
-(defun +exwm/rofi ()
-  "Launch rofi's application launcher."
-  (interactive)
-  (start-process "rofi" nil "rofi" "-show" "drun"))
-
-;; i3-style global keys (vim-style hjkl; change to taste)
-(windmove-mode +1)
-(map! "s-j" #'windmove-left
-      "s-k" #'windmove-down
-      "s-i" #'windmove-up
-      "s-l" #'windmove-right
-      "s-J" #'windmove-swap-states-left
-      "s-K" #'windmove-swap-states-down
-      "s-I" #'windmove-swap-states-up
-      "s-L" #'windmove-swap-states-right
-      "s-h" #'split-window-right
-      "s-v" #'split-window-below
-      "s-q" #'delete-window
-      "s-d" #'+exwm/rofi)
-
-(when (modulep! :ui workspaces)
-  (map! "s-1" #'+workspace/switch-to-0
-        "s-2" #'+workspace/switch-to-1
-        "s-3" #'+workspace/switch-to-2
-        "s-4" #'+workspace/switch-to-3
-        "s-5" #'+workspace/switch-to-4
-        "s-6" #'+workspace/switch-to-5
-        "s-7" #'+workspace/switch-to-6
-        "s-8" #'+workspace/switch-to-7
-        "s-9" #'+workspace/switch-to-8
-        "s-0" #'+workspace/switch-to-final))
-
-(when (modulep! :ui workspaces)
-  (add-hook 'exwm-manage-finish-hook
-            (defun +exwm-add-to-workspace-h ()
-              (persp-add-buffer (current-buffer)))))
-
-;; Let EXWM windows pass these keys to Emacs instead of the application
-(dolist (key '(?\s-h ?\s-j ?\s-k ?\s-l ?\s-H ?\s-J ?\s-K ?\s-L
-               ?\s-v ?\s-s ?\s-Q ?\s-d
-               ?\s-0 ?\s-1 ?\s-2 ?\s-3 ?\s-4 ?\s-5 ?\s-6 ?\s-7 ?\s-8 ?\s-9))
-  (cl-pushnew key exwm-input-prefix-keys))
-
-;; ;; Start EXWM (`exwm-wm-mode' on exwm >= 0.30, `exwm-enable' before)
-;; (if (fboundp 'exwm-wm-mode) (exwm-wm-mode 1) (exwm-enable))
+;; Only takes effect when the X session starts EXWM; see the top of exwm.el.
+(load! "exwm")
 
 ;;; ORG ---------------------------------------------------------------
 (after! org
@@ -288,3 +184,191 @@
     '(org-level-2 :inherit outline-2 :height 1.3 :weight bold)
     '(org-level-3 :inherit outline-3 :height 1.15 :weight bold)
     '(org-level-4 :inherit outline-4 :height 1.05 :weight bold)))
+
+(after! org
+  (setq org-agenda-files (list org-directory)))
+
+;;; Local libraries (lisp/) -------------------------------------------
+(add-load-path! "lisp")
+(require 'tatr nil t)
+
+;;; Nvim-like editing --------------------------------------------------
+;; Ported from the old vanilla config (.emacs.d), which mirrored nvim.
+
+;; expandtab, tabstop/shiftwidth = 2 (`+guess' still adapts per file)
+(setq-default indent-tabs-mode nil
+              tab-width 2
+              evil-shift-width 2)
+
+;; Frame title like nvim's titlestring: "emacs <~/cwd>"
+(setq frame-title-format
+      '(:eval (format "emacs <%s>" (abbreviate-file-name default-directory))))
+
+;; Code: no wrapping. Prose/Org: wrap at word boundaries.
+(add-hook! 'prog-mode-hook (setq-local truncate-lines t))
+(add-hook 'text-mode-hook #'visual-line-mode)
+
+(setq treesit-font-lock-level 4)        ; most highlighting detail
+
+(after! which-key
+  (setq which-key-idle-delay 0.4))      ; like timeoutlen=400
+
+;; guicursor: block in normal, bar in insert, hbar in replace/visual
+(after! evil
+  (setq evil-want-fine-undo t
+        evil-visual-state-cursor 'hbar
+        evil-replace-state-cursor 'hbar
+        evil-operator-state-cursor 'hbar))
+
+;; Completion popup: quicker, from the first character, RET is a newline
+(setq +corfu-want-ret-to-confirm nil)
+(after! corfu-auto
+  (setq corfu-auto-delay 0.2
+        corfu-auto-prefix 1))
+
+(after! eglot
+  (setq eglot-autoshutdown t            ; kill server with its last buffer
+        eglot-sync-connect nil          ; don't block while it starts
+        eglot-extend-to-xref t
+        eglot-events-buffer-config '(:size 0 :format short)))
+
+(map! :n   "-"     #'dired-jump         ; like oil / :e %:h
+      :n   "M-e"   #'dired-jump
+      :nvi "C-/"   #'comment-line       ; like gcc
+      :nv  "C-j"   #'move-text-down     ; like mini.move / :m +1
+      :nv  "C-k"   #'move-text-up
+      :ni  "M-d"   #'duplicate-dwim     ; like :t. (replaces evil-multiedit's M-d)
+      :ni  "C-,"   #'duplicate-dwim
+      :n   "] TAB" #'+workspace/switch-right
+      :n   "[ TAB" #'+workspace/switch-left)
+
+;;; Terminal (ghostel) -------------------------------------------------
+(autoload 'ghostel-compile "ghostel" nil t)
+(autoload 'ghostel-recompile "ghostel" nil t)
+(map! "M-m" nil)
+(map! :prefix "M-m"
+      "M-n" #'ghostel-new
+      "M-c" #'ghostel-compile
+      "M-r" #'ghostel-recompile)
+
+;;; Multiple cursors ---------------------------------------------------
+;; Emacs state (C-z): `multiple-cursors', bindings from rexim/tsoding.
+(map! :e "C-;"   #'mc/edit-lines
+      :e "C->"   #'mc/mark-next-like-this
+      :e "C-<"   #'mc/mark-previous-like-this
+      :e "C-S-d" #'mc/mark-all-like-this
+      :e "C-\""  #'mc/skip-to-next-like-this
+      :e "C-:"   #'mc/skip-to-previous-like-this)
+
+;; Normal/visual state: `evil-mc', like the nvim module. A cursor added with
+;; M-q stays put (cursors are frozen) so you can walk to the next spot; C-m
+;; toggles the lock, and insert state unlocks them so the edit is mirrored.
+;; ESC clears the cursors (Doom does that in `doom-escape-hook').
+(after! evil-mc
+  (defun +my/evil-mc-toggle-cursor ()
+    "Add a cursor at point, or remove the one already there."
+    (interactive)
+    (if (evil-mc-undo-cursor-at-pos (point))
+        (unless (evil-mc-has-cursors-p) (evil-mc-resume-cursors))
+      (evil-mc-make-cursor-here)
+      (evil-mc-pause-cursors)))
+
+  (defun +my/evil-mc-toggle-lock ()
+    "Freeze or unfreeze the fake cursors."
+    (interactive)
+    (if (evil-mc-frozen-p)
+        (progn (evil-mc-resume-cursors) (message "Cursors: unlocked"))
+      (evil-mc-pause-cursors)
+      (message "Cursors: locked")))
+
+  (defun +my/evil-mc-align ()
+    "Pad with spaces so every cursor lands on the rightmost cursor's column."
+    (interactive)
+    (let* ((cursors (copy-sequence evil-mc-cursor-list))
+           (markers (mapcar (lambda (pos) (copy-marker pos t))
+                            (cons (point)
+                                  (mapcar #'evil-mc-get-cursor-start cursors))))
+           (target (apply #'max (mapcar #'evil-mc-column-number markers))))
+      (mapc #'evil-mc-undo-cursor cursors)
+      (dolist (m markers)
+        (goto-char m)
+        (let ((pad (- target (current-column))))
+          (when (> pad 0) (insert (make-string pad ?\s)))))
+      (goto-char (car markers))
+      (dolist (m (cdr markers))
+        (evil-mc-make-cursor-at-pos (marker-position m))
+        (set-marker m nil))
+      (set-marker (car markers) nil)))
+
+  (add-hook! 'evil-insert-state-entry-hook
+    (when (evil-mc-has-cursors-p) (evil-mc-resume-cursors)))
+
+  (evil-ex-define-cmd "MultiCursorAlign" #'+my/evil-mc-align)
+
+  (map! :map evil-mc-key-map
+        :nv "M-q"   #'+my/evil-mc-toggle-cursor          ; add/remove cursor
+        :nv "C-S-d" #'evil-mc-make-all-cursors           ; expand search
+        :nv "C-n"   #'evil-mc-make-and-goto-next-match   ; add match next
+        :nv "C-p"   #'evil-mc-make-and-goto-prev-match   ; add match previous
+        :nv "M-n"   #'evil-mc-skip-and-goto-next-match   ; skip match next
+        :nv "M-p"   #'evil-mc-skip-and-goto-prev-match   ; skip match previous
+        :nv "<C-m>" #'+my/evil-mc-toggle-lock            ; toggle lock
+        :n  "C-S-j" #'evil-mc-make-cursor-move-next-line ; add below
+        :n  "C-S-k" #'evil-mc-make-cursor-move-prev-line)) ; add above
+
+;; GUI only: tell C-m apart from RET so it can be bound on its own. When
+;; nothing binds <C-m>, it falls back to RET.
+(defun +my/distinguish-C-m-h (&optional frame)
+  (with-selected-frame (or frame (selected-frame))
+    (when (display-graphic-p)
+      (define-key input-decode-map [?\C-m] [C-m])
+      (define-key local-function-key-map [C-m] (kbd "RET")))))
+(add-hook 'after-make-frame-functions #'+my/distinguish-C-m-h)
+(+my/distinguish-C-m-h)
+
+;;; Leader keys --------------------------------------------------------
+;; Only the nvim keys that don't clash with a Doom prefix.
+;; (defvar +my/doom-source-dir "~/dotfiles/doom/"
+  ;; "Editable copy of this config. The one Emacs loads is in the Nix store.")
+;;
+;; (defun +my/find-files ()
+;;   "Recursive file finder, like `FzfLua files'."
+;;   (interactive)
+;;   (if (executable-find "fd")
+;;       (consult-fd default-directory)
+;;     (consult-find default-directory)))
+
+;; (map! :leader
+;;       :desc "Find files (recursive)" "f f" #'+my/find-files
+;;       :desc "Project files"          "f g" #'project-find-file
+;;       :desc "Recent files"           "f o" #'consult-recent-file
+;;       :desc "New buffer"             "f n" #'evil-buffer-new
+;;       :desc "Doom config (dotfiles)" "f C" (cmd! (consult-fd +my/doom-source-dir))
+
+;;       :desc "Alternate buffer"       "b a" #'mode-line-other-buffer
+;;       :desc "Kill some buffers"      "b D" #'kill-some-buffers
+
+;;       :desc "Grep"                   "s g" #'consult-ripgrep
+;;       :desc "Grep word"              "s w" (cmd! (consult-ripgrep nil (thing-at-point 'symbol)))
+;;       :desc "Registers"              "s \"" #'consult-yank-pop
+;;       :desc "Command history"        "s c" #'consult-complex-command
+;;       :desc "Man pages"              "s M" #'consult-man
+;;       :desc "Compile errors"         "s q" #'consult-compile-error
+
+;;       (:prefix-map ("r" . "replace")
+;;        :desc "Replace"               "r" #'query-replace
+;;        :desc "Replace regexp"        "g" #'query-replace-regexp
+;;        :desc "Replace word"          "w"
+;;        (cmd! (let ((w (thing-at-point 'symbol t)))
+;;                (save-excursion
+;;                  (goto-char (point-min))
+;;                  (query-replace w (read-string (format "Replace %s with: " w)))))))
+
+;;       :desc "Next error"             "q n" #'next-error
+;;       :desc "Previous error"         "q p" #'previous-error
+
+;;       :desc "cd"                     "z c" #'cd
+;;       :desc "cd to file dir"         "z f"
+;;       (cmd! (when buffer-file-name
+;;               (cd (file-name-directory buffer-file-name))
+;;               (message "cwd: %s" default-directory))))

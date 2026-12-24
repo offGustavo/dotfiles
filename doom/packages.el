@@ -54,11 +54,14 @@
 
 
 (package! exwm)
-(package! exwm-evil :recipe (:host github :repo "LemonBreezes/exwm-evil"))
+(package! exwm-evil :recipe (:host github :repo "LemonBreezes/exwm-evil")
+  :pin "722947890abaa3483f71aa5f9082897e939c0eb9")
 (package! exwm-firefox-evil)
 (package! exwm-edit)
 (package! language-detection)
 (package! exwm-mff)
-(package! app-launcher :recipe (:host github :repo "SebastienWae/app-launcher"))
+(package! app-launcher :recipe (:host github :repo "SebastienWae/app-launcher")
+  :pin "5493b8ec39c00b4971d260c03e8bbe93b25bb697")
 (package! zoxide)
 (package! fzf)
+(package! move-text)

@@ -22,7 +22,6 @@ in
       "awesome"
       "bat"
       "btop"
-      "doom"
       "fastfetch"
       "fish"
       "git"
@@ -46,7 +45,6 @@ in
   # ~/<name>
   home.file =
     linkAll [
-      ".emacs.d"
       ".gtkrc-2.0"
       ".rgrc"
       ".tmux.conf"

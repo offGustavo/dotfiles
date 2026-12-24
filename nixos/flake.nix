@@ -25,6 +25,12 @@
     };
 
     nixos-eac.url = "github:jaxxen-dev/nixos-eac";
+
+    # Doom Emacs with its packages built by Nix (see home/emacs.nix)
+    nix-doom-emacs-unstraightened = {
+      url = "github:marienz/nix-doom-emacs-unstraightened";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
