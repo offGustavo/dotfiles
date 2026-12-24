@@ -32,6 +32,10 @@ Item {
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             width: Math.max(height, Math.min(1, root.value) * track.width)
             radius: height / 2
+            // near the end, the right corners straighten to the track's own
+            // (square next to the menu arrow), so 100% fills it completely
+            topRightRadius: Math.min(height / 2, Math.max(track.topRightRadius, track.width - width))
+            bottomRightRadius: topRightRadius
             color: root.muted ? Theme.surfaceAlt : (drag.containsMouse || drag.pressed ? Qt.lighter(Theme.accent, 1.1) : Theme.accent)
             Behavior on width { enabled: !drag.pressed; NumberAnimation { duration: 80 } }
 
