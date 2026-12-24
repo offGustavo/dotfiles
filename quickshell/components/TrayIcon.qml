@@ -13,6 +13,8 @@ Item {
     required property SystemTrayItem item
     // window the item lives in (for the menu position)
     required property var window
+    // item (inside `window`) the menu opens under
+    property Item menuAnchor: root
     property int size: 18
     property int iconSize: 16
     readonly property bool hovered: mouse.containsMouse
@@ -92,8 +94,9 @@ Item {
                 it.secondaryActivate();
             } else if (m.button === Qt.RightButton || it.onlyMenu) {
                 if (it.hasMenu) {
-                    const p = root.mapToItem(root.window.contentItem, 0, root.height);
+                    const p = root.menuAnchor.mapToItem(root.window.contentItem, 0, root.menuAnchor.height);
                     it.display(root.window, p.x, p.y + 4);
+                    root.activated();
                 }
             } else {
                 it.activate();
@@ -104,4 +107,7 @@ Item {
     }
 
     onDragActiveChanged: TrayPins.dragging = dragActive
+    // pinning/unpinning moves the icon to the other list, destroying this
+    // delegate before its drag ends: reset the flag here then
+    Component.onDestruction: if (dragActive) TrayPins.dragging = false
 }

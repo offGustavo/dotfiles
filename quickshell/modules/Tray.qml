@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import Quickshell.Services.SystemTray
 import qs
 import qs.components
@@ -26,6 +27,23 @@ Item {
     implicitHeight: Theme.barHeight
 
     onHiddenItemsChanged: if (hiddenItems.length === 0 && !TrayPins.dragging) flyoutOpen = false
+
+    // close the flyout when the panel opens
+    Connections {
+        target: Panel
+        function onOpenChanged() { if (Panel.open) root.flyoutOpen = false; }
+    }
+
+    // dropping the last hidden icon on the bar ends the drag after the
+    // list changed: close the (now empty) flyout then
+    Connections {
+        target: TrayPins
+        function onDraggingChanged() { if (!TrayPins.dragging && root.hiddenItems.length === 0) root.flyoutOpen = false; }
+    }
+
+    // centre of the chevron, taken when the flyout opens
+    property real flyoutX: 0
+    onFlyoutOpenChanged: if (flyoutOpen) flyoutX = chevron.mapToItem(null, chevron.width / 2, 0).x
 
     Row {
         id: row
@@ -148,30 +166,64 @@ Item {
     }
 
     // ── overflow flyout ──
-    PopupWindow {
+    // A full-screen overlay (not a grabbing popup: niri dismisses those
+    // when a drag starts, which cancelled dragging icons out of it).
+    // Clicking anywhere outside the box closes it; while dragging only the
+    // box takes input, so drops reach the bar.
+    PanelWindow {
         id: flyout
 
         readonly property int cols: Math.max(1, Math.min(4, root.hiddenItems.length))
         readonly property int cell: 36
 
+        screen: root.bar.screen
         visible: root.flyoutOpen && root.visible
-        anchor.item: chevron
-        anchor.edges: Edges.Bottom
-        anchor.gravity: Edges.Bottom
-        anchor.margins.top: 6
-        grabFocus: !TrayPins.dragging
         color: "transparent"
-        implicitWidth: Math.max(grid.implicitWidth, hint.implicitWidth) + 16
-        implicitHeight: (root.hiddenItems.length > 0 ? grid.implicitHeight : hint.implicitHeight) + 16
+        anchors { top: true; bottom: true; left: true; right: true }
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.namespace: "quickshell-tray"
+        mask: TrayPins.dragging ? boxRegion : null
 
-        onVisibleChanged: if (!visible) root.flyoutOpen = false
+        Region {
+            id: boxRegion
+            item: box
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onClicked: root.flyoutOpen = false
+        }
 
         Rectangle {
-            anchors.fill: parent
+            id: box
+
+            x: Math.max(8, Math.min(flyout.width - width - 8, root.flyoutX - width / 2))
+            y: Theme.barHeight + 6
+            implicitWidth: Math.max(grid.implicitWidth, hint.implicitWidth) + 16
+            implicitHeight: (root.hiddenItems.length > 0 ? grid.implicitHeight : hint.implicitHeight) + 16
+            width: implicitWidth
+            height: implicitHeight
             radius: 10
             color: Theme.bg
             border.width: 1
             border.color: flyoutDrop.containsDrag ? Theme.accent : Theme.surfaceHover
+
+            opacity: flyout.visible ? 1 : 0
+            transform: Translate {
+                y: flyout.visible ? 0 : -6
+                Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            }
+            Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            Behavior on height { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+
+            // swallow clicks so they don't reach the close area
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+            }
 
             Text {
                 id: hint
@@ -200,7 +252,10 @@ Item {
                         TrayIcon {
                             anchors.centerIn: parent
                             item: parent.modelData
-                            window: flyout
+                            // menus open from the bar (under the chevron), so
+                            // they outlive the flyout, which closes
+                            window: root.bar
+                            menuAnchor: chevron
                             size: 30
                             iconSize: 18
                             onActivated: root.flyoutOpen = false
