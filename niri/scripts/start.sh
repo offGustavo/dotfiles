@@ -8,9 +8,11 @@ systemctl --user start gnome-keyring-daemon.service & disown
 
 killall mako 
 # mako & disown
-swaync & disown
-killall waybar 
-waybar & disown
+# swaync & disown  # replaced by quickshell (notifications)
+killall waybar
+# waybar & disown
+qs kill >/dev/null 2>&1
+qs -d >/dev/null 2>&1
 
 # dms run & disown
 

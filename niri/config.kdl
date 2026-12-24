@@ -876,8 +876,8 @@ binds {
   Mod+Shift+Z   { spawn "sh" "-c" "pkill -SIGUSR1 wayscriber --freeze"; }
 
   // Notification
-  Mod+Shift+N   { spawn "sh" "-c" "swaync-client --hide-all"; }
-  Mod+S         { spawn "sh" "-c" "swaync-client -t -sw"; }
+  Mod+Shift+N   { spawn "qs" "ipc" "call" "notifications" "dismissPopups"; }
+  Mod+S         { spawn "qs" "ipc" "call" "panel" "toggle"; }
 
   // Sub Menus
   Mod+Shift+A   { spawn "sh" "-c" "wlr-which-key"; }

@@ -22,7 +22,6 @@
     fuzzel
     rofimoji
     wlr-which-key
-    swaynotificationcenter
     libnotify
     swaybg
     wlsunset
