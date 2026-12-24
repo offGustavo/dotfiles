@@ -656,18 +656,17 @@ binds {
   Mod+Shift+C  { close-window; }
   Alt+F4 { close-window; }
 
-  Mod+I { focus-window-up; }
-  Mod+K { focus-window-down; }
-  Mod+J { focus-column-left; }
-  Mod+L { focus-column-right; }
+  Mod+J { focus-window-down-or-column-right; }
+  Mod+K { focus-window-up-or-column-left; }
 
-  Mod+Shift+I { move-window-up; }
-  Mod+Shift+K { move-window-down; }
-  Mod+Shift+J { consume-or-expel-window-left; }
-  Mod+Shift+L { consume-or-expel-window-right; }
+  Mod+Ctrl+J { focus-column-right; }
+  Mod+Ctrl+K { focus-column-left; }
 
-  Mod+Control+J { move-column-left; }    
-  Mod+Control+L { move-column-right; }   
+  Mod+Shift+J { spawn "sh" "-c" "$HOME/.config/niri/scripts/move-window.sh down"; }
+  Mod+Shift+K { spawn "sh" "-c" "$HOME/.config/niri/scripts/move-window.sh up"; }
+
+  Mod+Ctrl+Shift+J { move-column-right; }
+  Mod+Ctrl+Shift+K { move-column-left; }
 
   // Workspaces
   Mod+BracketRight       { focus-workspace-down; }
@@ -678,12 +677,12 @@ binds {
   Mod+Ctrl+BracketLeft   { move-workspace-down; }
 
   // Monitors
-  Mod+Comma        { focus-monitor-next; }
-  Mod+Period       { focus-monitor-previous; }
-  Mod+Shift+Comma  { move-window-to-monitor-next; }
-  Mod+Shift+period { move-window-to-monitor-previous; }
-  Mod+Ctrl+Comma   { move-workspace-to-monitor-next; }
-  Mod+Ctrl+Period  { move-workspace-to-monitor-previous; }
+  Mod+Comma        { focus-monitor-previous; }
+  Mod+Period       { focus-monitor-next; }
+  Mod+Shift+Comma  { move-window-to-monitor-previous; }
+  Mod+Shift+period { move-window-to-monitor-next; }
+  Mod+Ctrl+Comma   { move-workspace-to-monitor-previous; }
+  Mod+Ctrl+Period  { move-workspace-to-monitor-next; }
 
   // You can bind mouse wheel scroll ticks using the following syntax.
   // These binds will change direction based on the natural-scroll setting.
@@ -781,8 +780,9 @@ binds {
   Mod+Ctrl+Shift+C { center-visible-columns; }
 
   // Rezise Windows
-  Mod+R { switch-preset-column-width; }
-  Mod+E { switch-preset-column-width-back; }
+  Mod+L { switch-preset-column-width; }
+  Mod+H { switch-preset-column-width-back; }
+   
   // Finer width adjustments
   // This command can also:
   // * set width in pixels: "1000"

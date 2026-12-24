@@ -628,7 +628,7 @@ local global_binds = {
 		"run prompt",
 		"launcher",
 	},
-  -- Rofi
+	-- Rofi
 	{
 		"<D-d>",
 		"rofi -show drun",
@@ -802,7 +802,7 @@ local client_binds = {
 		"client",
 	},
 	{
-		"<D-m>",
+		"<D-f>",
 		function(c)
 			c.maximized = not c.maximized
 			c:raise()
