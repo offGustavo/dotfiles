@@ -198,6 +198,27 @@
         "type": "github"
       }
     },
+    "hints": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798241787,
+        "narHash": "sha256-RGJF8syvUJsKdEg98UMHdR74jnEiM0Ido86VoN9UxC8=",
+        "owner": "AlfredoSequeida",
+        "repo": "hints",
+        "rev": "a2239f059a31d33c844a2b8a02030650f1c40508",
+        "type": "github"
+      },
+      "original": {
+        "owner": "AlfredoSequeida",
+        "ref": "stable",
+        "repo": "hints",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -546,6 +567,7 @@
     },
     "root": {
       "inputs": {
+        "hints": "hints",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",
         "neovim-nightly-overlay": "neovim-nightly-overlay",

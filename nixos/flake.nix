@@ -26,6 +26,12 @@
 
     nixos-eac.url = "github:jaxxen-dev/nixos-eac";
 
+    # Keyboard-driven GUI navigation (see modules/nixos/desktop/hints.nix)
+    hints = {
+      url = "github:AlfredoSequeida/hints/stable";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Doom Emacs with its packages built by Nix (see home/emacs.nix)
     nix-doom-emacs-unstraightened = {
       url = "github:marienz/nix-doom-emacs-unstraightened";

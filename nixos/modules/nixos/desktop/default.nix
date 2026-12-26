@@ -4,6 +4,7 @@
     ./gnome.nix
     ./niri.nix
     ./x11.nix
+    ./hints.nix
   ];
 
   # Display manager / greeter

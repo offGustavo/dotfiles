@@ -890,6 +890,8 @@ binds {
 
   Mod+semicolon { spawn "sh" "-c" "rofimoji -a copy"; }
 
+  Mod+Shift+semicolon { spawn "sh" "-c" "hints"; }
+
   // Wayscriber
   Mod+Z         { spawn "sh" "-c" "pkill -SIGUSR1 wayscriber"; }
   Mod+Shift+Z   { spawn "sh" "-c" "pkill -SIGUSR1 wayscriber --freeze"; }
