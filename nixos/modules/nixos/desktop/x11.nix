@@ -20,6 +20,7 @@ in
     xwallpaper
     flameshot
     xclip
+    xdotool
     xcolor
     rofi
     kitty

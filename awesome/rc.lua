@@ -657,6 +657,7 @@ local global_binds = {
 	},
 
 	{ "<D-;>", "rofimoji -a copy", "emoji picker", "launcher" },
+	{ "<D-e>", "edit-anywhere", "edit selection in neovim", "launcher" },
 
 	{ "<D-S-s>", "flameshot gui", "screenshot", "screenshot" },
 	{ "<D-z>", "boomer", "zoom", "screenshot" },
@@ -885,6 +886,18 @@ awful.rules.rules = {
 			role = { "AlarmWindow", "ConfigManager", "pop-up" },
 		},
 		properties = { floating = true },
+	},
+
+	-- edit-anywhere (bin/edit-anywhere): neovim on the selected text
+	{
+		rule = { class = "edit-anywhere" },
+		properties = {
+			floating = true,
+			ontop = true,
+			width = 1000,
+			height = 600,
+			placement = awful.placement.centered,
+		},
 	},
 
 	{

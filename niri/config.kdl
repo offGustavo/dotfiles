@@ -524,6 +524,15 @@ window-rule {
   default-window-height { fixed 520; }
 }
 
+// edit-anywhere (bin/edit-anywhere): neovim on the selected text
+window-rule {
+  match app-id="^edit-anywhere$"
+  open-floating true
+  open-focused true
+  default-column-width { fixed 1000; }
+  default-window-height { fixed 600; }
+}
+
 // HACK: Fix for Emacs
 window-rule {
     match app-id="ibus-ui-gtk3"
@@ -612,6 +621,7 @@ binds {
   // Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "neovide"; }
   // Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "kitty -e nvim"; }
   Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "emacs"; }
+  Mod+E hotkey-overlay-title="Edit Selection in Neovim" { spawn "edit-anywhere"; }
 
   // Mod+C repeat=false { spawn-sh "wtype -P XF86Cut"; }
   // Mod+X repeat=false { spawn-sh "wtype -P XF86Copy "; }
