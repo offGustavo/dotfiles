@@ -3,8 +3,8 @@
 
   # Editors
   environment.systemPackages = with pkgs; [
-    # emacs
-    # neovide
+    emacs
+    neovide
     # helix
     # vim
     # vim-full

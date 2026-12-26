@@ -2,4 +2,3 @@
 git\config|.gitconfig
 nvim|APPDATA\Local
 wezterm|.config
-.doom.d

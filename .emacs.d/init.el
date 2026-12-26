@@ -723,8 +723,7 @@
  "] TAB" #'tab-next
  "[ TAB" #'tab-previous)
 
-
-(require 'wm)
-(require 'tatr)
+;; (require 'wm)
+;; (require 'tatr)
 
 ;;; init.el ends here

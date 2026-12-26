@@ -127,7 +127,10 @@ alias emacs='emacs -nw'
 abbr --add zed 'zeditor'
 
 alias :e.='nvim .'
-alias :e='nvim'
+alias :e="emacsclient -t -a ''"
+set -x EDITOR "emacsclient -t -a ''"
+set -x VISUAL "emacsclient -c -a ''"
+alias e="emacsclient -t -nw -a ''"
 
 # Change go PATH
 set -x GOPATH "$HOME/.go"
