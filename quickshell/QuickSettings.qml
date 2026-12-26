@@ -253,7 +253,7 @@ PanelWindow {
         radius: 28
         color: Theme.bg
         border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.06)
+        border.color: Qt.alpha(Theme.overlay, 0.06)
         clip: true
 
         opacity: win.active ? 1 : 0

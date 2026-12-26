@@ -72,7 +72,7 @@ vim.api.nvim_create_autocmd("BufEnter", {
 })
 
 require("kitty-remote").setup()
-vim.cmd.colorscheme("nord-vim")
+-- vim.cmd.colorscheme("nord-vim")
 -- }}}
 
 -- {{{ Lazy Plugins
@@ -126,21 +126,11 @@ require "config.lazy".add({
 
   -- Theme
   -- { import = "plugins.themes.omni" },
-  -- { import = "plugins.themes.tokyonight" },
+  { import = "plugins.themes.tokyonight" },
   -- { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
-  -- {
-    -- "offGustavo/shibuya.nvim/",
-    -- dev = true,
-    -- lazy = false,
-    -- config = function()
-      -- require("functions.colorscheme").colorscheme({
-        -- dark = "themery",
-        -- light = "themery-day",
-      -- })
-    -- end,
-  -- },
+  { import = "plugins.themes.shibuya" },
 
   -- File Explorer
   -- { import = "plugins.editor.explorer.canola" },

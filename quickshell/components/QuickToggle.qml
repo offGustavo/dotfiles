@@ -31,7 +31,7 @@ Rectangle {
         bottomLeftRadius: root.radius
         topRightRadius: root.hasMenu ? 0 : root.radius
         bottomRightRadius: root.hasMenu ? 0 : root.radius
-        color: mainMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+        color: mainMouse.containsMouse ? Qt.alpha(Theme.overlay, 0.08) : "transparent"
         Behavior on color { ColorAnimation { duration: 120 } }
 
         Text {
@@ -85,7 +85,7 @@ Rectangle {
         anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
         topRightRadius: root.radius
         bottomRightRadius: root.radius
-        color: arrowMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, root.active ? 0.12 : 0.08)
+        color: arrowMouse.containsMouse ? Qt.alpha(Theme.overlay, 0.12) : Qt.rgba(0, 0, 0, root.active ? 0.12 : 0.08)
         Behavior on color { ColorAnimation { duration: 120 } }
 
         Text {
