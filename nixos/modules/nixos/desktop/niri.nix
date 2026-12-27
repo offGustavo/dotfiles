@@ -3,10 +3,7 @@
 {
   programs.niri.enable = true;
 
-  programs.dux-shell = {
-    enable = false;
-    systemd.enable = false; # started from the niri config instead
-  };
+  programs.dux-shell.enable = false;
 
   security.polkit.enable = true;
 
