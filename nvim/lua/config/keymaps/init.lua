@@ -23,9 +23,9 @@ local map = require("functions.map")
 -- ]])
 
 -- Comment Line/Selection
-vim.keymap.set("n", { "<c-/>", "<c-_>" }, "gcc", { remap = true })
-vim.keymap.set("i", { "<c-/>", "<c-_>" }, "<c-o>gcc", { remap = true })
-vim.keymap.set("x", { "<c-/>", "<c-_>" }, ":norm gcc<Cr>", { remap = true })
+vim.keymap.set("n", "<c-;>", "gcc", { remap = true })
+vim.keymap.set("i", "<c-;>", "<c-o>gcc", { remap = true })
+vim.keymap.set("x", "<c-;>", ":norm gcc<Cr>", { remap = true })
 
 -- Marks
 vim.keymap.set("n", "dm", "<Cmd>exe 'delmarks ' . getcharstr()<Enter>", { desc = "Del mark <char>" })
@@ -147,10 +147,10 @@ end, {
 
 --- }}}
 
-vim.keymap.set("n", "<M-j>", vim.cmd.cnext)
-vim.keymap.set("n", "<M-k>", vim.cmd.cprevious)
-vim.keymap.set("n", "<M-l>", vim.cmd.lnext)
-vim.keymap.set("n", "<M-h>", vim.cmd.lprevious)
+-- vim.keymap.set("n", "<M-j>", vim.cmd.cnext)
+-- vim.keymap.set("n", "<M-k>", vim.cmd.cprevious)
+-- vim.keymap.set("n", "<M-l>", vim.cmd.lnext)
+-- vim.keymap.set("n", "<M-h>", vim.cmd.lprevious)
 
 -- {{{ Buffer
 vim.keymap.set("n", "<leader>ba", ":b #<Cr>", { desc = "Alternative Buffer" })
