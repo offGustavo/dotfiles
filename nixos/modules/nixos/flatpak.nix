@@ -14,7 +14,7 @@
       "app.zen_browser.zen"
       "com.discordapp.Discord"
       "com.obsproject.Studio"
-      "com.spotify.Client"
+      # "com.spotify.Client"
       "org.inkscape.Inkscape"
       "org.kde.kdenlive"
     ];
@@ -27,6 +27,6 @@
 
     # Apps installed by hand with `flatpak install` are left alone.
     # Set this to true to make the list above the only source of truth.
-    uninstallUnmanaged = false;
+    uninstallUnmanaged = true;
   };
 }
