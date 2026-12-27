@@ -32,7 +32,7 @@ if os.getenv("SCROLL_MODE") then
 end
 
 require "config.options"
--- require "config.options.ui2"
+require "config.options.ui2"
 require "config.options.fold"
 require "config.options.lsp"
 require "config.autocmds"
@@ -122,7 +122,7 @@ require "config.lazy".add({
   -- General
   { import = "plugins.mini.init" },
   -- { import = "plugins.snacks.init" },
-  { import = "plugins.minibuf" },
+  -- { import = "plugins.minibuf" },
 
   -- Theme
   -- { import = "plugins.themes.omni" },

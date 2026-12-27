@@ -1,13 +1,13 @@
 -- Disable it when using minibuf/minibuffer
-local enable_cmdline = false
+local enable_cmdline = true
 
 return {
   "https://github.com/Saghen/blink.cmp",
   version = "v1",
   lazy = true,
   -- NOTE: when we are not using `sources.cmdline` we don't need to start blink here in CmdlineEnter
-  event = { "InsertEnter" },
-  -- event = { "InsertEnter", "CmdlineEnter" },
+  -- event = { "InsertEnter" },
+  event = { "InsertEnter", "CmdlineEnter" },
   dependencies = {
     "https://github.com/rafamadriz/friendly-snippets",
   },
@@ -75,7 +75,6 @@ return {
 
     cmdline = {
       enabled = enable_cmdline,
-      sources = {}, -- Optional fallback to ensure no sources load
     },
     -- (Default) Rust fuzzy matcher for typo resistance and significantly better performance
     -- You may use a lua implementation instead by using `implementation = "lua"` or fallback to the lua implementation,
