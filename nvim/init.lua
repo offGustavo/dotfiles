@@ -188,6 +188,9 @@ require "config.lazy".add({
   -- { import = "plugins.editor.harpoon" },
   { import = "plugins.editor.espeto" },
 
+  -- AI
+  -- { import = "plugins.util.99" },
+
   -- System
   -- { "https://github.com/tpope/vim-eunuch", lazy = true, event = "CmdLineEnter" },
   -- { import = "plugins.util.kitty-scrollback" },
