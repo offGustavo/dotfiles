@@ -67,34 +67,100 @@ local function restore_mode(mode)
   -- "n" → nothing to do, already in normal mode after wincmd
 end
 
----Move between windows keeping the mode each window was left in.
----@param forward boolean  true = next window (wincmd w), false = prev (wincmd W)
-local function windows_cycle(forward)
-  local from_win = vim.api.nvim_get_current_win()
-
-  -- 1. Record + leave current mode
-  local mode = leave_current_mode()
-  Fish.windows._modes[from_win] = mode
-
-  -- 2. Move to adjacent window
-  --    wincmd must run in normal/terminal-normal, which leave_current_mode ensures.
-  if forward then
-    vim.cmd.wincmd("w")
-  else
-    vim.cmd.wincmd("W")
-  end
-
-  -- 3. Restore the saved mode of the window we just entered (if we have one)
-  local to_win = vim.api.nvim_get_current_win()
-  if to_win ~= from_win then
-    local saved = Fish.windows._modes[to_win]
-    if saved then
-      -- Schedule so the window switch has fully settled before mode changes
-      vim.schedule(function()
-        restore_mode(saved)
-      end)
+---Normal (non-floating) windows of the current tab, in window-number order.
+---@return integer[]
+local function tab_windows()
+  local wins = {}
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.api.nvim_win_get_config(win).relative == "" then
+      wins[#wins + 1] = win
     end
   end
+  return wins
+end
+
+---Neighbour of the current window, or nil when at the edge (no wrapping).
+---@param forward boolean
+---@return integer?
+local function neighbour(forward)
+  local wins = tab_windows()
+  local cur = vim.api.nvim_get_current_win()
+  for i, win in ipairs(wins) do
+    if win == cur then
+      return wins[i + (forward and 1 or -1)]
+    end
+  end
+end
+
+---Run a kitty action on the focused kitty window (needs allow_remote_control).
+---@param action string
+local function kitty(action)
+  if not vim.env.KITTY_WINDOW_ID then
+    return false
+  end
+  vim.system({ "kitten", "@", "action", action }, { text = true }, function(res)
+    if res.code ~= 0 then
+      vim.schedule(function()
+        vim.notify("kitty " .. action .. ": " .. vim.trim(res.stderr or ""), vim.log.levels.WARN)
+      end)
+    end
+  end)
+  return true
+end
+
+---Kitty navigator: move to the next/prev nvim window, keeping the mode each
+---window was left in. At the last/first window, focus the next/prev kitty window.
+---@param forward boolean
+local function navigate(forward)
+  local from_win = vim.api.nvim_get_current_win()
+  local to_win = neighbour(forward)
+
+  if not to_win then
+    if not kitty(forward and "next_window" or "previous_window") then
+      vim.cmd.wincmd(forward and "w" or "W") -- outside kitty: just wrap around
+    end
+    return
+  end
+
+  Fish.windows._modes[from_win] = leave_current_mode()
+  vim.api.nvim_set_current_win(to_win)
+
+  local saved = Fish.windows._modes[to_win]
+  if saved then
+    -- Schedule so the window switch has fully settled before mode changes
+    vim.schedule(function()
+      restore_mode(saved)
+    end)
+  end
+end
+
+---Move the current window forward/backward by swapping its buffer and view
+---with the neighbour (the cursor follows). At the edge, move the kitty window.
+---@param forward boolean
+local function move(forward)
+  local from_win = vim.api.nvim_get_current_win()
+  local to_win = neighbour(forward)
+
+  if not to_win then
+    kitty(forward and "move_window_forward" or "move_window_backward")
+    return
+  end
+
+  local mode = leave_current_mode()
+  local from_buf, to_buf = vim.api.nvim_win_get_buf(from_win), vim.api.nvim_win_get_buf(to_win)
+  local from_view = vim.api.nvim_win_call(from_win, vim.fn.winsaveview)
+  local to_view = vim.api.nvim_win_call(to_win, vim.fn.winsaveview)
+
+  vim.api.nvim_win_set_buf(from_win, to_buf)
+  vim.api.nvim_win_set_buf(to_win, from_buf)
+  vim.api.nvim_win_call(from_win, function() vim.fn.winrestview(to_view) end)
+  vim.api.nvim_win_call(to_win, function() vim.fn.winrestview(from_view) end)
+
+  Fish.windows._modes[from_win], Fish.windows._modes[to_win] = Fish.windows._modes[to_win], nil
+  vim.api.nvim_set_current_win(to_win)
+  vim.schedule(function()
+    restore_mode(mode)
+  end)
 end
 
 -- -- Clean up stale entries when a window is closed (avoids phantom state)
@@ -111,23 +177,37 @@ end
 
 map {
   {
-    "<M-S-j>",
+    "<M-j>",
     function()
-      windows_cycle(true)
+      navigate(true)
     end,
     mode = { "x", "n", "i", "t" },
-    desc = "Cycle to next window (keep mode)",
+    desc = "Next window (nvim, then kitty)",
+  },
+  {
+    "<M-k>",
+    function()
+      navigate(false)
+    end,
+    mode = { "x", "n", "i", "t" },
+    desc = "Prev window (nvim, then kitty)",
+  },
+  {
+    "<M-S-j>",
+    function()
+      move(true)
+    end,
+    mode = { "x", "n", "i", "t" },
+    desc = "Move window forward (nvim, then kitty)",
   },
   {
     "<M-S-k>",
     function()
-      windows_cycle(false)
+      move(false)
     end,
     mode = { "x", "n", "i", "t" },
-    desc = "Cycle to prev window (keep mode)",
+    desc = "Move window backward (nvim, then kitty)",
   },
-  -- { {  "x", "n", "i", "t" }, "<M-S-j>", function() vim.cmd.wincmd("w") end, desc = "Move to next window" },
-  -- { {  "x", "n", "i", "t" }, "<M-S-k>", function() vim.cmd.wincmd("W") end, desc = "Move to next window" },
   {
     "<M-S-s>",
     function()
