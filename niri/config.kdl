@@ -622,6 +622,8 @@ binds {
   // Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "kitty -e nvim"; }
   Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "emacs"; }
   Mod+E hotkey-overlay-title="Edit Selection in Neovim" { spawn "edit-anywhere"; }
+  // Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "emacs"; }
+  Mod+Shift+Return hotkey-overlay-title="GUI Editor"   { spawn-sh "emacsclient -c -n -a \"\""; }
 
   // Mod+C repeat=false { spawn-sh "wtype -P XF86Cut"; }
   // Mod+X repeat=false { spawn-sh "wtype -P XF86Copy "; }

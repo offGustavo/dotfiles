@@ -131,7 +131,7 @@ local overview = require("overview")
 terminal = "kitty"
 editor = "nvim"
 -- editor_cmd = table.concat({ terminal, " -e ", editor })
-editor_cmd = "emacs"
+editor_cmd = [[emacsclient -c -n -a ""]]
 
 modkey = "Mod4"
 
