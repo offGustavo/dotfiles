@@ -156,14 +156,14 @@ return {
     { "<leader>sd", "<cmd>FzfLua diagnostics_workspace<cr>", desc = "Diagnostics" },
     { "<leader>sD", "<cmd>FzfLua diagnostics_document<cr>", desc = "Buffer Diagnostics" },
     {
-      "<leader>sg",
+      "<leader>ss",
       function()
         require("fzf-lua").live_grep()
       end,
       desc = "Grep (Root Dir)",
     },
     {
-      "<leader>sG",
+      "<leader>sS",
       function()
         require("fzf-lua").live_grep({ cwd = vim.fn.expand("%:h") })
       end,
@@ -223,14 +223,14 @@ return {
       desc = "Colorscheme with Preview",
     },
     {
-      "<leader>ss",
+      "<leader>cs",
       function()
         require("fzf-lua").lsp_document_symbols()
       end,
       desc = "Goto Symbol",
     },
     {
-      "<leader>sS",
+      "<leader>cS",
       function()
         require("fzf-lua").lsp_live_workspace_symbols()
       end,
