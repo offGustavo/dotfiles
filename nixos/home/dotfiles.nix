@@ -27,10 +27,10 @@ in
       "git"
       "gtk-3.0"
       "gtk-4.0"
-      "i3"
       "kitty"
       "niri"
       "nvim"
+      "emacs"
       "quickshell"
       "rofi"
       "waybar"
@@ -45,7 +45,6 @@ in
   # ~/<name>
   home.file =
     linkAll [
-      ".emacs.d"
       ".gtkrc-2.0"
       ".rgrc"
       ".tmux.conf"

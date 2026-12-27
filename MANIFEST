@@ -22,7 +22,6 @@ yazi|.config
 .tmux.conf
 .XCompose
 .vimrc
-.emacs.d
 visrc.lua|.config/vis
 awesome|.config
 .gtkrc-2.0
