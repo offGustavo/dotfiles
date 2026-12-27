@@ -85,7 +85,7 @@ end, {
 })
 
 -- Clean Highlight
-vim.keymap.set("n", "<Esc>", vim.cmd.nohl, { desc = "Clear search highlight" })
+vim.keymap.set("n", "<C-[>", vim.cmd.nohl, { desc = "Clear search highlight" })
 
 -- NOTE: Use `.` to repeat last action
 -- { "<", "<gv", silent = true, mode = "x", desc = "Better Indent" },
@@ -185,26 +185,26 @@ map {
     desc = "Duplicate line",
   },
   {
-    "<C-j>",
+    "<C-S-j>",
     ":m +1<CR>==",
     silent = true,
     desc = "Move line down",
   },
   {
-    "<C-k>",
+    "<C-S-k>",
     ":m -2<CR>==",
     silent = true,
     desc = "Move line up",
   },
   {
-    "<C-j>",
+    "<C-S-j>",
     ":m '>+1<CR>gv=gv",
     mode = "x",
     silent = true,
     desc = "Move down",
   },
   {
-    "<C-k>",
+    "<C-S-k>",
     ":m '<-2<CR>gv=gv",
     mode = "x",
     silent = true,

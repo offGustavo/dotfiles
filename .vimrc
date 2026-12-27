@@ -8,8 +8,8 @@ let &t_te = &t_te . "\033]1337;SetUserVar=in_editor\007"
 " }}}
 
 " {{{ Variables
-let g:mapleader = "\<Space>" 
-let g:maplocalleader = "\<C-c>" 
+let g:mapleader = "\<Space>"
+let g:maplocalleader = "\<C-c>"
 
 let g:font_name = 'JetBrainsMono NFM'
 let g:font_size = 12
@@ -160,6 +160,7 @@ set findfunc=FindFiles
 if executable('rg')
   set grepprg=rg\ --vimgrep\ --hidden
 endif
+set list
 
 " }}}
 
@@ -235,7 +236,7 @@ set rtp+=/home/gustavo/Projects/tatr.vim/
 " }}}
 
 " {{{ Keymaps
-nmap <silent> <Esc> <Cmd>nohl<Cr>
+nmap <C-[> <Cmd>nohl<Cr>
 
 " Pickers
 nmap <leader><space> :find<space>
@@ -283,7 +284,7 @@ nmap <leader>uw :set wrap!<CR>
 nmap <leader>ul :set cursorline!<CR>
 
 " Duplicate Line
-nmap <silent> <C-,> mz:t.<CR>`zj 
+nmap <silent> <C-,> mz:t.<CR>`zj
 
 " Neovim Default's
 nmap Y y$
@@ -293,6 +294,12 @@ nmap [b :bprevious<CR>
 nmap ]b :bnext<CR>
 nmap <silent> [<Space> O<Esc>Vr<Space>j
 nmap <silent> ]<Space> o<Esc>Vr<Space>k
+
+" Move Text
+nmap <C-S-k> :m -2<CR>==
+nmap <C-S-j> :m +1<CR>==
+xmap <C-S-j> :m '>+1<CR>gv=gv
+xmap <C-S-k> :m '<-2<CR>gv=gv
 
 " Plugins Mappings
 
@@ -309,11 +316,11 @@ nmap <M-G> :Git<Cr>
 let g:VM_default_mappings = 0   " disable the default \\ and <C-n> maps
 let g:VM_mouse_mappings = 1
 let g:VM_maps = {}
-let g:VM_maps['Exit']               = '<C-[>'     " Clear MultiCursor (also works with <Esc>)
+let g:VM_maps['Exit']               = '<Esc>'     " Clear MultiCursor (also works with <Esc>)
 let g:VM_maps['Add Cursor At Pos']  = 'Q'     " Add/Remove cursors
 " let g:VM_maps['Select All']         = '<C-S-D>'   " Expand search (all occurrences)
-let g:VM_maps['Add Cursor Down']    = '<C-S-J>'   " add below
-let g:VM_maps['Add Cursor Up']      = '<C-S-K>'   " add above
+let g:VM_maps['Add Cursor Down']    = '<C-J>'   " add below
+let g:VM_maps['Add Cursor Up']      = '<C-K>'   " add above
 let g:VM_maps['Find Under']         = '<C-n>'     " start on word / add next match
 let g:VM_maps['Find Subword Under'] = '<C-n>'     " same, for visual selections
 let g:VM_maps['Find Next']          = '<C-n>'     " add next match (inside VM mode)

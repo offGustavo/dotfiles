@@ -310,17 +310,16 @@
 ;;; ------------------------------------------------------------
 ;;; Editing helpers
 ;;; ------------------------------------------------------------
-;; C-j / C-k move the line (or selection), like mini.move / `:m +1`
+;; C-S-j / C-S-k move the line (or selection), like mini.move / `:m +1`
 (use-package move-text
   :general
   (:states '(normal visual)
-           "C-j" #'move-text-down
-           "C-k" #'move-text-up))
+           "C-S-j" #'move-text-down
+           "C-S-k" #'move-text-up))
 
-;; M-d / C-, duplicate the line, like `:t.`
+;; C-, duplicate the line, like `:t.`
 (general-define-key
  :states '(normal insert)
- "M-d" #'duplicate-dwim
  "C-," #'duplicate-dwim)
 
 
@@ -409,8 +408,8 @@
   (general-define-key
    :states 'normal
    :keymaps 'evil-mc-key-map
-   "C-S-j" #'evil-mc-make-cursor-move-next-line   ; add below
-   "C-S-k" #'evil-mc-make-cursor-move-prev-line)) ; add above
+   "C-j" #'evil-mc-make-cursor-move-next-line   ; add below
+   "C-k" #'evil-mc-make-cursor-move-prev-line)) ; add above
 
 (defun my/escape ()
   "Clear evil-mc cursors if there are any, otherwise the search highlight."
