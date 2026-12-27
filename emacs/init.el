@@ -26,7 +26,7 @@
 
 ;; First run: fetch archive indexes so :ensure can find packages.
 (unless package-archive-contents
-   (package-refresh-contents))
+  (package-refresh-contents))
 
 ;; use-package is built in since Emacs 29. Install everything declared
 ;; with it automatically (built-ins like org are unaffected).
@@ -38,7 +38,7 @@
 ;;; ------------------------------------------------------------
 ;; Must load before any `general-define-key' call or `:general' keyword.
 (use-package general
-   :demand t)
+  :demand t)
 
 
 ;;; ------------------------------------------------------------
@@ -101,6 +101,7 @@
 ;;                   org-special-keyword
 ;;                   org-document-info-keyword))
 ;;     (set-face-attribute face nil :inherit 'fixed-pitch)))
+
 ;;; ------------------------------------------------------------
 ;;; Editing defaults (Vim-ish)
 ;;; ------------------------------------------------------------
@@ -203,7 +204,7 @@
 ;;; ------------------------------------------------------------
 ;; The Evil leader bindings below (SPC g ...) depend on this.
 (use-package magit
-   :commands (magit-status magit-dispatch magit-file-dispatch)
+  :commands (magit-status magit-dispatch magit-file-dispatch)
   :general
   ("M-G" #'magit-status)
   :custom
@@ -213,12 +214,12 @@
 ;;; Evil (Vim emulation)
 ;;; ------------------------------------------------------------
 (use-package evil
-   :init
+  :init
   ;; These MUST be set before Evil loads
   (setq evil-want-integration t
         evil-want-keybinding nil          ; evil-collection handles other modes
         evil-want-C-u-scroll t            ; C-u scrolls up like Vim
-        evil-want-C-i-jump nil            ; keep TAB working in terminal/Org
+        ;; evil-want-C-i-jump nil         ; keep TAB working in terminal/Org
         evil-want-Y-yank-to-eol t         ; Y = y$
         evil-want-fine-undo t
         evil-undo-system 'undo-redo       ; u / C-r
@@ -232,7 +233,7 @@
         evil-normal-state-cursor 'box
         evil-insert-state-cursor 'bar
         evil-replace-state-cursor 'hbar
-        evil-visual-state-cursor 'hbar
+        evil-visual-state-cursor 'box
         evil-operator-state-cursor 'hbar)
   :config
   (evil-mode 1)
@@ -258,24 +259,24 @@
 
 ;; Evil keybindings for Magit, Dired, help buffers, Vertico, etc.
 (use-package evil-collection
-   :after evil
+  :after evil
   :config
   (evil-collection-init))
 
 ;; ys / cs / ds for surrounding pairs
 (use-package evil-surround
-   :after evil
+  :after evil
   :config
   (global-evil-surround-mode 1))
 
 ;; gc / gcc to comment
 (use-package evil-commentary
-   :after evil
+  :after evil
   :config
   (evil-commentary-mode 1))
 
 (use-package vertico
-   :init
+  :init
   (vertico-mode 1)
   :general
   (:keymaps 'vertico-map
@@ -283,12 +284,12 @@
             "C-p" #'vertico-previous))
 
 (use-package orderless
-   :custom
+  :custom
   (completion-styles '(orderless basic))
   (completion-category-overrides '((file (styles basic partial-completion)))))
 
 (use-package marginalia
-   :init
+  :init
   (marginalia-mode 1))
 
 ;;; ------------------------------------------------------------
@@ -313,8 +314,8 @@
 (use-package move-text
   :general
   (:states '(normal visual)
-   "C-j" #'move-text-down
-   "C-k" #'move-text-up))
+           "C-j" #'move-text-down
+           "C-k" #'move-text-up))
 
 ;; M-d / C-, duplicate the line, like `:t.`
 (general-define-key
@@ -340,12 +341,12 @@
 (use-package multiple-cursors
   :general
   (:states 'emacs
-   "C-;"     #'mc/edit-lines
-   "C->"     #'mc/mark-next-like-this
-   "C-<"     #'mc/mark-previous-like-this
-   "C-S-d" #'mc/mark-all-like-this
-   "C-\""     #'mc/skip-to-next-like-this
-   "C-:"     #'mc/skip-to-previous-like-this))
+           "C-;"     #'mc/edit-lines
+           "C->"     #'mc/mark-next-like-this
+           "C-<"     #'mc/mark-previous-like-this
+           "C-S-d" #'mc/mark-all-like-this
+           "C-\""     #'mc/skip-to-next-like-this
+           "C-:"     #'mc/skip-to-previous-like-this))
 
 ;; Vim mode. Like the nvim module, a cursor added with M-q stays put
 ;; (cursors are frozen) so you can walk to the next spot; C-m toggles the
@@ -433,13 +434,13 @@
 ;;; ------------------------------------------------------------
 ;; Org is built in; no need to pin/pull it from ELPA.
 (use-package org
-   :ensure nil
+  :ensure nil
   :config
   (setq org-directory "~/Notes"
         org-agenda-files '("~/Notes")))
 
 (use-package evil-org
-   :after org
+  :after org
 
   :hook (org-mode . evil-org-mode)
   :config
@@ -514,7 +515,7 @@
 ;; Remaps foo-mode -> foo-ts-mode and offers to download missing grammars
 ;; (needs a C compiler, e.g. gcc/cc, on PATH).
 (use-package treesit-auto
-   :custom
+  :custom
   (treesit-auto-install 'prompt)   ; or t to install without asking
   :config
   (treesit-auto-add-to-auto-mode-alist 'all)
@@ -525,30 +526,30 @@
 ;;; ------------------------------------------------------------
 ;; Tree-sitter-aware folding in *-ts-modes
 (use-package treesit-fold
-   :vc (:url "https://github.com/emacs-tree-sitter/treesit-fold"))
+  :vc (:url "https://github.com/emacs-tree-sitter/treesit-fold"))
 
 ;; In tree-sitter buffers use treesit-fold; elsewhere fall back to
 ;; hideshow (Evil's za/zo/zc/zR/zM already work with hs-minor-mode).
 (defun my/setup-folding ()
-   (if (and (fboundp 'treesit-parser-list) (treesit-parser-list))
-       (progn
-         (treesit-fold-mode 1)
-         (general-define-key
-          :states 'normal
-          :keymaps 'local
-          "za" #'treesit-fold-toggle
-          "zo" #'treesit-fold-open
-          "zc" #'treesit-fold-close
-          "zR" #'treesit-fold-open-all
-          "zM" #'treesit-fold-close-all))
-     (hs-minor-mode 1)))
+  (if (and (fboundp 'treesit-parser-list) (treesit-parser-list))
+      (progn
+        (treesit-fold-mode 1)
+        (general-define-key
+         :states 'normal
+         :keymaps 'local
+         "za" #'treesit-fold-toggle
+         "zo" #'treesit-fold-open
+         "zc" #'treesit-fold-close
+         "zR" #'treesit-fold-open-all
+         "zM" #'treesit-fold-close-all))
+    (hs-minor-mode 1)))
 (add-hook 'prog-mode-hook #'my/setup-folding)
 
 ;;; ------------------------------------------------------------
 ;;; Ghostel
 ;;; ------------------------------------------------------------
 (use-package ghostel
-   :ensure t
+  :ensure t
   :general
   ("M-m" nil
    "M-m M-n" #'ghostel-new
@@ -572,30 +573,27 @@
   :global-prefix "M-SPC")
 
 (my/leader
-   "SPC" '(execute-extended-command :which-key "M-x")
   ":"   '(execute-extended-command :which-key "M-x")
-  "x"   '(Control-X-prefix :which-key "C-x")
+  ;; "x"   '(Control-X-prefix :which-key "C-x")
 
   "/"   '(consult-ripgrep :which-key "grep")
 
   ;; files
-  "."  '(find-file :which-key "find file")
-  "f"  '(:ignore t :which-key "file")
-  "ff" '(my/find-files :which-key "find files")
-  "fg" '(project-find-file :which-key "git/project files")
-  "fr" '(consult-recent-file :which-key "recent files")
-  "fo" '(consult-recent-file :which-key "old files")
-  "fd" '(dired-jump :which-key "dired here")
-  "fn" '(evil-buffer-new :which-key "new buffer")
-  "fs" '(save-buffer :which-key "save")
-  "fc" `(,(lambda () (interactive)
-            (consult-fd user-emacs-directory))
-         :which-key "config files")
-  "fC" `(,(lambda () (interactive) (find-file user-init-file))
-         :which-key "edit init.el")
+  "SPC" '(my/find-files :which-key "live find files")
+  "."   '(find-file :which-key "find file")
+  "f"   '(:ignore t :which-key "file")
+  "ff"  '(my/find-files :which-key "find files")
+  "fg"  '(project-find-file :which-key "git/project files")
+  "fr"  '(consult-recent-file :which-key "recent files")
+  "fo"  '(consult-recent-file :which-key "old files")
+  "fd"  '(dired-jump :which-key "dired here")
+  "fn"  '(evil-buffer-new :which-key "new buffer")
+  "fs"  '(save-buffer :which-key "save")
+  "fc"  `(,(lambda () (interactive) (consult-fd user-emacs-directory)) :which-key "config files")
+  "fC"  `(,(lambda () (interactive) (find-file user-init-file)) :which-key "edit init.el")
 
   ;; buffers
-  "," '(consult-buffer :which-key "buffer switch")
+  ","  '(consult-buffer :which-key "buffer switch")
   "b"  '(:ignore t :which-key "buffer")
   "bb" '(consult-buffer :which-key "switch")
   "ba" '(mode-line-other-buffer :which-key "alternate")
@@ -611,17 +609,17 @@
   "sw" `(,(lambda () (interactive)
             (consult-ripgrep nil (thing-at-point 'symbol)))
          :which-key "grep word")
-  "ss" '(consult-imenu :which-key "symbols")
-  "sS" '(consult-imenu-multi :which-key "symbols (all buffers)")
-  "sm" '(consult-mark :which-key "marks")
-  "sj" '(consult-global-mark :which-key "jumps")
+  "ss"  '(consult-imenu :which-key "symbols")
+  "sS"  '(consult-imenu-multi :which-key "symbols (all buffers)")
+  "sm"  '(consult-mark :which-key "marks")
+  "sj"  '(consult-global-mark :which-key "jumps")
   "s\"" '(consult-yank-pop :which-key "registers")
-  "sc" '(consult-complex-command :which-key "command history")
-  "sd" '(consult-flymake :which-key "diagnostics")
-  "sh" '(consult-info :which-key "help/info")
-  "sk" '(describe-bindings :which-key "keymaps")
-  "sM" '(consult-man :which-key "man pages")
-  "sq" '(consult-compile-error :which-key "compile errors")
+  "sc"  '(consult-complex-command :which-key "command history")
+  "sd"  '(consult-flymake :which-key "diagnostics")
+  "sh"  '(consult-info :which-key "help/info")
+  "sk"  '(describe-bindings :which-key "keymaps")
+  "sM"  '(consult-man :which-key "man pages")
+  "sq"  '(consult-compile-error :which-key "compile errors")
 
   ;; replace (<leader>r...)
   "r"  '(:ignore t :which-key "replace")
@@ -699,6 +697,23 @@
   "o"  '(:ignore t :which-key "org")
   "oa" '(org-agenda :which-key "agenda")
   "oc" '(org-capture :which-key "capture")
+  ;; Notes
+  "n"  '(:ignore t :which-key "notes")
+  "nd" `(,(lambda ()
+            "Find Today Daily Note"
+            (interactive)
+            (find-file (format "~/Notes/DailyNotes/%s.org" (format-time-string "%Y-%m-%d"))))
+         :which-key "today notes")
+
+  "ng"  '(:ignore t :which-key "git")
+  "ngc" `(,(lambda()
+             "Commit all changes in ~/Notes"
+             (interactive)
+             (shell-command
+              (format "git -C ~/Notes commit -m \'%s\' --all"
+                      (format-time-string "%Y-%m-%d %H:%M:%S"))))
+          :which-key "commit all changes")
+  ;; TODO: add git push/pull
 
   ;; help
   "h"  '(:ignore t :which-key "help")
