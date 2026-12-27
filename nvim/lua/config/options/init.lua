@@ -1,69 +1,69 @@
 local setg = require("functions.set").set_global
-local setl = require("functions.set").set_local
+local setl = vim.opt_local
 local set = vim.opt_global
 local create_autocmd = vim.api.nvim_create_autocmd
 
 -- {{{ Options
 -- set.mouse = ""
 setg {
-termguicolors = true,
+  termguicolors = true,
 
-number = true,
-relativenumber = true,
+  number = true,
+  relativenumber = true,
 
--- Show cursor line per screen line
-cursorlineopt = "screenline,number",
-cursorline = false,
--- Keeps default block for normal/command, vertical bar for insert, and sets 20% underline for visual
+  -- Show cursor line per screen line
+  cursorlineopt = "screenline,number",
+  cursorline = false,
 
-guicursor = "n-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,v:hor20",
+  -- -- Keeps default block for normal/command, vertical bar for insert, and sets 20% underline for visual
+  -- guicursor = "n-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,v:hor20",
 
-breakindent = true,
-breakindentopt = "list:-1",
-linebreak = true,
-wrap = false,
-showbreak = "↪",
+  breakindent = true,
+  breakindentopt = "list:-1",
+  linebreak = true,
+  wrap = false,
+  showbreak = "↪",
 
-undofile = true,
-swapfile = false,
+  undofile = true,
+  swapfile = false,
 
-updatetime = 100,
-timeoutlen = 400,
+  updatetime = 100,
+  timeoutlen = 400,
 
-splitright = true,
-splitbelow = true,
+  splitright = true,
+  splitbelow = true,
 
-inccommand = "split",
+  inccommand = "split",
 
-confirm = true,
+  confirm = true,
 
--- A TAB character looks like 4 spaces
-tabstop = 2,
--- Pressing the TAB key will insert spaces instead of a TAB character
-expandtab = true,
--- Number of spaces inserted instead of a TAB character
-softtabstop = 2,
--- Number of spaces inserted when indenting
-shiftwidth = 2,
+  -- A TAB character looks like 4 spaces
+  tabstop = 2,
+  -- Pressing the TAB key will insert spaces instead of a TAB character
+  expandtab = true,
+  -- Number of spaces inserted instead of a TAB character
+  softtabstop = 2,
+  -- Number of spaces inserted when indenting
+  shiftwidth = 2,
 
-list = false,
-listchars = {
-  space = "·",
-  tab = "› ",
-},
+  list = false,
+  listchars = {
+    space = "·",
+    tab = "› ",
+  },
 
--- Mini Max
+  -- Mini Max
 
--- -,_ work like separate words
-iskeyword = "@,48-57,192-255",
--- Disable some built-in completion messages
--- shortmess = "ICFOSWaco",
-shortmess = "IF",
+  -- -,_ work like separate words
+  iskeyword = "@,48-57,192-255",
+  -- Disable some built-in completion messages
+  -- shortmess = "ICFOSWaco",
+  shortmess = "IF",
 
--- Allow going past end of line in blockwise mode
-virtualedit = "block",
-keymodel = "startsel,stopsel",
-conceallevel = 0,
+  -- Allow going past end of line in blockwise mode
+  virtualedit = "block",
+  keymodel = "startsel,stopsel",
+  conceallevel = 0,
 }
 
 vim.cmd([[
