@@ -19,16 +19,16 @@ in
       shell = pkgs.fish;
     };
 
-    peixe = {
-      isNormalUser = true;
-      description = "Peixe";
-      extraGroups = defaultGroups;
-    };
-
-    pexe = {
-      isNormalUser = true;
-      description = "Pexe";
-      extraGroups = defaultGroups;
-    };
+    # peixe = {
+    #   isNormalUser = true;
+    #   description = "Peixe";
+    #   extraGroups = defaultGroups;
+    # };
+    #
+    # pexe = {
+    #   isNormalUser = true;
+    #   description = "Pexe";
+    #   extraGroups = defaultGroups;
+    # };
   };
 }
