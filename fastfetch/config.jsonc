@@ -19,7 +19,7 @@
     },
     { "type": "separator", "keyColor": "blue" },
     { "type": "os", "keyColor": "blue" },
-    { "type": "host", "keyColor": "blue" },
+    // { "type": "host", "keyColor": "blue" },
     { "type": "kernel", "keyColor": "blue" },
     { "type": "uptime", "keyColor": "blue" },
     { "type": "packages", "keyColor": "blue" },
@@ -33,6 +33,8 @@
     { "type": "memory", "keyColor": "blue" },
     { "type": "swap", "keyColor": "blue" },
     { "type": "disk", "keyColor": "blue" },
-    { "type": "battery", "keyColor": "blue" }
+    { "type": "battery", "keyColor": "blue" },
+    { "type": "separator", "keyColor": "blue" },
+    { "type": "colors", "keyColor": "blue" }
   ]
 }
