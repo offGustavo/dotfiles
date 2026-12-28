@@ -1,4 +1,4 @@
-# Shared system modules. Host-specific settings live in ../../hosts/<host>.
+# Shared system modules. Host-specific settings live in ../hosts/<host>.
 { inputs, ... }:
 {
   imports = [

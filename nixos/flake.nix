@@ -26,13 +26,13 @@
 
     nixos-eac.url = "github:jaxxen-dev/nixos-eac";
 
-    # Keyboard-driven GUI navigation (see modules/nixos/desktop/hints.nix)
+    # Keyboard-driven GUI navigation (see modules/desktop/hints.nix)
     hints = {
       url = "github:AlfredoSequeida/hints/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Status bar for Mango (see modules/nixos/desktop/mango.nix)
+    # Status bar for Mango (see modules/desktop/mango.nix)
     mangobar = {
       url = "github:mangowm/mangobar";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -50,7 +50,7 @@
           specialArgs = { inherit inputs user hostname; };
           modules = [
             ./hosts/${hostname}
-            ./modules/nixos
+            ./modules
           ];
         };
     in

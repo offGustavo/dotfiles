@@ -9,6 +9,6 @@
     # symlinks) are renamed to <file>.hm-backup instead of failing the switch.
     backupFileExtension = "hm-backup";
     extraSpecialArgs = { inherit inputs user; };
-    users.${user} = ../../home;
+    users.${user} = ../home;
   };
 }
