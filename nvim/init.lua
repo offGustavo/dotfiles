@@ -26,8 +26,8 @@ let g:maplocalleader = "\<C-c>"
 -- {{{ Config
 -- WARN: When the SCROLL_MODE env var is set the config stop here
 if os.getenv("SCROLL_MODE") then
-  require("config.kitty")
-  require("kitty-remote")
+  require "config.kitty" 
+  require "kitty-remote" 
   return
 end
 
