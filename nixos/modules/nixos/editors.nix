@@ -4,10 +4,10 @@
   # Editors
   environment.systemPackages = with pkgs; [
     emacs
-    neovide
+    # neovide
     # helix
-    # vim
     # vim-full
+    # vim
     # vis
 
     tmux
@@ -19,7 +19,7 @@
       package = inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default;
       defaultEditor = true;
       viAlias = true;
-      vimAlias = false;
+      vimAlias = true;
     };
 
     # vim = {
