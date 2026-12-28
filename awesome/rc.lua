@@ -124,6 +124,11 @@ end
 
 -- {{{ Variable definitions
 set_theme()
+
+-- HACK: Using KDE the theme cannot be set
+local dir = gears.filesystem.get_configuration_dir() .. "themes/"
+beautiful.init(dir .. "tokyonight/theme.lua")
+
 local scroll = require("scroll") -- after set_theme: it reads the theme's layout icons
 local group = require("group")
 local overview = require("overview")

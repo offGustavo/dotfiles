@@ -38,8 +38,3 @@ if command -v swaybg &>/dev/null; then
     # swaybg -i ~/Downloads/pine-watt-2Hzmz15wGik-unsplash.jpg
   # swaybg -i /home/gustavo/Pictures/Wallpapers/The-Path-of-Giants.png
 fi
-
-PID_dms=$(pgrep dms)
-if [[ -n "$PID_dms" ]]; then
-  dms ipc theme toggle
-fi
