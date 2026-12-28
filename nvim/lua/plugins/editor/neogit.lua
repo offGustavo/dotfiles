@@ -3,11 +3,15 @@ return {
   enabled = true,
   lazy = true,
   -- event = "VeryLazy",
-  cmd = "Neogit",
   dependencies = {
     "https://github.com/nvim-lua/plenary.nvim", -- required
     "https://github.com/esmuellert/codediff.nvim", -- optional
     "https://github.com/m00qek/baleia.nvim", -- optional
+  },
+  cmd = "Neogit",
+  keys = {
+    { "<M-G>", ":Neogit kind=replace<Cr>", silent = true, desc = "Neogit" },
+    { "<leader>gg", ":Neogit kind=replace<Cr>", silent = true, desc = "Neogit" },
   },
   opts = {
     -- Hides the hints at the top of the status buffer
@@ -282,14 +286,6 @@ return {
         folded = true,
         hidden = false,
       },
-    },
-  },
-  keys = {
-    {
-      "<M-G>",
-      ":Neogit<Cr>",
-      silent = true,
-      desc = "Neogit",
     },
   },
 }

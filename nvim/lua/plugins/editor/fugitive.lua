@@ -2,12 +2,13 @@ return {
   "https://github.com/tpope/vim-fugitive",
   enabled = true,
   lazy = true,
-  cmd = { "G", "Git" },
+  cmd = "Git",
   init = function()
     vim.g.fugitive_legacy_commands = true
   end,
   keys = {
     { "<M-G>", ":Git<Cr>" },
+    { "<leader>gg", ":Git<Cr>" },
     -- { "<leader>gl", ":Git log<Cr>" },
     -- { "<space>ga", ":Git add %:p<CR><CR>" },
     -- { "<space>gc", ":Gcommit -v -q<CR>" },
