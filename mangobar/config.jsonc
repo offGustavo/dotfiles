@@ -1,0 +1,122 @@
+// mangobar config (JSONC): https://mangowm.github.io/docs/bar
+// A port of ../waybar for Mango. Notifications come from swaync.
+{
+    "layer": "top",
+    "height": 28,
+    "sys-interval": 2,
+
+    "modules-left": [
+        "custom/logo",
+        "clock",
+        "cpu",
+        "memory",
+        "temperature",
+        "custom/weather",
+        "workspaces",
+        "layout",
+        "window"
+    ],
+    "modules-center": [],
+    "modules-right": [
+        "tray",
+        "keyboardlayout",
+        "backlight",
+        "pulseaudio",
+        "network",
+        "battery",
+        "custom/notification"
+    ],
+
+    // ── Left ──────────────────────────────────────────────
+    "custom/logo": {
+        "format": "  ",
+        "on-click": "fuzzel -a top-left -w 20 -l 10"
+    },
+    "clock": {
+        "format": "{:%H:%M  %a %d, %b}"
+    },
+    "cpu": {
+        "format": " {load}%",
+        "on-click": "kitty -e btop"
+    },
+    "memory": {
+        "format": "󰍛 {}%",
+        "interval": 5,
+        "on-click": "kitty -e btop"
+    },
+    "temperature": {
+        "critical-threshold": 80,
+        "format": " {temperatureC}°C",
+        "interval": 5,
+        "on-click": "kitty -e btop"
+    },
+    "custom/weather": {
+        "exec": "curl -s 'https://wttr.in/Guaratingueta?format=1' | sed 's/ //g'",
+        "interval": 3600,
+        "format": "{}",
+        "on-click": "xdg-open https://wttr.in/Guaratingueta"
+    },
+    "workspaces": {
+        "hide-empty": true,
+        "on-click": "activate",
+        "on-click-right": "toggle",
+        "on-scroll-up": "mmsg dispatch viewtoleft_have_client",
+        "on-scroll-down": "mmsg dispatch viewtoright_have_client"
+    },
+    "layout": {
+        "format": "{}"
+    },
+    "window": {
+        "format": "{}",
+        "max-length": 400
+    },
+
+    // ── Right ─────────────────────────────────────────────
+    "tray": {
+        "icon-size": 16,
+        "spacing": 8
+    },
+    "keyboardlayout": {
+        "format": " {short}"
+    },
+    "backlight": {
+        "format": "{icon} {percent}%",
+        "icons": ["󰃞", "󰃟", "󰃠"],
+        "scroll-step": 5,
+        "on-click": "~/.local/bin/toggle-dark-mode.sh"
+    },
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": " Muted",
+        "icons": ["", "", ""],
+        "scroll-step": 5,
+        "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+        "on-click-right": "~/.config/fuzzel/scripts/sound.sh --waybar",
+        "on-click-middle": "flatpak run com.saivert.pwvucontrol"
+    },
+    "network": {
+        "format": "{icon}",
+        "format-wifi": " {ssid}",
+        "format-disconnected": "{icon}",
+        "icon-ethernet": "󰈀",
+        "icon-disconnected": "󱐅",
+        "format-alt": "↓{down} ↑{up}",
+        "interval": 5,
+        "on-click-right": "~/.config/fuzzel/scripts/network.lua --waybar"
+    },
+    "battery": {
+        "format": "{percent}% {icon}",
+        "icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂁", "󰁹"],
+        "icon-charging": "󰂄",
+        "icon-full": "󰁹",
+        "on-click": "~/.config/fuzzel/scripts/power.sh --waybar"
+    },
+    "custom/notification": {
+        // unread notification count from swaync, polled
+        "exec": "n=$(swaync-client -c 2>/dev/null || echo 0); [ \"$n\" -gt 0 ] && echo '󱅫' || echo '󰂜'",
+        "interval": 5,
+        "format": "{}",
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw"
+    }
+}

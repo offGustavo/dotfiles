@@ -1,0 +1,75 @@
+/* mangobar style: supports a CSS subset, see
+   https://mangowm.github.io/docs/bar/styling
+   Colors: Nord, as in ../waybar/colors.css */
+@define-color bg #2e3440;
+@define-color bg-highlight #3b4252;
+@define-color blue #88c0d0;
+@define-color fg #d8dee9;
+@define-color fg-dark #a3acbd;
+@define-color green #a3be8c;
+@define-color orange #d08770;
+@define-color red #bf616a;
+
+* {
+    font-family: "JetBrainsMono Nerd Font Propo";
+    font-size: 12px;
+    color: @fg;
+    background: none;
+    padding: 0px 8px;
+    margin: 0px;
+    border-radius: 0;
+}
+
+#bar {
+    background: @bg;
+}
+
+#tags {
+    padding: 0px 8px;
+    color: @fg-dark;
+}
+#tags.active {
+    background: @bg-highlight;
+    color: @blue;
+}
+#tags.occupied {
+    color: @fg;
+}
+#tags.urgent {
+    background: @red;
+    color: @bg;
+}
+#tags:hover {
+    background: @bg-highlight;
+}
+
+#overview {
+    color: @blue;
+}
+#layout {
+    color: @fg-dark;
+}
+
+#temperature.critical,
+#temperature.warning {
+    color: @red;
+}
+#network.disconnected {
+    color: @red;
+}
+#custom-logo {
+    color: @blue;
+}
+
+menu {
+    background-color: @bg-highlight;
+    border-color: @fg-dark;
+    border-radius: 6px;
+}
+menuitem {
+    color: @fg;
+}
+menuitem:hover {
+    color: @bg;
+    background-color: @blue;
+}
