@@ -7,7 +7,6 @@
 (add-hook 'emacs-startup-hook
           (lambda () (setq gc-cons-threshold (* 2 1000 1000))))
 
-
 ;; Add To path
 (add-to-list 'load-path (expand-file-name "fih" user-emacs-directory))
 (add-to-list 'custom-theme-load-path (expand-file-name "themes" user-emacs-directory))
@@ -252,6 +251,7 @@
    ;; <escape> (= C-[) clears evil-mc cursors first, then the search
    ;; highlight, like the nvim `<C-[>' MultiCursor.clear mapping.
    "<escape>" #'my/escape)
+
   ;; C-/ toggles comments, like `gcc`
   (general-define-key
    :states '(normal visual insert)
@@ -420,13 +420,18 @@
 
 ;; GUI only: tell C-m apart from RET so it can be bound on its own. When
 ;; nothing binds <C-m>, it falls back to RET.
-(defun my/distinguish-C-m (&optional frame)
+;; Also make C-[ act as the <escape> key. GUI Emacs reads C-[ as a raw ESC,
+;; which is the meta prefix, so it would wait for another key instead of
+;; running `my/escape'. Where nothing binds <escape>, it falls back to ESC.
+;; (In a terminal, evil-esc-mode already turns a lone ESC into <escape>.)
+(defun my/distinguish-keys (&optional frame)
   (with-selected-frame (or frame (selected-frame))
     (when (display-graphic-p)
       (define-key input-decode-map [?\C-m] [C-m])
-      (define-key local-function-key-map [C-m] (kbd "RET")))))
-(add-hook 'after-make-frame-functions #'my/distinguish-C-m)
-(my/distinguish-C-m)
+      (define-key local-function-key-map [C-m] (kbd "RET"))
+      (define-key input-decode-map [?\C-\[] [escape]))))
+(add-hook 'after-make-frame-functions #'my/distinguish-keys)
+(my/distinguish-keys)
 
 ;;; ------------------------------------------------------------
 ;;; Org
