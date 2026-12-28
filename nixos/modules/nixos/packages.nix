@@ -2,9 +2,12 @@
 { pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
-    # Terminal & shell tools
+    # Terminal
     kitty
+    # ghostty
     wezterm
+
+    # Shell Tools
     fastfetch
     pokeget-rs
     ripgrep
@@ -20,6 +23,8 @@
     wget
     zip
     unzip
+    gzip
+    p7zip
 
     # System
     sbctl # Secure Boot keys
