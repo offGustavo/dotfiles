@@ -26,8 +26,8 @@ let g:maplocalleader = "\<C-c>"
 -- {{{ Config
 -- WARN: When the SCROLL_MODE env var is set the config stop here
 if os.getenv("SCROLL_MODE") then
-  require "config.kitty" 
-  require "kitty-remote" 
+  require "config.kitty"
+  require "kitty-remote"
   return
 end
 
@@ -65,7 +65,7 @@ end)
 require "offGustavo.dashboard".setup()
 vim.api.nvim_create_autocmd("BufEnter", {
   callback = function()
-    -- require "offGustavo.ui.comment-todo"
+    require "offGustavo.ui.comment-todo"
     -- FIXME: You dont need to go here...0
     require "offGustavo.ui.highlight_operation"
   end,
@@ -130,7 +130,7 @@ require "config.lazy".add({
   -- { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
-  { import = "plugins.themes.shibuya" },
+  -- { import = "plugins.themes.shibuya" },
 
   -- File Explorer
   -- { import = "plugins.editor.explorer.canola" },
@@ -155,7 +155,7 @@ require "config.lazy".add({
   { import = "plugins.mini.git" },
   { import = "plugins.mini.diff" },
 
-  -- Quickfix / Compile  
+  -- Quickfix / Compile
   -- { import = "plugins.editor.quilt" },
   -- { import = "plugins.util.compile-mode" },
   -- { import = "plugins.editor.quicker" },

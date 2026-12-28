@@ -17,6 +17,7 @@
 local M = {}
 
 local api, fn = vim.api, vim.fn
+local capitalize = require("offGustavo.capitalize")
 
 local WORD = "[%w\128-\255]" -- letters, digits, any multibyte character
 local NONWORD = "[^%w\128-\255]"
@@ -344,18 +345,23 @@ local function case_word(transform)
   end
   set_text(sr, sc, er, ec, transform(get_text(sr, sc, er, ec)))
   set_point(er, ec)
+  return er, ec
 end
 
 function M.upcase_word() case_word(fn.toupper) end
 function M.downcase_word() case_word(fn.tolower) end
 function M.capitalize_word()
-  case_word(function(s)
-    local pre, first, rest = s:match("^(" .. NONWORD .. "*)(" .. WORD .. "[\128-\191]*)(.*)$")
-    if not pre then
-      return s
-    end
-    return pre .. fn.toupper(first) .. fn.tolower(rest)
-  end)
+  local mode = fn.mode()
+  if mode:match("^[vV\22]") then
+    return capitalize.visual()
+  end
+  local row, col = case_word(capitalize.capitalize)
+  -- In normal mode the cursor sits *on* a character, so point past a word at
+  -- the end of a line would be clamped back onto its last letter, and the
+  -- next M-c would capitalize that letter. Go to the next line instead.
+  if mode == "n" and row and col >= #getline(row) and row < last_row() then
+    set_point(row + 1, 0)
+  end
 end
 
 -- }}}
@@ -549,7 +555,7 @@ map("i", "<C-t>", M.transpose_chars, "transpose-chars")
 map("i", "<M-t>", M.transpose_words, "transpose-words")
 map("i", "<M-u>", M.upcase_word, "upcase-word")
 map("i", "<M-l>", M.downcase_word, "downcase-word")
-map("i", "<M-c>", M.capitalize_word, "capitalize-word")
+map({ "n", "x", "i" }, "<M-c>", M.capitalize_word, "capitalize-word")
 map("i", "<M-/>", "<C-p>", "dabbrev-expand") -- dabbrev searches backward first
 map("i", "<C-/>", "<C-o>u")
 
@@ -595,5 +601,6 @@ map("i", "<S-Tab>", "<C-d>", "dedent")
 -- }}}
 
 require("offGustavo.cedit").setup({ key = "<M-x>" })
+capitalize.setup({ key = "gz" })
 
 return M

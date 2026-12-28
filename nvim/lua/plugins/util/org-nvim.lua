@@ -8,6 +8,13 @@ return {
       org_directory = "~/Notes",
       agenda_files = { "~/Notes/**/*.org" },
       default_notes_file = "~/Notes/refile.org",
+      ui = {
+        conceal_links = false, -- Prevents auto-setting conceallevel = 2 for links
+        hide_emphasis_markers = false, -- Default: faLse (keeps * / _ = ~ + visible)
+        hide_leading_stars = false, -- Default: false
+        hide_macro_markers = false, -- Default: false
+        pretty_entities = false, -- Default: false
+      },
     },
     keys = {
       -- TODO: add desc...

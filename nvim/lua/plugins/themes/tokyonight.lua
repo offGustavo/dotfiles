@@ -1,7 +1,7 @@
 return {
   "https://github.com/folke/tokyonight.nvim",
   priority = 1000,
-  lazy = true,
+  lazy = false,
   -- event = "VeryLazy",
   config = function()
     require("tokyonight").setup({

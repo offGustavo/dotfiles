@@ -140,6 +140,13 @@ return {
       end,
       desc = "Recent (cwd)",
     },
+    {
+      "<leader>fO",
+      function()
+        require("fzf-lua").oldfiles({ cwd = vim.uv.cwd() })
+      end,
+      desc = "Recent (cwd)",
+    },
     -- git
     { "<leader>gc", "<cmd>FzfLua git_commits<CR>", desc = "Commits" },
     { "<leader>gd", "<cmd>FzfLua git_diff<cr>", desc = "Git Diff (files)" },
