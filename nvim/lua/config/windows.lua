@@ -92,20 +92,35 @@ local function neighbour(forward)
   end
 end
 
----Run a kitty action on the focused kitty window (needs allow_remote_control).
+local wez_seq = 0
+
+---Run a terminal action (kitty action names) on the focused kitty window /
+---wezterm pane. Returns false outside kitty and wezterm.
+---kitty: `kitten @ action` (needs allow_remote_control).
+---wezterm: sets the `wez_action` user var, handled by `user-var-changed` in
+---wezterm.lua; the counter makes repeated requests a change.
 ---@param action string
 local function kitty(action)
-  if not vim.env.KITTY_WINDOW_ID then
-    return false
-  end
-  vim.system({ "kitten", "@", "action", action }, { text = true }, function(res)
-    if res.code ~= 0 then
-      vim.schedule(function()
-        vim.notify("kitty " .. action .. ": " .. vim.trim(res.stderr or ""), vim.log.levels.WARN)
-      end)
+  if vim.env.KITTY_WINDOW_ID then
+    vim.system({ "kitten", "@", "action", action }, { text = true }, function(res)
+      if res.code ~= 0 then
+        vim.schedule(function()
+          vim.notify("kitty " .. action .. ": " .. vim.trim(res.stderr or ""), vim.log.levels.WARN)
+        end)
+      end
+    end)
+    return true
+  elseif vim.env.WEZTERM_PANE then
+    wez_seq = wez_seq + 1
+    local osc = ("\x1b]1337;SetUserVar=wez_action=%s\007"):format(vim.base64.encode(action .. ":" .. wez_seq))
+    if vim.api.nvim_ui_send then
+      vim.api.nvim_ui_send(osc)
+    else
+      io.stdout:write(osc)
     end
-  end)
-  return true
+    return true
+  end
+  return false
 end
 
 ---Kitty navigator: move to the next/prev nvim window, keeping the mode each
@@ -182,7 +197,7 @@ map {
       navigate(true)
     end,
     mode = { "x", "n", "i", "t" },
-    desc = "Next window (nvim, then kitty)",
+    desc = "Next window (nvim, then kitty/wezterm)",
   },
   {
     "<M-k>",
@@ -190,7 +205,7 @@ map {
       navigate(false)
     end,
     mode = { "x", "n", "i", "t" },
-    desc = "Prev window (nvim, then kitty)",
+    desc = "Prev window (nvim, then kitty/wezterm)",
   },
   {
     "<M-S-j>",
@@ -198,7 +213,7 @@ map {
       move(true)
     end,
     mode = { "x", "n", "i", "t" },
-    desc = "Move window forward (nvim, then kitty)",
+    desc = "Move window forward (nvim, then kitty/wezterm)",
   },
   {
     "<M-S-k>",
@@ -206,7 +221,7 @@ map {
       move(false)
     end,
     mode = { "x", "n", "i", "t" },
-    desc = "Move window backward (nvim, then kitty)",
+    desc = "Move window backward (nvim, then kitty/wezterm)",
   },
   {
     "<M-S-s>",

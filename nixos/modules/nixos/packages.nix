@@ -4,6 +4,7 @@
   environment.systemPackages = with pkgs; [
     # Terminal & shell tools
     kitty
+    wezterm
     fastfetch
     pokeget-rs
     ripgrep
