@@ -183,8 +183,9 @@ end
 
 -- {{{ Options
 config.font_size = 12
+config.adjust_window_size_when_changing_font_size = false
 config.window_frame = { font_size = 12.0 }
-config.font = wezterm.font("JetBrainsMonoNL Nerd Font Mono")
+config.font = wezterm.font("JetBrainsMonoNL Nerd Font Propo")
 
 config.scrollback_lines = 10000
 config.audible_bell = "Disabled"
