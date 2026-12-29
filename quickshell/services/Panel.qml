@@ -28,7 +28,7 @@ Singleton {
     property real brightness: 0
 
     function target(output) {
-        return output || Niri.focusedOutput || (Quickshell.screens[0]?.name ?? "");
+        return output || Compositor.focusedOutput || (Quickshell.screens[0]?.name ?? "");
     }
 
     // already open on that screen, under that icon?

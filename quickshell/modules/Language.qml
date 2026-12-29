@@ -19,8 +19,8 @@ Module {
         return name.slice(0, 2).toLowerCase();
     }
 
-    visible: Niri.layoutNames.length > 0
-    text: " " + short(Niri.currentLayout)
-    tooltip: Niri.currentLayout
-    onClicked: Niri.switchLayoutNext()
+    visible: Compositor.currentLayout !== ""
+    text: " " + short(Compositor.currentLayout)
+    tooltip: Compositor.currentLayout
+    onClicked: Compositor.switchLayoutNext()
 }

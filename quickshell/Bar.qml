@@ -28,6 +28,7 @@ PanelWindow {
         Temperature {}
         Weather {}
         Workspaces { output: bar.output }
+        Layout { output: bar.output }
     }
 
     // ── Middle: window list (awesomeWM tasklist) ─────────

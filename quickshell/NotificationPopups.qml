@@ -13,7 +13,7 @@ PanelWindow {
     required property var modelData
     screen: modelData
 
-    readonly property string target: Niri.focusedOutput || (Quickshell.screens[0]?.name ?? "")
+    readonly property string target: Compositor.focusedOutput || (Quickshell.screens[0]?.name ?? "")
     readonly property var shown: Notifs.popups.slice(0, 4).map(p => p.n)
 
     visible: shown.length > 0 && !Panel.open && (modelData?.name ?? "") === target

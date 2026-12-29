@@ -5,8 +5,11 @@ import Quickshell.Io
 
 // niri state, kept up to date from `niri msg --json event-stream`.
 // Actions are sent as JSON requests over $NIRI_SOCKET.
+// Only runs inside a niri session (NIRI_SOCKET is set).
 Singleton {
     id: root
+
+    readonly property bool active: !!Quickshell.env("NIRI_SOCKET")
 
     property var workspaces: []
     property var windows: []
@@ -134,22 +137,22 @@ Singleton {
 
     Process {
         id: events
-        running: true
+        running: root.active
         command: ["niri", "msg", "--json", "event-stream"]
         stdout: SplitParser {
             onRead: data => root.handle(data)
         }
-        onExited: restart.start()
+        onExited: if (root.active) restart.start()
     }
 
     Socket {
         id: socket
         path: Quickshell.env("NIRI_SOCKET")
-        connected: true
+        connected: root.active
         parser: SplitParser {
             onRead: _ => {}
         }
-        onConnectedChanged: if (!connected) restart.start()
+        onConnectedChanged: if (!connected && root.active) restart.start()
     }
 
     Timer {

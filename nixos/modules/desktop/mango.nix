@@ -11,7 +11,9 @@
   environment.systemPackages = with pkgs; [
     grim # screenshots (niri has them built in); slurp comes with the wlr portal
     slurp
-    inputs.mangobar.packages.${pkgs.stdenv.hostPlatform.system}.mangobar # bar, config: ~/dotfiles/mangobar
-    swaynotificationcenter # notifications (mangobar has none), config: ~/dotfiles/swaync
+    fuzzel
+    quickshell # bar + notifications, config: ~/dotfiles/quickshell
+    # inputs.mangobar.packages.${pkgs.stdenv.hostPlatform.system}.mangobar # bar, config: ~/dotfiles/mangobar
+    # swaynotificationcenter # notifications (mangobar has none), config: ~/dotfiles/swaync
   ];
 }

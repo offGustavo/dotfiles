@@ -1,7 +1,9 @@
 //@ pragma UseQApplication
-// Quickshell bar for niri, a port of ../waybar with an awesomeWM-style
-// window list in the middle, a GNOME-style quick settings popover and a
-// notification daemon (replaces swaync).
+// Quickshell bar for niri and Mango, a port of ../waybar with an
+// awesomeWM-style window list in the middle, a GNOME-style quick settings
+// popover and a notification daemon (replaces swaync).
+// Compositor-specific bar modules live in modules/<compositor>/ and are
+// picked at runtime (services/Compositor.qml).
 //
 //   run:     qs   (or: qs -p ~/dotfiles/quickshell)
 //   toggle:  qs ipc call bar toggle
