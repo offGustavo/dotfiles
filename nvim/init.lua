@@ -62,7 +62,7 @@ vim.schedule(function()
   -- require "offGustavo.Lazygit"
   -- require "offGustavo.Yazi"
 end)
-require "offGustavo.dashboard".setup()
+-- require "offGustavo.dashboard".setup()
 vim.api.nvim_create_autocmd("BufEnter", {
   callback = function()
     require "offGustavo.ui.comment-todo"
