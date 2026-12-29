@@ -605,20 +605,20 @@ local global_binds = {
 		"layout",
 	},
 	-- TODO: Change this...
-	{
-		"<D-Space>",
+	-- {
+	-- 	"<D-Space>",
+	-- 	function()
+	-- 		awful.layout.inc(1)
+	-- 	end,
+	-- 	"select next",
+	-- 	"layout",
+	-- },
+	-- {
+		"<D-S-Space>",
 		function()
 			awful.layout.inc(1)
 		end,
 		"select next",
-		"layout",
-	},
-	{
-		"<D-S-Space>",
-		function()
-			awful.layout.inc(-1)
-		end,
-		"select previous",
 		"layout",
 	},
 
@@ -808,7 +808,7 @@ local client_binds = {
 		"client",
 	},
 	{
-		"<D-f>",
+		"<D-m>",
 		function(c)
 			c.maximized = not c.maximized
 			c:raise()
