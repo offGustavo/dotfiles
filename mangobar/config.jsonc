@@ -8,9 +8,9 @@
     "modules-left": [
         "custom/logo",
         "clock",
-        "cpu",
-        "memory",
-        "temperature",
+        // "cpu",
+        // "memory",
+        // "temperature",
         "custom/weather",
         "workspaces",
         "layout",
@@ -23,7 +23,7 @@
         "backlight",
         "pulseaudio",
         "network",
-        "battery",
+        // "battery",
         "custom/notification"
     ],
 
@@ -33,7 +33,7 @@
         "on-click": "fuzzel -a top-left -w 20 -l 10"
     },
     "clock": {
-        "format": "{:%H:%M  %a %d, %b}"
+        "format": "%H:%M %a %d, %b"
     },
     "cpu": {
         "format": " {load}%",
