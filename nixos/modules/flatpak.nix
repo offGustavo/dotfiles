@@ -17,6 +17,7 @@
       # "com.spotify.Client"
       "org.inkscape.Inkscape"
       "org.kde.kdenlive"
+      "org.nickvision.tubeconverter"
     ];
 
     # Update apps weekly in the background, not on every rebuild
