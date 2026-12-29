@@ -178,7 +178,7 @@ require "config.lazy".add({
 
   -- Completion
   { import = "plugins.coding.blink" },
-  -- { import = "plugins.coding.lazydev" },
+  { import = "plugins.coding.lazydev" },
 
   -- Movement
   -- { import = "plugins.editor.flash" },
