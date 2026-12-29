@@ -17,9 +17,9 @@
   # programs.ssh.askPassword = lib.mkForce "${pkgs.seahorse.out}/libexec/seahorse/ssh-askpass";
 
   # Display manager / greeter
-  # services.displayManager.ly.enable = true;
+  services.displayManager.ly.enable = true;
 
-  services.displayManager.gdm.enable = true;
+  # services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
 
   # # KDE Plasma

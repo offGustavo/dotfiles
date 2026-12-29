@@ -1,7 +1,7 @@
 # Niri and the Wayland tools around it
 { pkgs, ... }:
 {
-  programs.niri.enable = true;
+  programs.niri.enable = false;
 
   programs.dux-shell.enable = false;
 
