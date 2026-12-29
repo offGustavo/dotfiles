@@ -6,16 +6,15 @@ systemctl --user start gnome-keyring-daemon.service & disown
 
 # cosmic-ext-alternative-startup & disown
 
-killall mako 
+# killall mako 
 # mako & disown
 # swaync & disown  # replaced by quickshell (notifications)
-killall waybar
+# killall waybar
 # waybar & disown
 qs kill >/dev/null 2>&1
 qs -d >/dev/null 2>&1
 
 # dms run & disown
-
 
 killall wayscriber 
 wayscriber -d & disown
