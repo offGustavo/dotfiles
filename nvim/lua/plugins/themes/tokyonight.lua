@@ -8,7 +8,7 @@ return {
       dim_inactive = false,
       light_style = "day", -- The theme is used when the background is set to light
       style = "night",
-      transparent = false,
+      transparent = true, -- let kitty's translucent background show through
       styles = {
         sidebars = "transparent",
         floats = "transparent",
