@@ -29,6 +29,7 @@ in
       "gtk-4.0"
       "kitty"
       "mango"
+      "hypr"
       "mangobar"
       "niri"
       "nvim"
