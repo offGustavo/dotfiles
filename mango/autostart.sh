@@ -5,10 +5,12 @@
 systemctl --user start gnome-keyring-daemon.service &
 disown
 
-# mangobar (bar) + swaync (notifications), in place of quickshell
-killall mangobar swaync >/dev/null 2>&1
-mangobar & disown
-swaync & disown
+# quickshell: bar, quick settings and notifications (~/dotfiles/quickshell)
+# killall mangobar swaync >/dev/null 2>&1
+# mangobar & disown
+# swaync & disown
+qs kill >/dev/null 2>&1
+qs -d >/dev/null 2>&1
 
 killall wayscriber
 wayscriber -d &
