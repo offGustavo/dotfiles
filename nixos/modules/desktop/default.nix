@@ -3,6 +3,7 @@
   imports = [
     ./niri.nix
     ./mango.nix
+    ./somewm.nix
     ./x11.nix
     ./hints.nix
   ];

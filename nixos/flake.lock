@@ -501,6 +501,7 @@
         "nix-flatpak": "nix-flatpak",
         "nixos-eac": "nixos-eac",
         "nixpkgs": "nixpkgs_4",
+        "somewm": "somewm",
         "wayscriber": "wayscriber"
       }
     },
@@ -543,6 +544,26 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "somewm": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798585095,
+        "narHash": "sha256-EpBfeWvlUZt94qwah9KZxC8acqOAHqqfltGHCsPuWO0=",
+        "owner": "trip-zip",
+        "repo": "somewm",
+        "rev": "8bac5828f739cfa5e3e68c5bfc1364559c02b1a0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "trip-zip",
+        "repo": "somewm",
         "type": "github"
       }
     },

@@ -37,6 +37,12 @@
       url = "github:mangowm/mangobar";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # AwesomeWM on Wayland (see modules/desktop/somewm.nix)
+    somewm = {
+      url = "github:trip-zip/somewm";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
