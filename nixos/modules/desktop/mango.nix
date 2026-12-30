@@ -13,27 +13,74 @@
   # portal can capture single windows; it just needs a chooser that prints
   # "Monitor: <output>" or "Window: <toplevel id>". The portal runs as a systemd
   # user service with a bare PATH, hence writeShellApplication's runtimeInputs.
+  #
+  # The picker is the keyboard-only Quickshell dialog in
+  # ~/dotfiles/quickshell/sharepicker (edits apply without a rebuild); a fuzzel
+  # menu is the fallback if it is missing or crashes.
   xdg.portal.wlr.settings.screencast = {
     chooser_type = "simple";
     chooser_cmd = lib.getExe (
       pkgs.writeShellApplication {
         name = "mango-share-picker";
         runtimeInputs = with pkgs; [
+          coreutils
+          dconf
           fuzzel
+          grim
           jq
           lswt
+          quickshell
           wlr-randr
         ];
         text = ''
-          # Lines: "<label>\t<portal answer>"; fuzzel shows the label only
-          entries=$(
-            {
-              wlr-randr --json | jq -r '.[] | select(.enabled) |
-                "󰍹  Monitor  \(.name)  \(.make // "") \(.model // "")\tMonitor: \(.name)"'
-              lswt -j | jq -r '.toplevels[] |
-                "  \(."app-id" // "?")  —  \(.title // "")\tWindow: \(.identifier)"'
-            }
-          )
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+
+          dark=false
+          case "$(dconf read /org/gnome/desktop/interface/color-scheme 2>/dev/null)" in
+            *prefer-dark*) dark=true ;;
+          esac
+
+          # Window thumbnails, in parallel, by ext-foreign-toplevel id (the
+          # picker can't capture windows itself outside Hyprland)
+          tl=$(lswt -j)
+          mkdir "$tmp/thumbs"
+          for id in $(jq -r '.toplevels[].identifier' <<<"$tl"); do
+            timeout 2 grim -s 0.35 -t jpeg -q 80 -T "$id" "$tmp/thumbs/$id.jpg" 2>/dev/null &
+          done
+          wait
+
+          jq -n --argjson dark "$dark" \
+            --argjson outs "$(wlr-randr --json)" \
+            --argjson tl "$tl" \
+            --arg thumbs "$tmp/thumbs" '{
+              dark: $dark,
+              monitors: [$outs[] | select(.enabled) | {
+                name,
+                description: ([.make, .model] | map(select(. != null and . != "Unknown")) | join(" "))
+              }],
+              windows: [$tl.toplevels[] | {
+                id: .identifier, appId: (."app-id" // ""), title: (.title // ""),
+                thumb: "\($thumbs)/\(.identifier).jpg"
+              }]
+            }' >"$tmp/in.json"
+
+          picker="$HOME/.config/quickshell/sharepicker"
+          if [ -f "$picker/shell.qml" ]; then
+            SHARE_PICKER_IN="$tmp/in.json" SHARE_PICKER_OUT="$tmp/out" \
+              qs -p "$picker" >/dev/null 2>&1 || true
+            # The picker always writes the file (empty = cancelled)
+            if [ -f "$tmp/out" ]; then
+              cat "$tmp/out"
+              exit 0
+            fi
+          fi
+
+          # Fallback: fuzzel. Lines: "<label>\t<portal answer>"
+          entries=$(jq -r '
+            (.monitors[] | "󰍹  Monitor  \(.name)  \(.description)\tMonitor: \(.name)"),
+            (.windows[] | "  \(.appId)  —  \(.title)\tWindow: \(.id)")
+          ' "$tmp/in.json")
           [ -n "$entries" ] || exit 0
 
           idx=$(cut -f1 <<<"$entries" |
