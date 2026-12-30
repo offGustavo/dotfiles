@@ -9,7 +9,9 @@
 --     a column can stack several windows, which replaces awesome's groups
 --   * Clay-declared overview (overview.lua) that animates with the layout
 --   * rounded corners, animations and theme keys native to somewm (theme.lua)
---   * input, outputs, lockscreen, wallpaper and notifications from somewm
+--   * input, outputs, lockscreen and wallpaper from somewm
+--   * bar, quick settings and notifications from quickshell, like mango
+--     (quickshell.lua feeds it; set use_quickshell = false for somewm's own)
 --
 -- Keybindings, window rules, input and outputs follow ~/.config/mango/config.conf.
 --
@@ -29,6 +31,10 @@ local menubar = require("menubar")
 local hotkeys_popup = require("awful.hotkeys_popup")
 
 local unpack = unpack or table.unpack -- somewm runs LuaJIT (Lua 5.1)
+
+-- quickshell (~/dotfiles/quickshell) draws the bar, the quick settings and the
+-- notifications, as under mango. false: somewm's own wibar and notifications.
+local use_quickshell = true
 
 -- {{{ Error handling
 naughty.connect_signal("request::display_error", function(message, startup)
@@ -117,6 +123,7 @@ beautiful.init(gears.filesystem.get_configuration_dir() .. "theme.lua")
 require("lockscreen").init()
 
 local overview = require("overview")
+local qs_bridge = require("quickshell") -- state and commands for the quickshell bar
 local carousel = awful.layout.suit.carousel
 -- }}}
 
@@ -162,9 +169,15 @@ end)
 -- }}}
 
 -- {{{ Autostart (mango: autostart.sh)
--- somewm draws the bar, the wallpaper and the notifications itself, so
--- quickshell and swaybg are not started.
+-- somewm draws the wallpaper itself, so swaybg is not started.
 awful.spawn.once("systemctl --user start gnome-keyring-daemon.service")
+if use_quickshell then
+	-- quickshell owns org.freedesktop.Notifications, so naughty must not take
+	-- it (naughty still shows somewm's own errors). -n: a hot reload keeps the
+	-- running quickshell, which reconnects by itself.
+	naughty.dbus.enabled = false
+	awful.spawn.with_shell("qs -n -d >/dev/null 2>&1")
+end
 awful.spawn.with_shell("pkill -x wayscriber; wayscriber -d")
 -- }}}
 
@@ -671,6 +684,13 @@ screen.connect_signal("request::desktop_decoration", function(s)
 		awful.tag({ "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" }, s, awful.layout.layouts[1])
 	end
 
+	s.hot_corner = hot_corner(s)
+
+	-- quickshell draws the bar
+	if use_quickshell then
+		return
+	end
+
 	s.mypromptbox = awful.widget.prompt()
 	s.mylayoutbox = awful.widget.layoutbox({
 		screen = s,
@@ -752,8 +772,6 @@ screen.connect_signal("request::desktop_decoration", function(s)
 			},
 		},
 	})
-
-	s.hot_corner = hot_corner(s)
 end)
 -- }}}
 
@@ -794,7 +812,18 @@ local global_binds = {
 	-- somewm
 	{ "<D-C-r>", awesome.restart, "reload somewm", "somewm" },
 	{ "<D-S-q>", awesome.quit, "quit somewm", "somewm" },
-	{ "<D-s>", hotkeys_popup.show_help, "show help", "somewm" },
+	{
+		"<D-s>",
+		function()
+			if use_quickshell then
+				awful.spawn("qs ipc call panel toggle")
+			else
+				hotkeys_popup.show_help()
+			end
+		end,
+		"quick settings (help without quickshell)",
+		"somewm",
+	},
 	{ "<D-S-/>", hotkeys_popup.show_help, "show help", "somewm" },
 	{
 		"<D-S-i>",
@@ -1030,7 +1059,7 @@ local global_binds = {
 	{
 		"<D-space>",
 		function()
-			mykeyboardlayout.next_layout()
+			qs_bridge.next_keyboard_layout()
 		end,
 		"next keyboard layout",
 		"layout",
@@ -1088,11 +1117,15 @@ local global_binds = {
 	{ "<D-z>", "pkill -SIGUSR1 wayscriber", "draw on screen", "tools" },
 	{ "<D-S-z>", "pkill -SIGUSR1 wayscriber --freeze", "draw on frozen screen", "tools" },
 
-	-- Notifications (mango uses quickshell; here they are somewm's own)
+	-- Notifications: quickshell's, or somewm's own without it
 	{
 		"<D-S-n>",
 		function()
-			naughty.destroy_all_notifications()
+			if use_quickshell then
+				awful.spawn("qs ipc call notifications dismissPopups")
+			else
+				naughty.destroy_all_notifications()
+			end
 		end,
 		"dismiss notifications",
 		"notifications",
@@ -1100,6 +1133,10 @@ local global_binds = {
 	{
 		"<D-S-d>",
 		function()
+			if use_quickshell then
+				awful.spawn("qs ipc call notifications toggleDnd")
+				return
+			end
 			naughty.suspended = not naughty.suspended
 			naughty.notification({
 				title = "Notifications",

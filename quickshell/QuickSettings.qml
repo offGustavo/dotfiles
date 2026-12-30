@@ -411,7 +411,7 @@ PanelWindow {
                         MenuItem {
                             icon: "󰍃"
                             text: "Log Out"
-                            onClicked: win.run("niri msg action quit --skip-confirmation")
+                            onClicked: win.run(Compositor.quitCommand)
                         }
                     }
 
@@ -968,7 +968,7 @@ PanelWindow {
     Timer {
         id: screenshotDelay
         interval: 250
-        onTriggered: Theme.run("niri msg action screenshot")
+        onTriggered: Theme.run(Compositor.screenshotCommand)
     }
 
     // back to the default view when there is nothing left to list

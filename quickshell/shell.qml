@@ -1,5 +1,5 @@
 //@ pragma UseQApplication
-// Quickshell bar for niri and Mango, a port of ../waybar with an
+// Quickshell bar for niri, Mango and somewm, a port of ../waybar with an
 // awesomeWM-style window list in the middle, a GNOME-style quick settings
 // popover and a notification daemon (replaces swaync).
 // Compositor-specific bar modules live in modules/<compositor>/ and are
