@@ -591,8 +591,10 @@ capi.client.connect_signal("swapped", function(c, other)
 	end
 end)
 
--- Closing the visible member reveals (and focuses) the next tab
-capi.client.connect_signal("unmanage", function(c)
+-- Closing the visible member reveals (and focuses) the next tab.
+-- AwesomeWM 4.3 emits "unmanage", SomeWM "request::unmanage"; the handler is
+-- a no-op the second time, so connecting both is safe.
+local function on_unmanage(c)
 	local g = of[c]
 	if not g then
 		return
@@ -602,7 +604,9 @@ capi.client.connect_signal("unmanage", function(c)
 	if was_active and g.active then
 		gears.timer.delayed_call(activate, g.active)
 	end
-end)
+end
+capi.client.connect_signal("unmanage", on_unmanage)
+capi.client.connect_signal("request::unmanage", on_unmanage)
 
 -- Remember the active member's tags when they change. Delayed, so the
 -- one-by-one untagging awesome does while unmanaging a window never lands here
