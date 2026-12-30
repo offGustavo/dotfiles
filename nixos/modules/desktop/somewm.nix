@@ -11,7 +11,12 @@
   ...
 }:
 let
-  somewm = inputs.somewm.packages.${pkgs.stdenv.hostPlatform.system}.somewm;
+  # somewm-csd.patch: a client.client_side_decorations property, and windows
+  # get the decoration mode they ask for, so rc.lua puts titlebars only on
+  # windows that do not draw their own
+  somewm = inputs.somewm.packages.${pkgs.stdenv.hostPlatform.system}.somewm.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./somewm-csd.patch ];
+  });
 in
 {
   environment.systemPackages = [ somewm ];

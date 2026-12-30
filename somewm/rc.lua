@@ -1453,12 +1453,15 @@ ruled.client.connect_signal("request::rules", function()
 		properties = { floating = true, focus = false },
 	})
 
+	-- Titlebars only on windows that do not draw their own decorations:
+	-- client_side_decorations (Wayland, from nixos/modules/desktop/somewm-csd.patch)
+	-- and the motif hints (X11)
 	ruled.client.append_rule({
 		id = "titlebars",
 		rule_any = { type = { "normal", "dialog" } },
 		properties = {
 			titlebars_enabled = function(c)
-				return not c.requests_no_titlebar
+				return not (c.requests_no_titlebar or c.client_side_decorations)
 			end,
 		},
 	})
@@ -1466,7 +1469,23 @@ end)
 -- }}}
 
 -- {{{ Titlebars
+-- A window can switch between drawing its own decorations and not after it
+-- is mapped: hide the titlebar, or show it (built on first use)
+client.connect_signal("property::client_side_decorations", function(c)
+	if c.requests_no_titlebar or not (c.type == "normal" or c.type == "dialog") then
+		return
+	end
+	if c.client_side_decorations then
+		awful.titlebar.hide(c)
+	elseif c.has_titlebar then
+		awful.titlebar.show(c)
+	else
+		c:emit_signal("request::titlebars", "client_side_decorations", {})
+	end
+end)
+
 client.connect_signal("request::titlebars", function(c)
+	c.has_titlebar = true
 	local buttons = {
 		awful.button({}, 1, function()
 			c:activate({ context = "titlebar", action = "mouse_move" })

@@ -1,0 +1,121 @@
+diff -ru a/objects/client.c b/objects/client.c
+--- a/objects/client.c	2026-12-30 00:00:28.827940229 -0300
++++ b/objects/client.c	2026-12-30 00:00:43.072187529 -0300
+@@ -4042,6 +4042,7 @@
+ LUA_OBJECT_EXPORT_PROPERTY(client, client_t, role, lua_pushstring)
+ LUA_OBJECT_EXPORT_PROPERTY(client, client_t, transient_for, luaA_object_push)
+ LUA_OBJECT_EXPORT_PROPERTY(client, client_t, skip_taskbar, lua_pushboolean)
++LUA_OBJECT_EXPORT_PROPERTY(client, client_t, client_side_decorations, lua_pushboolean)
+ LUA_OBJECT_EXPORT_PROPERTY(client, client_t, leader_window, lua_pushinteger)
+ LUA_OBJECT_EXPORT_PROPERTY(client, client_t, group_window, lua_pushinteger)
+ LUA_OBJECT_EXPORT_PROPERTY(client, client_t, window, lua_pushinteger)
+@@ -4917,6 +4918,7 @@
+         { "aspect_ratio", (lua_class_propfunc_t) luaA_client_set_aspect_ratio, (lua_class_propfunc_t) luaA_client_get_aspect_ratio, (lua_class_propfunc_t) luaA_client_set_aspect_ratio },
+         { "below", (lua_class_propfunc_t) luaA_client_set_below, (lua_class_propfunc_t) luaA_client_get_below, (lua_class_propfunc_t) luaA_client_set_below },
+         { "class", NULL, (lua_class_propfunc_t) luaA_client_get_class, NULL },
++        { "client_side_decorations", NULL, (lua_class_propfunc_t) luaA_client_get_client_side_decorations, NULL },
+         { "client_shape_bounding", NULL, (lua_class_propfunc_t) luaA_client_get_shape_mask, NULL },
+         { "client_shape_clip", NULL, (lua_class_propfunc_t) luaA_client_get_shape_mask, NULL },
+         { "client_shape_input", NULL, (lua_class_propfunc_t) luaA_client_get_shape_mask, NULL },
+diff -ru a/objects/client.h b/objects/client.h
+--- a/objects/client.h	2026-12-30 00:00:28.828010665 -0300
++++ b/objects/client.h	2026-12-30 00:00:43.071011854 -0300
+@@ -293,6 +293,8 @@
+     bool ontop;
+     /** true if the client must be skipped from task bar client list */
+     bool skip_taskbar;
++    /** True if the client draws its own decorations (xdg-decoration) */
++    bool client_side_decorations;
+     /** True if the client cannot have focus */
+     bool nofocus;
+     /** True if the client is focusable.  Overrides nofocus, and can be set
+diff -ru a/somewm.c b/somewm.c
+--- a/somewm.c	2026-12-30 00:00:28.834907048 -0300
++++ b/somewm.c	2026-12-30 00:00:50.683563173 -0300
+@@ -923,10 +923,12 @@
+ 	session_lock_mgr = wlr_session_lock_manager_v1_create(dpy);
+ 	wl_signal_add(&session_lock_mgr->events.new_lock, &new_session_lock);
+ 
+-	/* Use decoration protocols to negotiate server-side decorations */
++	/* Decorations: xdg-decoration clients get the mode they ask for
++	 * (requestdecorationmode); KDE server-decoration clients (GTK3) draw
++	 * their own, like toplevels without xdg-decoration. */
+ 	wlr_server_decoration_manager_set_default_mode(
+ 			wlr_server_decoration_manager_create(dpy),
+-			WLR_SERVER_DECORATION_MANAGER_MODE_SERVER);
++			WLR_SERVER_DECORATION_MANAGER_MODE_CLIENT);
+ 	xdg_decoration_mgr = wlr_xdg_decoration_manager_v1_create(dpy);
+ 	wl_signal_add(&xdg_decoration_mgr->events.new_toplevel_decoration, &new_xdg_decoration);
+ 
+diff -ru a/window.c b/window.c
+--- a/window.c	2026-12-30 00:00:28.880627445 -0300
++++ b/window.c	2026-12-30 00:01:32.606008288 -0300
+@@ -75,6 +75,7 @@
+ void popup_unconstrain(Popup *p);
+ void repositionpopup(struct wl_listener *listener, void *data);
+ void requestdecorationmode(struct wl_listener *listener, void *data);
++static void client_set_client_side_decorations(Client *c, bool csd);
+ 
+ /* listener structs */
+ struct wl_listener new_xdg_toplevel = {.notify = createnotify};
+@@ -538,6 +539,9 @@
+ 	toplevel->base->data = c;
+ 	c->surface.xdg = toplevel->base;
+ 	c->client_type = XDGShell;
++	/* Until it negotiates xdg-decoration, a toplevel draws its own
++	 * decorations (GTK4 / libadwaita never do) */
++	c->client_side_decorations = true;
+ 
+ 	LISTEN(&toplevel->base->surface->events.commit, &c->initial_commit, initialcommitnotify);
+ 	LISTEN(&toplevel->base->surface->events.map, &c->map, mapnotify);
+@@ -591,6 +595,8 @@
+ 	wl_list_remove(&c->destroy_decoration.link);
+ 	wl_list_remove(&c->set_decoration_mode.link);
+ 	c->decoration = NULL;
++	/* Without the decoration object the client is back to drawing its own */
++	client_set_client_side_decorations(c, true);
+ }
+ 
+ struct wl_list unmapped_clients = { &unmapped_clients, &unmapped_clients };
+@@ -1245,13 +1251,39 @@
+ 	lua_pop(L, 1);
+ }
+ 
++/* Set client.client_side_decorations, emitting its property signal when it
++ * changes. */
++static void
++client_set_client_side_decorations(Client *c, bool csd)
++{
++	lua_State *L;
++
++	if (c->client_side_decorations == csd)
++		return;
++	c->client_side_decorations = csd;
++	L = globalconf_get_lua_State();
++	if (!L)
++		return;
++	luaA_object_push(L, c);
++	if (lua_isuserdata(L, -1))
++		luaA_object_emit_signal(L, -1, "property::client_side_decorations", 0);
++	lua_pop(L, 1);
++}
++
++/* Honor the mode the client asks for: client-side if it wants to draw its
++ * own decorations, server-side otherwise (no preference included). */
+ void
+ requestdecorationmode(struct wl_listener *listener, void *data)
+ {
+ 	Client *c = wl_container_of(listener, c, set_decoration_mode);
++	bool csd = c->decoration->requested_mode
++		== WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE;
++
+ 	if (c->surface.xdg->initialized)
+-		wlr_xdg_toplevel_decoration_v1_set_mode(c->decoration,
+-				WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
++		wlr_xdg_toplevel_decoration_v1_set_mode(c->decoration, csd
++				? WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE
++				: WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
++	client_set_client_side_decorations(c, csd);
+ }
+ 
+ /* Query whether the client's current layout intentionally positions
