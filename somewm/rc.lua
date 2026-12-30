@@ -521,24 +521,63 @@ menubar.utils.terminal = terminal
 -- }}}
 
 -- {{{ Wallpaper
+-- Fill the screen without stretching (like swaybg --mode fill): crop the image
+-- to the screen's aspect ratio around its center, then scale it to the screen.
+-- request::wallpaper fires again when the screen geometry changes.
 screen.connect_signal("request::wallpaper", function(s)
-	local image = beautiful.wallpaper and gears.filesystem.file_readable(beautiful.wallpaper) and beautiful.wallpaper
+	local path = beautiful.wallpaper and gears.filesystem.file_readable(beautiful.wallpaper) and beautiful.wallpaper
+	local image = path and gears.surface.load_uncached(path)
+	if image then
+		local g = s.geometry
+		image = gears.surface.crop_surface({ surface = image, ratio = g.width / g.height })
+	end
 	awful.wallpaper({
 		screen = s,
 		bg = beautiful.wallpaper_bg,
 		widget = image and {
-			{
-				image = image,
-				upscale = true,
-				downscale = true,
-				widget = wibox.widget.imagebox,
-			},
-			valign = "center",
-			halign = "center",
-			widget = wibox.container.place,
+			image = image,
+			resize = true,
+			horizontal_fit_policy = "fit",
+			vertical_fit_policy = "fit",
+			scaling_quality = "best",
+			widget = wibox.widget.imagebox,
 		} or nil,
 	})
 end)
+-- }}}
+
+-- {{{ Hot corner
+-- Pushing the pointer into the top-left corner of a screen toggles the overview
+-- (like GNOME's activities corner). A 1px transparent box sits in the corner,
+-- above the bar; a short cooldown stops the pointer resting there from
+-- toggling twice.
+local hot_corner_cooldown = 0.5
+local hot_corner_last = 0
+
+local function hot_corner(s)
+	local box = wibox({
+		screen = s,
+		x = s.geometry.x,
+		y = s.geometry.y,
+		width = 1,
+		height = 1,
+		bg = "#00000000",
+		ontop = true,
+		visible = true,
+	})
+	box:connect_signal("mouse::enter", function()
+		local now = require("lgi").GLib.get_monotonic_time() / 1e6
+		if now - hot_corner_last < hot_corner_cooldown then
+			return
+		end
+		hot_corner_last = now
+		overview.toggle(s)
+	end)
+	s:connect_signal("property::geometry", function()
+		box:geometry({ x = s.geometry.x, y = s.geometry.y })
+	end)
+	return box
+end
 -- }}}
 
 -- {{{ Wibar
@@ -713,6 +752,8 @@ screen.connect_signal("request::desktop_decoration", function(s)
 			},
 		},
 	})
+
+	s.hot_corner = hot_corner(s)
 end)
 -- }}}
 
