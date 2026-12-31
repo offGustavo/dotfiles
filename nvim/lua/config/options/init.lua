@@ -1,21 +1,20 @@
-local setg = require("functions.set").set_global
+local opt = require("functions.set").set_global
+local setg = vim.opt_global
 local setl = vim.opt_local
 local set = vim.opt_global
 local create_autocmd = vim.api.nvim_create_autocmd
 
 -- {{{ Options
 -- set.mouse = ""
-setg {
+opt {
   termguicolors = true,
 
   number = true,
   relativenumber = true,
 
-  -- Show cursor line per screen line
-  cursorlineopt = "screenline,number",
   cursorline = false,
 
-  -- -- Keeps default block for normal/command, vertical bar for insert, and sets 20% underline for visual
+  -- Keeps default block for normal/command, vertical bar for insert, and sets 20% underline for visual
   -- guicursor = "n-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,v:hor20",
 
   breakindent = true,
@@ -218,6 +217,8 @@ set.statuscolumn = "%s%l %C "
 
 -- {{{ statusline
 -- set.laststatus = 3
+-- set.laststatus = 1
+-- set.cmdheight = 0
 set.showmode = true
 
 -- set.fillchars:append({
@@ -242,7 +243,8 @@ set.fillchars:append({
 
 -- From mini.statusline
 -- Set statusline globally and dynamically decide which content to use
--- setg.statusline = [[ %{%(nvim_get_current_win()==#g:actual_curwin || &laststatus==3) ? v:lua.require('functions.statusline').build_statusline() : v:lua.require('functions.statusline').build_statusline_inactive()%} ]]
+
+-- set.statusline = [[ %{%(nvim_get_current_win()==#g:actual_curwin || &laststatus==3) ? v:lua.require('functions.statusline').build_statusline() : v:lua.require('functions.statusline').build_statusline_inactive()%} ]]
 -- }}}
 
 -- {{{ tabline
