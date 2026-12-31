@@ -149,9 +149,9 @@ require "config.lazy".add({
   -- { import = "plugins.editor.picker.refer" },
 
   -- Git
-  -- { import = "plugins.editor.fugitive" },
-  { import = "plugins.editor.neogit" },
-  { import = "plugins.mini.git" },
+  { import = "plugins.editor.fugitive" },
+  -- { import = "plugins.editor.neogit" },
+  -- { import = "plugins.mini.git" },
   { import = "plugins.mini.diff" },
 
   -- Quickfix / Compile
