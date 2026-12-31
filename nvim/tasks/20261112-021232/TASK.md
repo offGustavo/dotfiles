@@ -1,6 +1,6 @@
 # make a setup() function
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 30
 - TAGS: feature
 

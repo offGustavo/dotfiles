@@ -1,0 +1,190 @@
+*minibuf.txt*  Emacs-style minibuffer for the default cmdline
+*minibuf*
+
+An Emacs-style minibuffer (vertico / ivy look) for Neovim's default cmdline.
+
+Type `:` as usual; candidates appear as a vertical list under the prompt,
+drawn by ui2 (`vim._core.ui2`) inside its own cmdline buffer/window (it grows
+upward over the windows above, like a minibuffer). No floating windows of
+its own and no replacement cmdline: the plugin wraps ui2's `cmdline_show` /
+`cmdline_hide` handlers and appends rows after the prompt.
+
+Features:
+- Vertical candidate list for |cmdline-completion| (`:` and optionally
+  |input()| with completion).
+- Fuzzy ranking with |matchfuzzypos()|, matched characters highlighted.
+- Two looks: "vertico" (marker + count on the right) and "ivy" (count on
+  the left).
+- Optional |vim.ui.select()| replacement, see |minibuf.select|.
+
+# Requirements ~
+
+- Neovim >= 0.12 with ui2 (`vim._core.ui2`).
+
+# Setup ~
+
+Do not lazy-load. Put the plugin on 'runtimepath' (e.g. with |vim.pack|) and
+call |minibuf.setup()|: >lua
+
+  vim.pack.add({ 'https://github.com/offGustavo/minibuf.nvim' })
+
+  require('vim._core.ui2').enable({ msg = { targets = 'msg' } })
+  require('minibuf').setup({ style = 'vertico' }) -- or 'ivy'
+<
+
+# Notes ~
+
+- ui2 is experimental and `vim._core.*` is private API. The plugin depends
+  on `ui2.bufs.cmd`, `ui2.wins.cmd`, `ui2.cmdheight`, `ui2.cmd.erow` and the
+  `cmdline_show` / `cmdline_hide` handlers. If ui2 changes, the plugin
+  disables itself and reports the error instead of breaking the cmdline.
+- Don't combine with plugins that force native |wildtrigger()| popup menus
+  (e.g. mini.cmdline autocomplete).
+
+------------------------------------------------------------------------------
+                                                                  *minibuf-keys*
+Keys ~
+
+Cmdline-mode mappings (configurable with `keys`, see |minibuf.config|):
+
+| key                      | action                                       |
+|--------------------------|----------------------------------------------|
+| `<C-n>` `<Down>`         | next candidate                               |
+| `<C-p>` `<Up>` `<S-Tab>` | previous candidate                           |
+| `<Tab>`                  | insert the highlighted candidate             |
+| `<CR>`                   | run what you typed; after moving the         |
+|                          | selection, use the highlighted candidate and |
+|                          | run it (a directory is entered instead)      |
+| `<M-n>` `<M-p>`          | cmdline history (the old `<Down>`/`<Up>`)    |
+
+With no candidates on screen, every key falls through to its normal
+behavior.
+
+------------------------------------------------------------------------------
+                                                            *minibuf-highlights*
+Highlight groups ~
+
+All are defined with `default = true` links, so override them freely:
+
+- `MinibufSelected` (links to |hl-PmenuSel|) - the selected line.
+- `MinibufMatch`    (links to `Special`)     - fuzzy-matched characters.
+- `MinibufMarker`   (links to `Special`)     - the "» " selection marker.
+- `MinibufCount`    (links to `Comment`)     - the "3/42" counter.
+
+------------------------------------------------------------------------------
+                                                                *minibuf.config*
+Default configuration ~
+
+Options passed to |minibuf.setup()| are deep-merged with these defaults.
+Choosing a `style` also sets the internal `marker` and `count` presets.
+
+>lua
+  local defaults = {
+    --- "vertico": marker on the selected line, count on the right.
+    --- "ivy":     no marker, count on the left, e.g. `(3/42) :edit`.
+    style = "vertico",
+    max_height = 10, -- candidate rows shown (like `vertico-count` / `ivy-height`)
+    cycle = true, -- wrap around at the ends of the list
+    fuzzy = true, -- rank candidates with matchfuzzypos() (orderless-ish)
+    fuzzy_limit = 20000, -- skip fuzzy ranking above this many candidates (speed)
+    --- Cmdline types to handle. ':' = Ex commands, '@' = input() with completion.
+    types = { [":"] = true, ["@"] = false },
+    --- <CR> behaviour once you moved the selection:
+    ---   "accept":  use the highlighted candidate, then run (ivy/vertico RET)
+    ---   "execute": always run exactly what is typed
+    --- If you never moved the selection, <CR> always runs what you typed.
+    enter = "accept",
+    --- On <CR>, a highlighted directory is entered instead of executed.
+    descend_dirs = true,
+    --- Call require('vim._core.ui2').enable() for you if nobody did yet.
+    enable_ui2 = true,
+    --- Replace vim.ui.select with the minibuffer picker (see minibuf.select).
+    ui_select = true,
+    keys = { -- cmdline-mode mappings; set a list to {} to disable one
+      next = { "<C-n>", "<Down>" },
+      prev = { "<C-p>", "<Up>", "<S-Tab>" },
+      complete = { "<Tab>" }, -- insert the highlighted candidate into the cmdline
+      accept = { "<CR>" },
+      history_next = { "<M-n>" }, -- old <Down>/<Up> behaviour
+      history_prev = { "<M-p>" },
+    },
+  }
+<
+Class ~
+{minibuf.Config}
+
+------------------------------------------------------------------------------
+                                                               *minibuf.setup()*
+Enable minibuf.
+
+Merges {opts} with |minibuf.config|, attaches to ui2's cmdline, sets the
+cmdline-mode mappings and highlight groups and, unless `ui_select = false`,
+replaces |vim.ui.select()| (see |minibuf.select|). Calling it again
+re-applies everything with the new options.
+
+Parameters ~
+{opts} `(optional)` `(minibuf.Config)` See |minibuf.config|.
+
+Usage ~
+>lua
+  require('minibuf').setup({ style = 'ivy', max_height = 15 })
+<
+                            `minibuf.setup`({opts})
+
+------------------------------------------------------------------------------
+                                                             *minibuf.disable()*
+Disable minibuf.
+
+Restores ui2's cmdline handlers and the previous |vim.ui.select()|, and
+removes the cmdline-mode mappings.
+                              `minibuf.disable`()
+
+------------------------------------------------------------------------------
+                                                              *minibuf.enable()*
+Alias for |minibuf.setup()|.
+
+Parameters ~
+{opts} `(optional)` `(minibuf.Config)` See |minibuf.config|.
+                            `minibuf.enable`({opts})
+
+
+==============================================================================
+------------------------------------------------------------------------------
+                                                                *minibuf.select*
+|vim.ui.select()| backed by the minibuffer list.
+
+Opens an |input()| prompt whose text fuzzy-filters the items; the candidate
+list is drawn by minibuf (ui2). `<CR>` picks the highlighted item, `<Esc>`
+cancels and `<Tab>` inserts the highlighted label into the prompt.
+
+Falls back to the previous |vim.ui.select()| when the minibuffer can't be
+used (no UI, |cmdline-window|, already in cmdline mode, minibuf disabled).
+
+Installed automatically by |minibuf.setup()| unless `ui_select = false`.
+
+------------------------------------------------------------------------------
+                                                       *minibuf.select.select()*
+Prompt the user to pick one of {items}. Same contract as |vim.ui.select()|.
+
+Parameters ~
+{items} `(any[])` Arbitrary items.
+{opts} `(optional)` `({ prompt?: string, format_item?: fun(item: any): string, kind?: string })`
+  - `prompt`: text shown before the input (default "Select one of:").
+  - `format_item`: turns an item into its label (default |tostring()|).
+  - `kind`: accepted for compatibility, unused.
+{on_choice} `(fun(item: any|nil, idx: integer|nil))` Called with the picked
+  item and its index, or `nil, nil` when cancelled or {items} is empty.
+             `minibuf.select.select`({items}, {opts}, {on_choice})
+
+------------------------------------------------------------------------------
+                                                        *minibuf.select.setup()*
+Replace |vim.ui.select()| with |minibuf.select.select()|.
+                            `minibuf.select.setup`()
+
+------------------------------------------------------------------------------
+                                                      *minibuf.select.restore()*
+Restore the |vim.ui.select()| that was active before |minibuf.select.setup()|.
+                           `minibuf.select.restore`()
+
+
+ vim:tw=78:ts=8:noet:ft=help:norl:

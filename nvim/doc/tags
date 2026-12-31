@@ -1,0 +1,12 @@
+minibuf	minibuf.txt	/*minibuf*
+minibuf-highlights	minibuf.txt	/*minibuf-highlights*
+minibuf-keys	minibuf.txt	/*minibuf-keys*
+minibuf.config	minibuf.txt	/*minibuf.config*
+minibuf.disable()	minibuf.txt	/*minibuf.disable()*
+minibuf.enable()	minibuf.txt	/*minibuf.enable()*
+minibuf.select	minibuf.txt	/*minibuf.select*
+minibuf.select.restore()	minibuf.txt	/*minibuf.select.restore()*
+minibuf.select.select()	minibuf.txt	/*minibuf.select.select()*
+minibuf.select.setup()	minibuf.txt	/*minibuf.select.setup()*
+minibuf.setup()	minibuf.txt	/*minibuf.setup()*
+minibuf.txt	minibuf.txt	/*minibuf.txt*

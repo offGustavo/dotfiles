@@ -1,6 +1,6 @@
 # Make cuik.vim use subcommands intead of current Cuik<Command>
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 30
 - TAGS: feature
 

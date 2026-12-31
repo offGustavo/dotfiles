@@ -60,18 +60,18 @@ vim.schedule(function()
   require "offGustavo.TabTerm"
   -- require "offGustavo.sneak".setup()
   -- require "offGustavo.Lazygit"
+  require "offGustavo.espeto"
   -- require "offGustavo.Yazi"
-end)
--- require "offGustavo.dashboard".setup()
-vim.api.nvim_create_autocmd("BufEnter", {
-  callback = function()
-    require "offGustavo.ui.comment-todo"
-    -- FIXME: You dont need to go here...0
-    require "offGustavo.ui.highlight_operation"
-  end,
-})
+  require "offGustavo.cuik"
+  require "compile".setup({ commands = true, quickfix = true })
+  require "offGustavo.ui.comment-todo"
+  require "offGustavo.ui.highlight_operation"
 
-require("kitty-remote").setup()
+end)
+
+require "minibuf".setup({ style = "vertico", max_height = 5, ui_select = true })
+require "offGustavo.dashboard".setup()
+require "kitty-remote".setup()
 -- vim.cmd.colorscheme("nord-vim")
 -- }}}
 
@@ -126,11 +126,11 @@ require "config.lazy".add({
 
   -- Theme
   -- { import = "plugins.themes.omni" },
-  { import = "plugins.themes.tokyonight" },
+  -- { import = "plugins.themes.tokyonight" },
   -- { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
-  -- { import = "plugins.themes.shibuya" },
+  { import = "plugins.themes.shibuya" },
 
   -- File Explorer
   -- { import = "plugins.editor.explorer.canola" },
@@ -151,7 +151,6 @@ require "config.lazy".add({
   -- Git
   -- { import = "plugins.editor.fugitive" },
   { import = "plugins.editor.neogit" },
-  -- { import = "plugins.editor.magit" },
   { import = "plugins.mini.git" },
   { import = "plugins.mini.diff" },
 
@@ -159,8 +158,6 @@ require "config.lazy".add({
   -- { import = "plugins.editor.quilt" },
   -- { import = "plugins.util.compile-mode" },
   -- { import = "plugins.editor.quicker" },
-  { import = "plugins.util.cuik" },
-  { import = "plugins.util.compile" },
   -- { "https://github.com/tpope/vim-dispatch", lazy = false },
 
   -- LSP
@@ -186,7 +183,6 @@ require "config.lazy".add({
 
   -- Marks
   -- { import = "plugins.editor.harpoon" },
-  { import = "plugins.editor.espeto" },
 
   -- AI
   -- { import = "plugins.util.99" },
@@ -223,7 +219,6 @@ require "config.lazy".add({
   -- { import = "plugins.ui.foldtext" },
   -- { import = "plugins.ui.crease" },
 
-  -- UI
   -- { import = "plugins.ui.menu" },
   -- { import = "plugins.ui.todo-comments" },
   -- { import = "plugins.ui.baleia" },
@@ -234,3 +229,4 @@ require "config.lazy".add({
   -- { "https://github.com/nstefan002/screenkey.nvim" },
 })
 -- }}}
+--

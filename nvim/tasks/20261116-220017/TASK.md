@@ -1,5 +1,5 @@
 # Make this be autogen and updated with the current keybinds
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 100
 - TAGS: dired
