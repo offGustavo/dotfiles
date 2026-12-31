@@ -59,53 +59,16 @@ function! FindFiles(cmdarg, cmdcomplete) abort
   endif
   return empty(a:cmdarg) ? copy(s:fnames) : matchfuzzy(s:fnames, a:cmdarg)
 endfunction
-
-" Async compile into the quickfix list.
-let s:last_cmd = ''
-
-function! s:QfAppend(lines) abort
-  call setqflist([], 'a', {'lines': a:lines})
-endfunction
-
-function! s:Compile(rerun) abort
-  let l:cmd = a:rerun && !empty(s:last_cmd)
-        \ ? s:last_cmd
-        \ : input('$ ', s:last_cmd, 'shellcmdline')
-  if empty(l:cmd)
-    echoerr 'Empty input, provide a command to compile. Operation canceled'
-    return
-  endif
-  let s:last_cmd = l:cmd
-
-  call setqflist([], ' ', {'title': l:cmd, 'lines': ['Compilation Started', '']})
-  copen
-
-  if has('nvim')
-    let l:Out = {_, data, __ -> s:QfAppend(filter(copy(data), '!empty(v:val)'))}
-    call jobstart(l:cmd, {
-          \ 'on_stdout': l:Out,
-          \ 'on_stderr': l:Out,
-          \ 'on_exit':   {_, code, __ -> s:QfAppend(['', 'finished (code ' . code . ')'])},
-          \ })
-  else
-    let l:Out = {_, data -> s:QfAppend([data])}
-    call job_start(l:cmd, {
-          \ 'out_cb':  l:Out,
-          \ 'err_cb':  l:Out,
-          \ 'exit_cb': {_, code -> s:QfAppend(['', 'finished (code ' . code . ')'])},
-          \ })
-  endif
-endfunction
 " }}}
 
 " {{{ Options
 syntax on
-set termguicolors number nowrap list
+set termguicolors number relativenumber nowrap 
 set mouse=a keymodel=startsel,stopsel
-set laststatus=2
+set laststatus=1 
 set tabstop=2 shiftwidth=2 softtabstop=2 expandtab
 set signcolumn=yes foldcolumn=1 foldmethod=indent foldlevel=99
-set fillchars=foldopen:-,foldclose:+,foldsep:\ ,foldinner:\ ,fold:\
+set fillchars=foldopen:-,foldclose:+
 set incsearch hlsearch
 set hidden belloff=all
 set viminfofile=NONE nobackup noswapfile
@@ -140,9 +103,6 @@ augroup END
 " }}}
 
 " {{{ Commands
-command! Compile   call s:Compile(v:false)
-command! Recompile call s:Compile(v:true)
-
 command! IncreaseFont call s:SetFont(1)
 command! DecreaseFont call s:SetFont(-1)
 command! ResetFont    call s:SetFont(0)
@@ -154,16 +114,6 @@ if empty(glob(s:plug)) && executable('curl')
         \ . 'https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
 endif
 
-call plug#begin(s:root . '/plugged')
-Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
-Plug 'junegunn/fzf.vim'
-Plug 'tpope/vim-fugitive'
-Plug 'tpope/vim-surround'
-Plug 'justinmk/vim-sneak'
-Plug 'mg979/vim-visual-multi', { 'branch': 'master' }
-call plug#end()
-
-" Local plugins (dev checkouts)
 let g:cuik = {
       \ 'default_cmd':       'rg ',
       \ 'run_async':         v:false,
@@ -173,13 +123,18 @@ let g:cuik = {
       \ 'short_cmds':        v:true,
       \ 'really_short_cmds': v:false,
       \ }
-let g:tatr_short_cmd = v:true
 
-for s:dir in ['~/Projects/cuik.vim', '~/Projects/tatr.vim']
-  if isdirectory(expand(s:dir))
-    execute 'set rtp+=' . fnameescape(expand(s:dir))
-  endif
-endfor
+call plug#begin(s:root . '/plugged')
+Plug 'tpope/vim-fugitive'
+Plug 'tpope/vim-surround'
+
+Plug 'justinmk/vim-sneak'
+
+Plug 'mg979/vim-visual-multi', { 'branch': 'master' }
+
+Plug 'offGustavo/cuik.vim'
+call plug#end()
+
 
 " vim-visual-multi (multicursor)
 let g:VM_default_mappings = 0   " disable the default \\ and <C-n> maps
@@ -198,6 +153,7 @@ let g:VM_maps = {
       \ 'Align':              '<C-m>',
       \ }
 
+" Theme
 silent! colorscheme tokyo
 " }}}
 
@@ -205,11 +161,10 @@ silent! colorscheme tokyo
 nnoremap <C-[> <Cmd>nohlsearch<CR>
 
 " Pickers (builtin)
-nnoremap <leader><space> :find<space>
-nnoremap <leader>.       :e <C-r>=expand('%:h')<CR>/
-nnoremap <leader>,       :b<space>
-" TODO: make LiveGrep
-nnoremap <leader>/       :grep<space>
+nnoremap        <leader><space> :find<space>
+nnoremap <expr> <leader>. ':e ' . fnameescape(empty(expand('%:p:h')) ? '.' : expand('%:p:h')) . '/'
+nnoremap        <leader>,       :b<space>
+nnoremap        <leader>/       :grep<space>
 
 " Pickers (fzf)
 nnoremap <M-.> <Cmd>Files<CR>
@@ -224,12 +179,26 @@ nnoremap <S-C-V> "+p
 xnoremap <S-C-V> "+p
 inoremap <S-C-V> <C-r>+
 
+" NOTE: Vim also triggers a <C-S-x> mapping on plain <C-x> (even with the kitty
+" protocol on), unless <C-x> has its own mapping. Map the plain keys to
+" themselves to keep their builtin meaning.
+nnoremap <C-c> <C-c>
+xnoremap <C-c> <C-c>
+xnoremap <C-x> <C-x>
+nnoremap <C-v> <C-v>
+xnoremap <C-v> <C-v>
+inoremap <C-v> <C-v>
+xnoremap <C-j> <C-j>
+xnoremap <C-k> <C-k>
+
 " Files
 nnoremap <M-e>      <Cmd>Explore<CR>
+nnoremap -          <Cmd>Explore<CR>
+nnoremap <leader>fd <Cmd>edit .<Cr>
 nnoremap <leader>fc <Cmd>edit $MYVIMDIR<CR>
 nnoremap <leader>fC <Cmd>edit $MYVIMRC<CR>
 
-" Compile (cuik.vim)
+" Compile 
 nnoremap <M-C>  <Cmd>CuikCompile<CR>
 nnoremap <M-CR> <Cmd>CuikRecompile<CR>
 
