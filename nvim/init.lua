@@ -52,27 +52,24 @@ end
 -- }}}
 
 -- {{{ Local Plugins
--- TODO: Move this files to
--- [ ] Setup    -> config.options
--- [ ] Autocmds -> config.autocmds
--- [ ] Keymaps  -> config.keymaps
-vim.schedule(function()
-  require "offGustavo.TabTerm"
+-- vim.schedule(function()
+  require "offGustavo.TabTerm".setup()
   -- require "offGustavo.sneak".setup()
-  -- require "offGustavo.Lazygit"
+  -- require "offGustavo.Lazygit".setup()
   require "offGustavo.espeto"
-  -- require "offGustavo.Yazi"
+  -- require "offGustavo.Yazi".setup()
   require "offGustavo.cuik"
+  require "magit".setup()
   require "compile".setup({ commands = true, quickfix = true })
   require "offGustavo.ui.comment-todo"
   require "offGustavo.ui.highlight_operation"
 
-end)
+-- end)
 
 require "minibuf".setup({ style = "vertico", max_height = 5, ui_select = true })
 require "offGustavo.dashboard".setup()
 require "kitty-remote".setup()
--- vim.cmd.colorscheme("nord-vim")
+vim.cmd.colorscheme("nord-vim")
 -- }}}
 
 -- {{{ Lazy Plugins
@@ -130,7 +127,7 @@ require "config.lazy".add({
   -- { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
-  { import = "plugins.themes.shibuya" },
+  -- { import = "plugins.themes.shibuya" },
 
   -- File Explorer
   -- { import = "plugins.editor.explorer.canola" },

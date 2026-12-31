@@ -9,7 +9,8 @@
 ** TODO Fix mini.clue bug, and report this bug                          :bug:
 [[file:./lua/extern/general/mini.lua:: -- local miniclue = require("mini.clue")]]
 
-* TODO Refactor all intern plugins to use =vim.g.config_var= :intern:plugins:refactor:
+* DONE Refactor all intern plugins to use =vim.g.config_var= :intern:plugins:refactor:
+
   + [[file:init.lua::-- TODO: Move this files to]]
   + [[file:./lua/offGustavo/TabTerm/init.lua:: -- TODO: Make TabTerm use vim.g.tabterm to config]]
 ** TODO Remake the TabTerm Plugin
@@ -51,3 +52,4 @@
   #+END_SRC
 * DONE Add bigfile module
 * DONE Add Dashboard module
+
