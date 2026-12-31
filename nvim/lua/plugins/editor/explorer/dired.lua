@@ -14,8 +14,11 @@ return {
     hijack_netrw = true, -- open directories in Dired, not netrw / nvim.dir
 
     default_keymaps = true,
-    use_evil_keymaps = true,
+    use_evil_keymaps = false,
     keys = {
+      q = false,
+      gq = "quit",
+
       H = false,
       gH = "hardlink",
 
@@ -32,6 +35,10 @@ return {
       Z = false,
       ["<M-z>"] = "compress",
 
+      v = false,
+      e = false,
+      f = false,
+
       ["?"] = false,
       ["g?"] = "help",
 
@@ -43,10 +50,6 @@ return {
       ZQ = "abort",
     },
   },
-  init = function()
-    vim.g.loaded_netrw = true
-    vim.g.loaded_nvim_dir_plugin = true
-  end,
   keys = {
     { "<M-e>", ":DiredJump<Cr>" },
     { "-", ":DiredJump<Cr>" },
