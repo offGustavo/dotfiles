@@ -39,9 +39,10 @@
           done &
         '';
       };
+      oxwm.enable = true;
 
       awesome = {
-        enable = false;
+        enable = true;
         luaModules = with pkgs.luaPackages; [
           luarocks
           luadbi-mysql
