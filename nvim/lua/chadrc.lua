@@ -13,7 +13,7 @@ local options = {
     integrations = {},
     changed_themes = {},
     transparency = true,
-    theme_toggle = { "nord", "one_light" },
+    theme_toggle = "tokyonight",
   },
 
   ui = {
