@@ -1,7 +1,7 @@
 -- vim: foldmethod=marker
 
 -- WARN: Before this, some settings are set by sysinit.vim
--- file:/etc/xdg/nvim/sysinit.vim
+-- [[file:/etc/xdg/nvim/sysinit.vim]]
 
 vim.o.modeline = true
 -- vim.o.modelineexpr = true -- allow foldexpr/foldtext in modelines
@@ -69,7 +69,8 @@ end
 require "minibuf".setup({ style = "vertico", max_height = 5, ui_select = true })
 require "offGustavo.dashboard".setup()
 require "kitty-remote".setup()
-vim.cmd.colorscheme("nord-vim")
+-- vim.cmd.colorscheme("nord-vim")
+require("functions.colorscheme").colorscheme({ dark = "shibuya", light = "shibuya-day" })
 -- }}}
 
 -- {{{ Lazy Plugins
@@ -127,7 +128,6 @@ require "config.lazy".add({
   -- { import = "plugins.themes.nord" },
   -- { import = "plugins.themes.base16" },
   -- { import = "plugins.themes.silentium" },
-  -- { import = "plugins.themes.shibuya" },
 
   -- File Explorer
   -- { import = "plugins.editor.explorer.canola" },
@@ -226,4 +226,3 @@ require "config.lazy".add({
   -- { "https://github.com/nstefan002/screenkey.nvim" },
 })
 -- }}}
---

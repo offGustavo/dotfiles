@@ -7,6 +7,7 @@
   "mini.nvim": { "branch": "main", "commit": "39468cd51bbab2ac36688294393977d0c6e53ff2" },
   "nvim-treesitter": { "branch": "main", "commit": "5cc7f4c105f890c010edd75d70537d2062517b7e" },
   "org.nvim": { "branch": "main", "commit": "8693f07217ced40b490428b81f7c9456d252cef9" },
+  "tokyonight.nvim": { "branch": "main", "commit": "590951094a8f0b422b17c45788500fd719de86aa" },
   "vim-fugitive": { "branch": "master", "commit": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0" },
   "which-key.nvim": { "branch": "main", "commit": "3aab2147e74890957785941f0c1ad87d0a44c15a" }
 }
