@@ -54,7 +54,7 @@ end
 -- {{{ Local Plugins
 -- vim.schedule(function()
   require "offGustavo.TabTerm".setup()
-  -- require "offGustavo.sneak".setup()
+  require "offGustavo.fly".setup()
   -- require "offGustavo.Lazygit".setup()
   require "offGustavo.espeto"
   -- require "offGustavo.Yazi".setup()
