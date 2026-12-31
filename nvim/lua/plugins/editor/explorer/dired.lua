@@ -14,7 +14,7 @@ return {
     hijack_netrw = true, -- open directories in Dired, not netrw / nvim.dir
 
     default_keymaps = true,
-    use_evil_keymaps = false,
+    use_evil_keymaps = true,
     keys = {
       q = false,
       gq = "quit",
@@ -24,6 +24,12 @@ return {
 
       Y = false,
       gY = "relsymlink",
+
+      g = false,
+      gr = "revert",
+
+      G = false,
+      gG = "chgrp",
 
       j = "next_line",
       k = "previous_line",
