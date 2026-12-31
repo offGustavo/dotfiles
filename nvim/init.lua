@@ -194,7 +194,6 @@ require "config.lazy".add({
   -- System
   -- { "https://github.com/tpope/vim-eunuch", lazy = true, event = "CmdLineEnter" },
   -- { import = "plugins.util.kitty-scrollback" },
-  -- { import = "plugins.util.tatr" },
 
   -- Typing
   -- { import = "plugins.mini.surround" },
